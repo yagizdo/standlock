@@ -4,21 +4,31 @@ import StandLockCore
 struct BreakScreenSettingsView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var themeStore: ThemeStore
+    @EnvironmentObject private var breakImages: BreakImageStore
     /// `themeStore.current` is not published: this re-evaluates the preview when the Mac's
     /// appearance changes.
     @Environment(\.colorScheme) private var colorScheme
     /// Preview state only; never saved.
     @State private var previewsPomodoroChip = false
+    @State private var isConfirmingRemoveAll = false
 
     private var breakScreen: BreakScreenPreferences {
         coordinator.preferences.breakScreen
+    }
+
+    /// The picture the next break shows, already decoded.
+    private var previewImage: CGImage? {
+        breakScreen.showsImage ? breakImages.ready : nil
     }
 
     var body: some View {
         SettingsPageLayout("Break Screen") {
             SettingsSection("Preview") {
                 BreakScreenPreviewCard(
-                    look: BreakScreenLook.resolve(theme: themeStore.current, level: .gentle, breakScreen: breakScreen),
+                    look: BreakScreenLook.resolve(
+                        theme: themeStore.current, level: .gentle, breakScreen: breakScreen, hasImage: previewImage != nil
+                    ),
+                    backgroundImage: previewImage,
                     message: breakScreen.displayMessage,
                     statistics: breakScreen.showsStatistics ? coordinator.todayStats : nil,
                     showsPomodoroChip: previewsPomodoroChip
@@ -57,6 +67,49 @@ struct BreakScreenSettingsView: View {
                             .padding(SettingsTokens.rowInsets)
                     }
                 }
+
+                SettingsRowDivider()
+
+                SettingsToggleRow(
+                    "Background Image",
+                    symbol: "photo",
+                    description: "Puts one of your pictures behind the timer and darkens it so the text stays easy to read. StandLock keeps its own copy, so you can move or delete the original.",
+                    isOn: $coordinator.preferences.breakScreen.showsImage
+                )
+
+                if breakScreen.showsImage {
+                    Divider()
+                    BreakImagePicker(
+                        store: breakImages,
+                        selection: $coordinator.preferences.breakScreen.imageName,
+                        marksSelection: !breakScreen.changesImageEachBreak
+                    )
+                    Divider()
+                    SettingsToggleRow(
+                        "Different Image Each Break",
+                        symbol: "arrow.turn.down.right",
+                        description: "Shows each of your pictures once before any of them repeats.",
+                        isOn: $coordinator.preferences.breakScreen.changesImageEachBreak
+                    )
+                    // One picture shows every break either way.
+                    .disabled(breakImages.images.count < 2)
+                    if !breakImages.images.isEmpty {
+                        SettingsRowDivider()
+                        SettingsRow("Remove All Images", symbol: "trash") {
+                            Button("Remove All…") { isConfirmingRemoveAll = true }
+                                .disabled(breakImages.isImporting)
+                        }
+                    }
+                }
+            }
+            .alert(Text("Remove all images?"), isPresented: $isConfirmingRemoveAll) {
+                Button("Remove All", role: .destructive) {
+                    coordinator.preferences.breakScreen.imageName = nil
+                    breakImages.removeAll()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("StandLock deletes its copies. Your original files stay where they are.")
             }
 
             SettingsSection("Content") {

@@ -9,23 +9,36 @@ public struct BreakScreenPreferences: Codable, Sendable, Equatable {
     public var showsStatistics: Bool
     /// Shown verbatim under the timer when non-empty.
     public var message: String
+    /// One of the user's images behind the timer, when one is ready.
+    public var showsImage: Bool
+    /// A different image each break instead of `imageName`.
+    public var changesImageEachBreak: Bool
+    /// The fixed image, a `BreakImageLibrary` name. Compared with the list, never used as a path.
+    public var imageName: String?
 
     public init(
         backgroundHex: String? = nil,
         textHex: String? = nil,
         showsStatistics: Bool = true,
-        message: String = ""
+        message: String = "",
+        showsImage: Bool = false,
+        changesImageEachBreak: Bool = false,
+        imageName: String? = nil
     ) {
         self.backgroundHex = backgroundHex
         self.textHex = textHex
         self.showsStatistics = showsStatistics
         self.message = message
+        self.showsImage = showsImage
+        self.changesImageEachBreak = changesImageEachBreak
+        self.imageName = imageName
     }
 
     private enum CodingKeys: String, CodingKey {
         case backgroundHex, textHex
         case showsStatistics
         case message
+        case showsImage, changesImageEachBreak, imageName
     }
 
     public init(from decoder: Decoder) throws {
@@ -34,6 +47,9 @@ public struct BreakScreenPreferences: Codable, Sendable, Equatable {
         textHex = try c.decodeIfPresent(String.self, forKey: .textHex)
         showsStatistics = try c.decodeIfPresent(Bool.self, forKey: .showsStatistics) ?? true
         message = try c.decodeIfPresent(String.self, forKey: .message) ?? ""
+        showsImage = try c.decodeIfPresent(Bool.self, forKey: .showsImage) ?? false
+        changesImageEachBreak = try c.decodeIfPresent(Bool.self, forKey: .changesImageEachBreak) ?? false
+        imageName = try c.decodeIfPresent(String.self, forKey: .imageName)
     }
 
     /// The message as the break screen shows it; empty means no message line.

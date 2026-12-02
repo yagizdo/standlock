@@ -8,6 +8,13 @@ public enum BreakSafety {
     /// The form's floor. Below it a skip or a finished break opens the next one at once.
     public static let minimumBreakInterval: TimeInterval = 60
     public static let maximumEscapePhraseLength = 100
+    /// Break screen images. Copies are made at most `breakImageMaxSide` on their longest side;
+    /// a source over the byte or pixel limit is never read or decoded. All of them apply both
+    /// when a file is added and when an image is prepared for a break (`BreakImageFile`).
+    public static let maximumBreakImageCount = 30
+    public static let maximumBreakImageSourceBytes = 100_000_000
+    public static let maximumBreakImageSourcePixels = 100_000_000
+    public static let breakImageMaxSide = 3840
 
     public static func breakInterval(_ interval: TimeInterval) -> TimeInterval {
         max(interval, minimumBreakInterval)

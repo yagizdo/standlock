@@ -2727,18 +2727,18 @@
         }
       }
     },
-    "Your settings, schedules, statistics and break history are deleted, StandLock is removed from your login items, and the app reopens as if newly installed." : {
+    "Your settings, schedules, statistics, break history and break screen pictures are deleted, StandLock is removed from your login items, and the app reopens as if newly installed." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarların, programların, istatistiklerin ve mola geçmişin silinir, StandLock giriş öğelerinden kaldırılır ve uygulama yeni yüklenmiş gibi yeniden açılır."
+            "value" : "Ayarların, programların, istatistiklerin, mola geçmişin ve mola ekranı resimlerin silinir, StandLock giriş öğelerinden kaldırılır ve uygulama yeni yüklenmiş gibi yeniden açılır."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的设置、日程、统计和休息记录将被删除，StandLock 将从登录项中移除，然后应用会像新安装一样重新打开。"
+            "value" : "你的设置、日程、统计、休息记录和休息屏幕图片将被删除，StandLock 将从登录项中移除，然后应用会像新安装一样重新打开。"
           }
         }
       }
@@ -9813,6 +9813,392 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作时间"
+          }
+        }
+      }
+    },
+    "%lld not added: could not be read" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld eklenmedi: okunamadı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个未添加：无法读取"
+          }
+        }
+      }
+    },
+    "%lld not added: could not be saved. Check that your disk has free space." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld eklenmedi: kaydedilemedi. Diskte boş yer olduğundan emin ol."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个未添加：无法保存。请确认磁盘有可用空间。"
+          }
+        }
+      }
+    },
+    "%lld not added: larger than %lld MB" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld eklenmedi: %2$lld MB'tan büyük"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 个未添加：大于 %2$lld MB"
+          }
+        }
+      }
+    },
+    "%lld not added: more than %lld megapixels" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld eklenmedi: %2$lld megapikselden büyük"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 个未添加：超过 %2$lld 百万像素"
+          }
+        }
+      }
+    },
+    "%lld not added: not a picture StandLock can open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld eklenmedi: StandLock'un açabildiği bir resim değil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个未添加：StandLock 无法将其作为图片打开"
+          }
+        }
+      }
+    },
+    "%lld not added: you can keep up to %lld images" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld eklenmedi: en fazla %2$lld resim tutabilirsin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 个未添加：最多只能保留 %2$lld 张图片"
+          }
+        }
+      }
+    },
+    "Add Images" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resim Ekle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加图片"
+          }
+        }
+      }
+    },
+    "Adding images: %lld of %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resimler ekleniyor: %1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在添加图片：%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Background Image" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arka Plan Resmi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景图片"
+          }
+        }
+      }
+    },
+    "Choose pictures, or a folder that holds them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resimleri ya da resimlerin olduğu bir klasörü seç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择图片，或包含图片的文件夹。"
+          }
+        }
+      }
+    },
+    "Different Image Each Break" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her Molada Farklı Resim"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次休息换一张图片"
+          }
+        }
+      }
+    },
+    "Image %lld of %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resim %1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 张，共 %2$lld 张"
+          }
+        }
+      }
+    },
+    "No pictures found." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resim bulunamadı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到图片。"
+          }
+        }
+      }
+    },
+    "Puts one of your pictures behind the timer and darkens it so the text stays easy to read. StandLock keeps its own copy, so you can move or delete the original." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanlayıcının arkasına resimlerinden birini koyar ve yazılar rahat okunsun diye karartır. StandLock kendi kopyasını tutar, yani aslını taşıyabilir ya da silebilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在计时器后面显示你的一张图片，并调暗图片，让文字清楚易读。StandLock 会保存自己的副本，所以原文件可以移动或删除。"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "Remove All" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsini Kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移除"
+          }
+        }
+      }
+    },
+    "Remove All Images" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün Resimleri Kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除所有图片"
+          }
+        }
+      }
+    },
+    "Remove All…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsini Kaldır…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移除…"
+          }
+        }
+      }
+    },
+    "Remove all images?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün resimler kaldırılsın mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除所有图片吗？"
+          }
+        }
+      }
+    },
+    "Remove image %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. resmi kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除第 %lld 张图片"
+          }
+        }
+      }
+    },
+    "Shows each of your pictures once before any of them repeats." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir resim tekrar gelmeden önce hepsi birer kez gösterilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每张图片都显示一次后才会重复。"
+          }
+        }
+      }
+    },
+    "StandLock deletes its copies. Your original files stay where they are." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "StandLock kendi kopyalarını siler. Asıl dosyaların olduğu yerde kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "StandLock 会删除它保存的副本。你的原文件不受影响。"
+          }
+        }
+      }
+    },
+    "Added %lld images." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld image."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld images."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld resim eklendi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加 %lld 张图片。"
           }
         }
       }

@@ -13,6 +13,8 @@ struct ManuscriptBreakView: View {
     let nextIntervalLabel: String?
     let pomodoroChip: PomodoroChip?
     let canPostpone: Bool
+    /// Already decoded; nil means the colour background.
+    let backgroundImage: CGImage?
     let onSkip: () -> Void
     let onPostpone: () -> Void
     let onEscape: () -> Void
@@ -30,6 +32,7 @@ struct ManuscriptBreakView: View {
          nextIntervalLabel: String? = nil,
          pomodoroChip: PomodoroChip? = nil,
          canPostpone: Bool,
+         backgroundImage: CGImage? = nil,
          onSkip: @escaping () -> Void,
          onPostpone: @escaping () -> Void,
          onEscape: @escaping () -> Void,
@@ -46,6 +49,7 @@ struct ManuscriptBreakView: View {
         self.nextIntervalLabel = nextIntervalLabel
         self.pomodoroChip = pomodoroChip
         self.canPostpone = canPostpone
+        self.backgroundImage = backgroundImage
         self.onSkip = onSkip
         self.onPostpone = onPostpone
         self.onEscape = onEscape
@@ -67,6 +71,9 @@ struct ManuscriptBreakView: View {
             let compact = geometry.size.height < 720
             ZStack {
                 backgroundGradient(size: geometry.size)
+                if let backgroundImage {
+                    BreakBackgroundImage(image: backgroundImage, size: geometry.size)
+                }
                 vignetteOverlays(size: geometry.size)
 
                 VStack(spacing: 0) {
