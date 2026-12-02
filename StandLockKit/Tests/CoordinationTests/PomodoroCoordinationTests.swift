@@ -464,8 +464,11 @@ struct PomodoroLifetimeTests {
         let (coordinator, _, _, log) = await onBreak(PomodoroConfiguration(focus: 60, shortBreak: 60, longBreak: 60, rounds: 1))
         defer { coordinator.stop() }
         #expect(coordinator.pomodoroSession?.phase == .longBreak)
-        coordinator.handleSystemSleep()
-        coordinator.handleSystemWake(now: Date().addingTimeInterval(3600))
+        // Away across the break's end, on one day: a wake an hour later crossed midnight after
+        // 23:00, where the session is dropped instead (awayPastMidnightDropsTheSession).
+        let end = coordinator.pomodoroSession?.phaseEnd ?? Date()
+        coordinator.handleSystemSleep(now: end.addingTimeInterval(-1))
+        coordinator.handleSystemWake(now: end.addingTimeInterval(1))
         // The nil status follows the completion event; the log appends them on separate turns.
         #expect(await waitUntil { log.completed == 1 && log.statuses.last == .some(nil) })
         #expect(coordinator.pomodoroSession == nil)
@@ -911,8 +914,8 @@ struct PomodoroFocusCoverTests {
         defer { coordinator.stop() }
         restoreOpenPhaseEndingNow(coordinator, .shortBreak(afterRound: 1))
         #expect(await waitUntil { locker.isShowing })
-        #expect(log.completed == 1)
-        #expect(log.stats?.currentStreak == 4)
+        // The completion and its statistics reach the log on later turns than the overlay.
+        #expect(await waitUntil { log.completed == 1 && log.stats?.currentStreak == 4 })
         #expect(locker.lastPomodoroChip == PomodoroChip(round: 2, rounds: 2, isLong: false, isFocus: true))
         try? await Task.sleep(for: .milliseconds(100))
         #expect(log.completed == 1)
