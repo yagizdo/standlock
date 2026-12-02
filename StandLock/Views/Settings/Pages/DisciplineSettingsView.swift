@@ -1,4 +1,5 @@
 import SwiftUI
+import StandLockCore
 
 struct DisciplineSettingsView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
@@ -13,6 +14,7 @@ struct DisciplineSettingsView: View {
                     "Gentle",
                     symbol: "hand.raised",
                     stepperLabel: "Gentle Daily Skip Limit",
+                    level: .gentle,
                     value: $coordinator.preferences.gentleDailySkipLimit
                 )
 
@@ -22,6 +24,7 @@ struct DisciplineSettingsView: View {
                     "Firm",
                     symbol: "timer",
                     stepperLabel: "Firm Daily Skip Limit",
+                    level: .firm,
                     value: $coordinator.preferences.firmDailySkipLimit
                 )
             }
@@ -50,16 +53,28 @@ struct DisciplineSettingsView: View {
         _ title: LocalizedStringKey,
         symbol: String,
         stepperLabel: LocalizedStringKey,
+        level: DisciplineLevel,
         value: Binding<Int>
     ) -> some View {
-        SettingsRow(title, symbol: symbol, description: "You can skip \(value.wrappedValue) breaks a day. After that the Skip button is gone until tomorrow, and only the emergency exit is left: hold Control, Option and Command for 30 seconds.") {
+        let limit = level.dailySkipLimit(preferences: coordinator.preferences)
+        // Gentle has one step above the top number: no limit.
+        let top = DisciplineLevel.maximumDailySkipLimit + (level == .gentle ? 1 : 0)
+        let shown = limit.map { Text(verbatim: "\($0)") } ?? Text("No limit")
+        let description: LocalizedStringKey = if let limit {
+            "You can skip \(limit) breaks a day. After that the Skip button is gone until tomorrow, and only the emergency exit is left: hold Control, Option and Command for 30 seconds."
+        } else {
+            "You can skip every break. Your skips still show in Statistics."
+        }
+        // A settings file can carry a number above the range: the stepper counts down from the top.
+        let stepped = Binding(get: { min(value.wrappedValue, top) }, set: { value.wrappedValue = $0 })
+        return SettingsRow(title, symbol: symbol, description: description) {
             HStack(spacing: SettingsTokens.rowSpacing) {
-                Text(verbatim: "\(value.wrappedValue)")
+                shown
                     .monospacedDigit()
                     .accessibilityHidden(true)
-                Stepper(stepperLabel, value: value, in: 1...20)
+                Stepper(stepperLabel, value: stepped, in: 1...top)
                     .labelsHidden()
-                    .accessibilityValue(Text(verbatim: "\(value.wrappedValue)"))
+                    .accessibilityValue(shown)
             }
         }
     }
