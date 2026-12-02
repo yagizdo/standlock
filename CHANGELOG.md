@@ -1,5 +1,17 @@
 # Changelog
 
+## StandLock v0.19.0
+
+**Features**
+- You can put one of your own pictures behind the break timer, the same one every break or a different one each time. Add pictures in Settings › Break Screen with the "+" card, or drag them in from Finder (fixes #144, 46e4834)
+- Gentle schedules can now skip breaks with no daily limit. In Settings › Discipline, raise the Gentle limit past 20 and it reads "No limit". Firm still stops at 20 (fixes #143, 482cce1)
+
+**Bug Fixes**
+- If StandLock could not read one stored value, such as a setting saved by a newer version, it dropped all your schedules or preferences and saved defaults over them. It now keeps the rest and uses a safe default for that one value (c5a4be2)
+- In Simplified Chinese, the reminder that follows Postpone was labelled "return after the call ends". It now reads "remind again after postponing", and its help text says when the countdown starts (fixes #140, 4598635). Thanks @ren2019!
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.18.0...v0.19.0
+
 ## StandLock v0.18.0
 
 **Features**

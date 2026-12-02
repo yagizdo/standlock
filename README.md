@@ -86,7 +86,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 
 <p align="center">
   <img src="assets/statistics.png" height="330" alt="Statistics page with six metric cards and a year heatmap">
-  <img src="assets/settings-break-screen.png" height="330" alt="Break Screen settings with a live preview, custom colours and a message">
+  <img src="assets/settings-break-screen.png" height="330" alt="Break Screen settings with a live preview, custom colours and your own pictures">
 </p>
 
 <div align="center">
