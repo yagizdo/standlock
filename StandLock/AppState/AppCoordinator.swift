@@ -43,6 +43,7 @@ final class AppCoordinator: ObservableObject {
 
     let languageStore = LanguageStore()
     let themeStore = ThemeStore()
+    let breakImages = BreakImageStore(folder: BreakImageStore.defaultFolder())
     let settingsNavigation = SettingsNavigation()
     let permissionChecker: PermissionChecker
     private let breakSoundPlayer = BreakSoundPlayer()
@@ -72,6 +73,7 @@ final class AppCoordinator: ObservableObject {
     private var policyBeforeOnboarding: NSApplication.ActivationPolicy = .accessory
     private var permissionSyncCancellable: AnyCancellable?
     private var calendarStatusCancellable: AnyCancellable?
+    private var breakImageCancellable: AnyCancellable?
     /// Tracks the calendar grant so the store is reset exactly on the false -> true transition.
     private var lastCalendarAuthorized = false
     /// Set when the last run died with a break on screen; handed to every coordinator build
@@ -86,12 +88,22 @@ final class AppCoordinator: ObservableObject {
 
     init() {
         permissionChecker = PermissionChecker(languageStore: languageStore)
-        overlayController = OverlayWindowController(languageStore: languageStore, themeStore: themeStore)
+        overlayController = OverlayWindowController(
+            languageStore: languageStore, themeStore: themeStore, breakImages: breakImages
+        )
         // Before the first window appears, so a stored Light or Dark choice is already
         // in force rather than repainting a frame after launch.
         themeStore.applyAppearance()
         loadExercises()
         loadData()
+        breakImages.reload()
+        breakImageCancellable = $preferences
+            .map(\.breakScreen)
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] breakScreen in
+                self?.breakImages.apply(breakScreen)
+            }
         applyCalendarPreferences()
         refreshAvailableCalendars()
         syncPreferencesWithPermissions()

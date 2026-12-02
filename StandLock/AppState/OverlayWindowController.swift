@@ -16,6 +16,7 @@ final class OverlayWindowController: LockPresenting {
     private let mediaController = MediaController()
     private let languageStore: LanguageStore
     private let themeStore: ThemeStore
+    private let breakImages: BreakImageStore
     private(set) var isShowing: Bool = false
 
     private var currentLevel: DisciplineLevel?
@@ -27,6 +28,8 @@ final class OverlayWindowController: LockPresenting {
     private var currentNextIntervalLabel: String?
     private var currentCanPostpone = false
     private var currentPomodoroChip: PomodoroChip?
+    /// Taken from `breakImages` once per break; a screen change reuses it and reloads nothing.
+    private var currentImage: CGImage?
     private var breakStartDate: Date?
     private var lastScreenChangeHandled: Date = .distantPast
     private var policyBeforeOverlay: NSApplication.ActivationPolicy = .accessory
@@ -36,9 +39,10 @@ final class OverlayWindowController: LockPresenting {
     var onEscape: (() -> Void)?
     var onPostpone: (() -> Void)?
 
-    nonisolated init(languageStore: LanguageStore, themeStore: ThemeStore) {
+    nonisolated init(languageStore: LanguageStore, themeStore: ThemeStore, breakImages: BreakImageStore) {
         self.languageStore = languageStore
         self.themeStore = themeStore
+        self.breakImages = breakImages
     }
 
     func showOverlay(
@@ -48,11 +52,28 @@ final class OverlayWindowController: LockPresenting {
         nextIntervalLabel: String? = nil, canPostpone: Bool = false,
         pomodoroChip: PomodoroChip? = nil
     ) {
+        // Memory only: the image was decoded ahead, off the main thread. Nothing here reads a
+        // file, decodes or waits, so a bad image can never delay or block a break.
+        let image = preferences.breakScreen.showsImage ? breakImages.ready : nil
+        present(
+            level: level, duration: duration, exercise: exercise, preferences: preferences,
+            statistics: statistics, escalationTier: escalationTier, nextIntervalLabel: nextIntervalLabel,
+            canPostpone: canPostpone, pomodoroChip: pomodoroChip, image: image
+        )
+    }
+
+    private func present(
+        level: DisciplineLevel, duration: TimeInterval,
+        exercise: Exercise?, preferences: AppPreferences,
+        statistics: BreakStatistics, escalationTier: Int,
+        nextIntervalLabel: String?, canPostpone: Bool,
+        pomodoroChip: PomodoroChip?, image: CGImage?
+    ) {
         // An app-modal alert (a permission restart, Sparkle) sits below the overlay and takes
         // every click from it, Skip included, until the break ends. Closing it returns `.abort`.
         if NSApp.modalWindow != nil { NSApp.abortModal() }
         let isRecreation = isShowing
-        dismissOverlay()
+        tearDown()
         if !isRecreation {
             breakStartDate = Date()
         }
@@ -66,11 +87,12 @@ final class OverlayWindowController: LockPresenting {
         currentNextIntervalLabel = nextIntervalLabel
         currentCanPostpone = canPostpone
         currentPomodoroChip = pomodoroChip
+        currentImage = image
 
         // Read once per overlay. That is what makes each break pick up the current
         // appearance without this controller subscribing to the store.
         let look = BreakScreenLook.resolve(
-            theme: themeStore.current, level: level, breakScreen: preferences.breakScreen
+            theme: themeStore.current, level: level, breakScreen: preferences.breakScreen, hasImage: image != nil
         )
         for screen in NSScreen.screens {
             let window = BreakOverlayWindow(screen: screen, palette: look.palette, appearance: look.appearance)
@@ -81,6 +103,7 @@ final class OverlayWindowController: LockPresenting {
                 nextIntervalLabel: nextIntervalLabel,
                 pomodoroChip: pomodoroChip,
                 canPostpone: canPostpone,
+                backgroundImage: image,
                 onSkip: { [weak self] in self?.handleSkip() },
                 onPostpone: { [weak self] in self?.handlePostpone() },
                 onEscape: { [weak self] in self?.handleEscape() },
@@ -124,6 +147,14 @@ final class OverlayWindowController: LockPresenting {
 
     func dismissOverlay() {
         guard isShowing else { return }
+        tearDown()
+        breakImages.overlayDidClose()
+    }
+
+    /// Takes the overlay down without ending the break for the image store: `present` and a
+    /// screen change put it straight back up.
+    private func tearDown() {
+        guard isShowing else { return }
         screenLockTimeout?.cancel()
         screenLockTimeout = nil
         if let observer = screenObserver {
@@ -142,6 +173,7 @@ final class OverlayWindowController: LockPresenting {
         let windows = overlayWindows
         overlayWindows.removeAll()
         isShowing = false
+        currentImage = nil
 
         for window in windows {
             window.contentView = nil
@@ -268,13 +300,14 @@ final class OverlayWindowController: LockPresenting {
         let nextLabel = currentNextIntervalLabel
         let canPostpone = currentCanPostpone
         let chip = currentPomodoroChip
-        dismissOverlay()
-        showOverlay(
+        let image = currentImage
+        tearDown()
+        present(
             level: level, duration: remaining,
             exercise: exercise, preferences: prefs,
             statistics: stats, escalationTier: tier,
             nextIntervalLabel: nextLabel, canPostpone: canPostpone,
-            pomodoroChip: chip
+            pomodoroChip: chip, image: image
         )
     }
 }

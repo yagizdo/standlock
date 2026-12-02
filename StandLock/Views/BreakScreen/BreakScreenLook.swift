@@ -9,12 +9,25 @@ struct BreakScreenLook {
     let colorScheme: ColorScheme
     let appearance: NSAppearance.Name
 
-    /// - Returns: the theme's own look when no custom colours are set. Otherwise the
-    ///   custom pair with the level's accent from the light or dark theme, whichever
-    ///   matches the custom background, so system controls draw in the matching mode.
+    /// - Returns: the dark theme's look over an image, since the image sits under a dark layer.
+    ///   The theme's own look when no custom colours are set. Otherwise the custom pair with
+    ///   the level's accent from the light or dark theme, whichever matches the custom
+    ///   background, so system controls draw in the matching mode.
     static func resolve(
-        theme: AppTheme, level: DisciplineLevel, breakScreen: BreakScreenPreferences
+        theme: AppTheme, level: DisciplineLevel, breakScreen: BreakScreenPreferences, hasImage: Bool
     ) -> BreakScreenLook {
+        if hasImage {
+            // The faint grey falls under 3:1 on a bright picture even under the dark layer.
+            let dark = AppTheme.dark.palette(for: level)
+            return BreakScreenLook(
+                palette: BreakPalette(
+                    paper: dark.paper, paperEdge: dark.paperEdge, ink: dark.ink, inkSoft: dark.inkSoft,
+                    inkFaint: dark.inkSoft, accent: dark.accent, wash: dark.wash, onAccent: dark.onAccent
+                ),
+                colorScheme: AppTheme.dark.colorScheme,
+                appearance: AppTheme.dark.appearance
+            )
+        }
         guard let custom = breakScreen.customColors else {
             return BreakScreenLook(
                 palette: theme.palette(for: level),

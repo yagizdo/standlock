@@ -42,6 +42,7 @@
 		28D05A3781FA4F3C0DE6E18A /* MenuBarSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB686878D805A9466970EFA3 /* MenuBarSettingsView.swift */; };
 		293548DD12593304DAE64D91 /* HourglassScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E5EFA4AB6411AD0176ED38 /* HourglassScene.swift */; };
 		2CD0D3C3CF795626E50A5EAA /* StandLockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1524D749BB78A875E5FD51F /* StandLockApp.swift */; };
+		2D5647F67418AF1E3FB5F782 /* BreakImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B277E720C49DC2B4CCC425DF /* BreakImagePicker.swift */; };
 		2FED2DBCC817D32B80CBE7AA /* PomodoroRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25B9FF366AECB943028EDF2 /* PomodoroRow.swift */; };
 		354BBE2CE0040FB1FE1928BA /* RhythmTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A485E937F7D80FA3455BA910 /* RhythmTile.swift */; };
 		3EA2689E42A22B02662039B0 /* SettingsTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2920940F5FB5690FF53B7B /* SettingsTokens.swift */; };
@@ -62,6 +63,8 @@
 		525A004E07BB31DB91651F08 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CD5052FB7ADFF1C72A819672 /* InfoPlist.xcstrings */; };
 		525B69F011F29FD72647967A /* SettingsToggleRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9AA3E0D667AF2DB2D988625 /* SettingsToggleRow.swift */; };
 		582B4596E90BF1EAA3CFE508 /* OnboardingHeading.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D4A4E40ECE0D5BFB913BD9 /* OnboardingHeading.swift */; };
+		62BEDF5C6CCFC22E61EBD89C /* BreakImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC8C9B8C36A979686A522C3C /* BreakImageStore.swift */; };
+		655E869BA195D691E3237026 /* BreakBackgroundImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B33B3378EBAC9B2D96E7EE3 /* BreakBackgroundImage.swift */; };
 		69A429EE405DE1B8A2E568BC /* NextBreakStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 946A989D9EC41AFA82920166 /* NextBreakStatus.swift */; };
 		6F9C00664AAD42633900A642 /* Exercises.json in Resources */ = {isa = PBXBuildFile; fileRef = 2063FDE70AFCC135664A8FD4 /* Exercises.json */; };
 		726D144CA2B3B5AF4D4503AE /* LevelPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6724F4176D1F398DF9A697 /* LevelPill.swift */; };
@@ -156,6 +159,7 @@
 		13911CCCA9434F4B25344C54 /* OnboardingWelcomeStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingWelcomeStep.swift; sourceTree = "<group>"; };
 		13C49519A31A083C9E53FCCF /* RainyDayScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainyDayScene.swift; sourceTree = "<group>"; };
 		197D81279CAB2964AC559DA5 /* CatScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatScene.swift; sourceTree = "<group>"; };
+		1B33B3378EBAC9B2D96E7EE3 /* BreakBackgroundImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakBackgroundImage.swift; sourceTree = "<group>"; };
 		1D4A9BCE77DF93E823C10D87 /* MenuBarStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarStatusView.swift; sourceTree = "<group>"; };
 		1D816A891C5FD51B89E4D0E2 /* DisciplineSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisciplineSettingsView.swift; sourceTree = "<group>"; };
 		1DDFFDDA606933D2B511DEFE /* HammockScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HammockScene.swift; sourceTree = "<group>"; };
@@ -232,6 +236,7 @@
 		AF6724F4176D1F398DF9A697 /* LevelPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelPill.swift; sourceTree = "<group>"; };
 		B06BD317C6ADEBC1F1D16043 /* DayButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayButtons.swift; sourceTree = "<group>"; };
 		B1524D749BB78A875E5FD51F /* StandLockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandLockApp.swift; sourceTree = "<group>"; };
+		B277E720C49DC2B4CCC425DF /* BreakImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakImagePicker.swift; sourceTree = "<group>"; };
 		B3BF2AEA58FF986A4E89264E /* SproutScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SproutScene.swift; sourceTree = "<group>"; };
 		B434EC205E6881076C098867 /* SettingsFileSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFileSection.swift; sourceTree = "<group>"; };
 		B6255027F43C988785C9635D /* ScheduleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleDetailView.swift; sourceTree = "<group>"; };
@@ -278,6 +283,7 @@
 		F9AA3E0D667AF2DB2D988625 /* SettingsToggleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsToggleRow.swift; sourceTree = "<group>"; };
 		FA7B3F29BBAB26D1B799C907 /* TroubleshootingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TroubleshootingView.swift; sourceTree = "<group>"; };
 		FB88FC9A43EC36467F5FA0D5 /* PomodoroChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroChipView.swift; sourceTree = "<group>"; };
+		FC8C9B8C36A979686A522C3C /* BreakImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakImageStore.swift; sourceTree = "<group>"; };
 		FDC1758B39501153DCF68061 /* NextBreakClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextBreakClock.swift; sourceTree = "<group>"; };
 		FE0E2C708B760F809144B756 /* PermissionChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionChecker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -339,6 +345,7 @@
 			isa = PBXGroup;
 			children = (
 				E5A68046037D0CAAE70C0F88 /* ActionArea.swift */,
+				1B33B3378EBAC9B2D96E7EE3 /* BreakBackgroundImage.swift */,
 				C5BBDBF97CFAA5FF490CBD00 /* BreakOverlayWindow.swift */,
 				9C3B7E68FDF3C989BA50F367 /* BreakPalette.swift */,
 				DB803AB21175A8E54B5A2191 /* BreakScreenLook.swift */,
@@ -374,6 +381,7 @@
 			children = (
 				A81F2ED91290AD26CB5B672E /* AppCoordinator.swift */,
 				37C6854B70D7BA6C7DDE4D09 /* AppTheme.swift */,
+				FC8C9B8C36A979686A522C3C /* BreakImageStore.swift */,
 				570EE1706B3BD156F7F6FB6A /* BreakSoundPlayer.swift */,
 				F41523222886A9E60C4A27DD /* HomebrewUpdater.swift */,
 				35EA7054F16243AE0575478E /* LanguageStore.swift */,
@@ -433,6 +441,7 @@
 			isa = PBXGroup;
 			children = (
 				C80FA2B8295FD72CAA075B38 /* AboutView.swift */,
+				B277E720C49DC2B4CCC425DF /* BreakImagePicker.swift */,
 				E940304A1CB44B2B8CC0FC8C /* BreakScreenPreviewCard.swift */,
 				20227808D86E5CC2E786ADAA /* BreakScreenSettingsView.swift */,
 				DBF6A31515CC4248B938E982 /* DetectionSettingsView.swift */,
@@ -659,6 +668,9 @@
 				9D77F7B7F12048E4399B8B25 /* AppDelegate.swift in Sources */,
 				1895F27AD369A832CA280556 /* AppTheme.swift in Sources */,
 				846FDB118F1535CFBBE5A4E6 /* BreadScene.swift in Sources */,
+				655E869BA195D691E3237026 /* BreakBackgroundImage.swift in Sources */,
+				2D5647F67418AF1E3FB5F782 /* BreakImagePicker.swift in Sources */,
+				62BEDF5C6CCFC22E61EBD89C /* BreakImageStore.swift in Sources */,
 				44D9EB3E27CF114DDF7E3735 /* BreakOverlayWindow.swift in Sources */,
 				FF4C7AAB3CFF56C574A3EAA2 /* BreakPalette.swift in Sources */,
 				7BF1946EE4BC2EF26F5CE641 /* BreakScreenLook.swift in Sources */,

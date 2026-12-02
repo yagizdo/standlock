@@ -7,6 +7,7 @@ import StandLockCore
 /// write on the way out, and a wipe in this process would get those keys back.
 struct ResetSection: View {
     @EnvironmentObject private var languageStore: LanguageStore
+    @EnvironmentObject private var breakImages: BreakImageStore
     @State private var isConfirming = false
     @State private var prompt: Prompt?
 
@@ -88,7 +89,7 @@ struct ResetSection: View {
         // failure here does not stop the reset.
         if wasLoginItem { try? LaunchAtLogin.set(false) }
         do {
-            try PermissionChecker.relaunch(wipingDefaultsDomain: domain)
+            try PermissionChecker.relaunch(wipingDefaultsDomain: domain, deletingImageFolder: breakImages.folder)
         } catch {
             if wasLoginItem { try? LaunchAtLogin.set(true) }
             show(.failed(message: error.localizedDescription))

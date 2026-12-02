@@ -5,6 +5,7 @@ import StandLockCore
 /// before the next break does.
 struct BreakScreenPreviewCard: View {
     let look: BreakScreenLook
+    var backgroundImage: CGImage?
     /// Already trimmed, as `BreakScreenPreferences.displayMessage` gives it.
     let message: String
     let statistics: BreakStatistics?
@@ -37,15 +38,23 @@ struct BreakScreenPreviewCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, minHeight: 170)
-        .background(
-            RoundedRectangle(cornerRadius: SettingsTokens.previewRadius)
-                .fill(RadialGradient(
-                    colors: [look.palette.paper, look.palette.paperEdge],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: 240
-                ))
-        )
+        .background {
+            ZStack {
+                RoundedRectangle(cornerRadius: SettingsTokens.previewRadius)
+                    .fill(RadialGradient(
+                        colors: [look.palette.paper, look.palette.paperEdge],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: 240
+                    ))
+                if let backgroundImage {
+                    GeometryReader { geometry in
+                        BreakBackgroundImage(image: backgroundImage, size: geometry.size)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: SettingsTokens.previewRadius))
+                }
+            }
+        }
         .environment(\.colorScheme, look.colorScheme)
     }
 }

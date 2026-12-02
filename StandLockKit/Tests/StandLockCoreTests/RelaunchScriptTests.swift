@@ -13,23 +13,32 @@ struct RelaunchScriptTests {
         let domain = Self.makeDomain()
         defer { Self.remove(domain) }
         #expect(Self.defaults("write", domain, "probe", "1") == 0)
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent("relaunch-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: parent) }
+        let images = parent.appendingPathComponent(BreakImageLibrary.folderName)
+        try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: images.appendingPathComponent("0000000000001-0000000a.jpg"))
 
         let (oldProcess, stdin) = try Self.startWaitingProcess()
         let script = try Self.run(RelaunchScript.arguments(
             bundlePath: missingBundle,
             pid: oldProcess.processIdentifier,
-            wipingDefaultsDomain: domain
+            wipingDefaultsDomain: domain,
+            deletingImageFolder: images
         ))
 
         try await Task.sleep(for: .milliseconds(600))
         #expect(script.isRunning)
         #expect(Self.defaults("read", domain, "probe") == 0)
+        #expect(FileManager.default.fileExists(atPath: images.path))
 
         try stdin.fileHandleForWriting.close()
         oldProcess.waitUntilExit()
         script.waitUntilExit()
         // `defaults read` of the whole domain prints `{}` and exits 0 after a delete.
         #expect(Self.defaults("read", domain, "probe") != 0)
+        #expect(!FileManager.default.fileExists(atPath: images.path))
+        #expect(FileManager.default.fileExists(atPath: parent.path))
     }
 
     @Test func keepsTheDomainWithoutAWipe() throws {
@@ -46,6 +55,16 @@ struct RelaunchScriptTests {
         ))
         script.waitUntilExit()
         #expect(Self.defaults("read", domain, "probe") == 0)
+    }
+
+    /// A reset deletes the image folder with `rm -rf`: never a parent, a root or a look-alike.
+    @Test(arguments: ["/", "/Users", "/tmp/BreakImages", "/tmp/x/BreakImages/..", "/tmp/x/NotBreakImages", "/tmp/x/BreakImages2"])
+    func refusesToDeleteAnythingButTheImageFolder(path: String) {
+        #expect(RelaunchScript.deletableImageFolder(URL(fileURLWithPath: path)) == nil)
+        let arguments = RelaunchScript.arguments(
+            bundlePath: missingBundle, pid: 1, wipingDefaultsDomain: nil, deletingImageFolder: URL(fileURLWithPath: path)
+        )
+        #expect(arguments.last == "")
     }
 
     private static func makeDomain() -> String {

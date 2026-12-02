@@ -345,6 +345,20 @@ struct SettingsExportTests {
         #expect(Self.decodeError(try export.encoded()) == .unreadable)
     }
 
+    @Test(arguments: ["../BreakImages", "/etc/passwd", "photo.jpg", "0000000000001-0000000A.jpg", "0000000000001-0000000a.jpg/..", ""])
+    func breakImageNameOutsideTheGeneratedFormIsUnreadable(name: String) throws {
+        var export = Self.full()
+        export.preferences.breakScreen.imageName = name
+        #expect(Self.decodeError(try export.encoded()) == .unreadable)
+    }
+
+    @Test func unknownWellFormedBreakImageNameStaysReadable() throws {
+        var export = Self.full()
+        export.preferences.breakScreen.showsImage = true
+        export.preferences.breakScreen.imageName = "1764670000000-0a1b2c3d.jpg"
+        #expect(try SettingsExport.decode(export.encoded()) == export)
+    }
+
     @Test func safetyBoundaryValuesStayReadable() throws {
         var export = Self.full()
         export.preferences.strictEscapeHoldDuration = 30

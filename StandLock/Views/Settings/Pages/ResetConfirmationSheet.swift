@@ -19,7 +19,7 @@ struct ResetConfirmationSheet: View {
             Text("Reset StandLock?")
                 .font(.headline)
 
-            Text("Your settings, schedules, statistics and break history are deleted, StandLock is removed from your login items, and the app reopens as if newly installed.")
+            Text("Your settings, schedules, statistics, break history and break screen pictures are deleted, StandLock is removed from your login items, and the app reopens as if newly installed.")
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("Permissions you granted in System Settings (Accessibility, Input Monitoring, Calendars) stay. Remove them there if you want.")

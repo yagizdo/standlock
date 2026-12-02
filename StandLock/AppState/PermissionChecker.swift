@@ -206,13 +206,14 @@ final class PermissionChecker: ObservableObject {
 
     /// Skips both quit vetoes, so a caller checks `canRelaunchNow` first. The new process opens
     /// only once this one is gone; a domain to wipe is deleted in that gap (`RelaunchScript`).
-    static func relaunch(wipingDefaultsDomain domain: String? = nil) throws {
+    static func relaunch(wipingDefaultsDomain domain: String? = nil, deletingImageFolder imageFolder: URL? = nil) throws {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
         task.arguments = RelaunchScript.arguments(
             bundlePath: Bundle.main.bundlePath,
             pid: ProcessInfo.processInfo.processIdentifier,
-            wipingDefaultsDomain: domain
+            wipingDefaultsDomain: domain,
+            deletingImageFolder: imageFolder
         )
         try task.run()
         isRelaunching = true
