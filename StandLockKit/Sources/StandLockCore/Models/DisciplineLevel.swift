@@ -16,10 +16,15 @@ public enum DisciplineLevel: String, Codable, Sendable, CaseIterable {
         }
     }
 
+    /// The stepper's top number. A stored Gentle value above it means no limit. Firm is capped
+    /// here, where it is read, so a settings file or an edited preference cannot lift it.
+    public static let maximumDailySkipLimit = 20
+
     public func dailySkipLimit(preferences: AppPreferences) -> Int? {
         switch self {
-        case .gentle: preferences.gentleDailySkipLimit
-        case .firm: preferences.firmDailySkipLimit
+        case .gentle:
+            preferences.gentleDailySkipLimit > Self.maximumDailySkipLimit ? nil : preferences.gentleDailySkipLimit
+        case .firm: min(preferences.firmDailySkipLimit, Self.maximumDailySkipLimit)
         case .strict: nil
         }
     }

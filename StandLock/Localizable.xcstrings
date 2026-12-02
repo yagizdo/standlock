@@ -1927,6 +1927,22 @@
         }
       }
     },
+    "No limit" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınır yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限"
+          }
+        }
+      }
+    },
     "No results" : {
       "localizations" : {
         "tr" : {
@@ -2643,6 +2659,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间"
+          }
+        }
+      }
+    },
+    "You can skip every break. Your skips still show in Statistics." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her molayı atlayabilirsin. Atladığın molalar yine İstatistikler'de görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次休息都可以跳过。跳过的次数仍会计入统计。"
           }
         }
       }

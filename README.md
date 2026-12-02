@@ -42,7 +42,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Set a level per schedule and change it anytime
 - Turn on escalation and each skip makes the next break harder: a button that runs from your cursor, mini-games, sentences you'd rather not type
 - Complete a break and escalation resets
-- Daily skip limits for Gentle and Firm
+- Daily skip limits for Gentle and Firm, or no limit for Gentle
 
 <p align="center">
   <img src="assets/break-firm.png" height="230" alt="Firm break screen asking you to type a phrase to dismiss">

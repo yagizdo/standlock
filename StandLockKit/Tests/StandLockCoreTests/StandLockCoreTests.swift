@@ -166,6 +166,11 @@ struct ScheduleModelTests {
         #expect(DisciplineLevel.gentle.dailySkipLimit(preferences: prefs) == 4)
         #expect(DisciplineLevel.firm.dailySkipLimit(preferences: prefs) == 3)
         #expect(DisciplineLevel.strict.dailySkipLimit(preferences: prefs) == nil)
+
+        // Above the stepper's top number: Gentle has no limit, Firm keeps its cap.
+        let past = AppPreferences(gentleDailySkipLimit: 21, firmDailySkipLimit: 100_000)
+        #expect(DisciplineLevel.gentle.dailySkipLimit(preferences: past) == nil)
+        #expect(DisciplineLevel.firm.dailySkipLimit(preferences: past) == 20)
     }
 
     // MARK: - EnforcementPolicy

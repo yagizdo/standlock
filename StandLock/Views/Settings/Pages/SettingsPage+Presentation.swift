@@ -73,7 +73,7 @@ extension SettingsPage {
             ]
         case .discipline:
             [
-                "Discipline", "Daily skip limits", "Gentle Daily Skip Limit", "Firm Daily Skip Limit", "Strict",
+                "Discipline", "Daily skip limits", "Gentle Daily Skip Limit", "Firm Daily Skip Limit", "No limit", "Strict",
                 "Skipping a break does not buy extra work time",
             ]
         case .schedule:
