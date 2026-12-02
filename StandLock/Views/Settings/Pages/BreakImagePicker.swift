@@ -2,9 +2,10 @@ import AppKit
 import SwiftUI
 import StandLockCore
 
-/// The user's break screen images as small cards, built like \`MenuScenePicker\`: a click picks
+/// The user's break screen images as small cards, built like `MenuScenePicker`: a click picks
 /// the fixed image, the "+" card adds pictures, and every card has a remove button that keyboard
-/// and VoiceOver reach, plus Remove in its context menu.
+/// and VoiceOver reach, plus Remove in its context menu. Files and folders dragged from Finder
+/// go through the same import as the "+" card.
 struct BreakImagePicker: View {
     @ObservedObject var store: BreakImageStore
     @EnvironmentObject private var languageStore: LanguageStore
@@ -12,6 +13,7 @@ struct BreakImagePicker: View {
     @Binding var selection: String?
     /// False while a different image shows each break: no card is the fixed one then.
     let marksSelection: Bool
+    @State private var isDropTargeted = false
 
     private enum Card: Hashable {
         case image(String)
@@ -35,7 +37,7 @@ struct BreakImagePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsTokens.rowTextSpacing) {
-            // Not a \`LazyVGrid\`: on macOS 15 Tab reached only the first card in one.
+            // Not a `LazyVGrid`: on macOS 15 Tab reached only the first card in one.
             Grid(horizontalSpacing: SettingsTokens.cardSpacing, verticalSpacing: SettingsTokens.cardSpacing) {
                 ForEach(rows, id: \.self) { row in
                     GridRow {
@@ -54,6 +56,14 @@ struct BreakImagePicker: View {
         .padding(SettingsTokens.rowInsets)
         .padding(.leading, SettingsTokens.rowTextInset - SettingsTokens.rowInsets.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay {
+            // Dashed, so the drop target does not rest on colour alone.
+            if isDropTargeted && !store.isImporting {
+                RoundedRectangle(cornerRadius: SettingsTokens.chipRadius)
+                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            }
+        }
+        .onDrop(of: [.fileURL], isTargeted: $isDropTargeted, perform: drop)
         .onAppear { store.loadThumbnails() }
         .onChange(of: store.images) { _ in store.loadThumbnails() }
     }
@@ -181,7 +191,28 @@ struct BreakImagePicker: View {
         store.remove(name)
     }
 
-    /// A sheet on the Settings window, never \`runModal\`: a break must be able to open under it.
+    /// Finder file URLs only: Photos and browsers send file promises, which SwiftUI does not
+    /// receive. Refused while an import runs; the status line already says why.
+    private func drop(_ providers: [NSItemProvider]) -> Bool {
+        guard !store.isImporting else { return false }
+        // Every load starts before this returns, as `onDrop` requires; the stream's build closure
+        // runs now. The handlers run off the main thread and only yield into the stream.
+        let loaded = AsyncStream<(Int, URL?)> { continuation in
+            for (index, provider) in providers.enumerated() {
+                _ = provider.loadObject(ofClass: URL.self) { url, _ in continuation.yield((index, url)) }
+            }
+        }
+        let count = providers.count
+        Task {
+            var urls = [URL?](repeating: nil, count: count)
+            for await (index, url) in loaded.prefix(count) { urls[index] = url }
+            // One call for the whole drop, in the order dropped: `add` refuses while an import runs.
+            store.add(urls.compactMap { $0 })
+        }
+        return true
+    }
+
+    /// A sheet on the Settings window, never `runModal`: a break must be able to open under it.
     private func openPanel() {
         guard let window = NSApp.windows.first(where: { $0.delegate is SettingsWindowDelegate }) else { return }
         let panel = NSOpenPanel()
