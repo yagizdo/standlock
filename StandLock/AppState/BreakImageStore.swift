@@ -84,6 +84,8 @@ final class BreakImageStore: ObservableObject {
     func remove(_ name: String) {
         guard images.contains(name) else { return }
         if readyName == name { dropReady() }
+        // The last import's summary no longer describes the list once it changes.
+        if case .finished = importStatus { importStatus = nil }
         thumbnails[name] = nil
         setImages(images.filter { $0 != name })
         let file = folder.appendingPathComponent(name)
