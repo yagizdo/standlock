@@ -85,6 +85,13 @@ final class AppCoordinator: ObservableObject {
     /// When the last launch that found that marker happened. Read by the Troubleshooting page,
     /// which outlives the one alert shown at that launch.
     static let lastUncleanExitKey = "lastUncleanExitAt"
+    /// The menu bar ring's anchor and the slot it measured, written on quit. The slot survives a
+    /// relaunch in `EnforcementState`; without its anchor the ring restarted from empty while the
+    /// countdown carried on (an update relaunch with 20 minutes left showed an empty icon).
+    private static let progressAnchorKey = "progressAnchor"
+    private static let progressAnchorNextBreakKey = "progressAnchorNextBreak"
+    /// Read at launch; used by the `nextBreakScheduled` that re-arms that same slot.
+    private var launchProgressAnchor: (anchor: Date, nextBreak: Date)?
 
     init() {
         permissionChecker = PermissionChecker(languageStore: languageStore)
@@ -116,6 +123,7 @@ final class AppCoordinator: ObservableObject {
             MainActor.assumeIsolated {
                 self?.saveEnforcementState()
                 self?.savePomodoroSession()
+                self?.saveProgressAnchor()
             }
         }
         NotificationCenter.default.addObserver(
@@ -145,6 +153,12 @@ final class AppCoordinator: ObservableObject {
             breakOnScreenSince: UserDefaults.standard.object(forKey: Self.breakOnScreenKey) as? Date, now: Date()
         )
         UserDefaults.standard.removeObject(forKey: Self.breakOnScreenKey)
+        if let anchor = UserDefaults.standard.object(forKey: Self.progressAnchorKey) as? Date,
+           let nextBreak = UserDefaults.standard.object(forKey: Self.progressAnchorNextBreakKey) as? Date {
+            launchProgressAnchor = (anchor, nextBreak)
+        }
+        UserDefaults.standard.removeObject(forKey: Self.progressAnchorKey)
+        UserDefaults.standard.removeObject(forKey: Self.progressAnchorNextBreakKey)
         // Always built: a Pomodoro session runs with no schedule enabled.
         startCoordinator(restoring: carriedStateForToday())
         restoreSavedPomodoroSession()
@@ -447,6 +461,12 @@ final class AppCoordinator: ObservableObject {
         return state
     }
 
+    /// Nil values remove the keys, so a quit with nothing armed leaves no pair behind.
+    private func saveProgressAnchor() {
+        UserDefaults.standard.set(breakScheduledAt, forKey: Self.progressAnchorKey)
+        UserDefaults.standard.set(nextBreakTime, forKey: Self.progressAnchorNextBreakKey)
+    }
+
     /// Captures from the live coordinator. It runs with every schedule off too, and hands on the
     /// state of schedules it was not given.
     private func saveEnforcementState() {
@@ -561,9 +581,12 @@ final class AppCoordinator: ObservableObject {
             // re-anchoring on that collapses the interval the ring measures to whatever is left
             // of it -- editing a schedule twenty seconds before a break emptied the menu bar
             // icon and refilled it over those twenty seconds.
+            // The last run's anchor counts only for the exact slot it measured.
+            let saved = launchProgressAnchor.flatMap { $0.nextBreak == date ? $0 : nil }
+            if saved != nil { launchProgressAnchor = nil }
             breakScheduledAt = breakProgressAnchor(
-                existingAnchor: breakScheduledAt,
-                existingNextBreak: nextBreakTime,
+                existingAnchor: saved?.anchor ?? breakScheduledAt,
+                existingNextBreak: saved?.nextBreak ?? nextBreakTime,
                 newNextBreak: date
             )
             nextBreakTime = date
