@@ -107,6 +107,9 @@ struct MenuScenePicker: View {
         } else {
             MenuSceneCard(scene: scene, look: .working, progress: 0.62, date: .distantPast, isMoving: false)
                 .scaleEffect(Self.scale)
+                // The plain button dims a pressed card. Without the group each shape faded on its own
+                // and the Bread wallpaper stripes showed through the loaf and the oven.
+                .compositingGroup()
                 .frame(width: Self.width, height: Self.height)
         }
     }
