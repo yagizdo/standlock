@@ -5316,6 +5316,22 @@
         }
       }
     },
+    "It counts as a skipped break today, and your breaks in a row go back to zero." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün atlanmış sayılır ve üst üste yaptığın mola sayısı sıfırlanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次会计入今天的跳过次数，连续完成的次数也会归零。"
+          }
+        }
+      }
+    },
     "It works on my spine" : {
       "comment" : "Break splash",
       "extractionState" : "manual",
@@ -6935,6 +6951,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过休息"
+          }
+        }
+      }
+    },
+    "Skip the next break?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki mola atlansın mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过下一次休息？"
           }
         }
       }

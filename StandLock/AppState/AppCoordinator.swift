@@ -604,7 +604,7 @@ final class AppCoordinator: ObservableObject {
             currentLevel = e.level
             breakProgress = 1.0
 
-        case .breakCompleted, .breakSkipped, .breakEscaped:
+        case .breakCompleted, .breakSkipped, .breakEscaped, .breakInterrupted:
             clearActiveBreakState()
 
         case .breakDeferred(let reason, _):
