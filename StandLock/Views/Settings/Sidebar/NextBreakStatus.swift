@@ -40,6 +40,15 @@ struct NextBreakStatus: View {
                         .foregroundStyle(.primary)
                 }
             }
+        case .laterDay(let next):
+            HStack(alignment: .firstTextBaseline) {
+                Text("Next break")
+                Spacer()
+                Text(next, format: .dateTime.weekday(.abbreviated).hour().minute())
+                    .accessibilityLabel(Text(next, format: .dateTime.weekday(.wide).hour().minute()))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+            }
         case .noSchedules:
             Text("No schedules configured")
         case .noActiveSchedules:
