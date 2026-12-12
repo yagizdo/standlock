@@ -798,6 +798,11 @@ final class AppCoordinator: ObservableObject {
     }
 
     private func updateMenuBarTimer() {
+        // A break on a later day gets no countdown of hours here; the panel names its day and time.
+        if case .laterDay = nextBreakState {
+            menuBarTimerText = nil
+            return
+        }
         let remaining = nextBreakTime?.timeIntervalSinceNow ?? 0
         menuBarTimerText = formatMenuBarTimer(
             secondsRemaining: remaining,
