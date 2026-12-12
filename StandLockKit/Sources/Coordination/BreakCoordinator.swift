@@ -68,6 +68,14 @@ private enum BreakSource {
     }
 }
 
+/// A break taken off screen by a lock or sleep, with what it needs to come back as it was.
+private struct InterruptedBreak {
+    let event: BreakEvent
+    let source: BreakSource
+    let canPostpone: Bool
+    let launchGuard: LaunchGuard?
+}
+
 @MainActor
 public final class BreakCoordinator {
     private let scheduler: any SchedulingEngine
@@ -105,6 +113,15 @@ public final class BreakCoordinator {
     private var currentSchedule: Schedule? { currentSource?.schedule }
     /// A break may be postponed once; the one that comes back after the call cannot be again.
     private var activeBreakCanPostpone = false
+    /// The launch guard the break on screen opened under, so a lock cannot cost it its softening.
+    private var activeBreakGuard: LaunchGuard?
+    /// A schedule break a lock or sleep took off screen. The return settles it
+    /// (`settleInterruptedBreak`); until it is counted, dropped or back on screen it stays here,
+    /// so a second return or a lock in between repeats the same decision.
+    private var interruptedBreak: InterruptedBreak?
+    /// Between the lock and the unlock notification. Sleep does not set it: a Mac that sleeps
+    /// without a password wakes to an open screen.
+    private var isScreenLocked = false
     /// The break owed after a postpone, until it returns. The wait itself lives in `breakTimer`,
     /// which lock, sleep and pause cancel; this is what lets them start it again.
     private var postponedSchedule: Schedule?
@@ -262,6 +279,7 @@ public final class BreakCoordinator {
         clearPendingBreak()
         postponedSchedule = nil
         postponedExternal = nil
+        interruptedBreak = nil
         pomodoro = nil
         if locker.isShowing { locker.dismissOverlay() }
         currentBreak = nil
@@ -351,10 +369,12 @@ public final class BreakCoordinator {
     }
 
     public func handleScreenLock(now: Date = Date()) {
+        isScreenLocked = true
         beginSuspension(now: now)
     }
 
     public func handleScreenUnlock(now: Date = Date()) {
+        isScreenLocked = false
         endSuspension(now: now)
     }
 
@@ -377,7 +397,13 @@ public final class BreakCoordinator {
         isSuspended = false
         let awayFrom = suspendedAt
         suspendedAt = nil
-        if pomodoro != nil {
+        // The second of a wake and unlock pair, with the break already back: nothing to arm.
+        guard currentBreak == nil else { return }
+        // Only to an open screen: a wake can arrive before the unlock, and a break must not
+        // come back behind the lock screen. That wake takes the path below, as it always has.
+        if let interrupted = interruptedBreak, !isScreenLocked {
+            settleInterruptedBreak(interrupted, at: now)
+        } else if pomodoro != nil {
             guard let awayFrom else { return }
             catchUpPomodoro(awayFrom: awayFrom, to: now)
         } else if isPaused {
@@ -393,20 +419,64 @@ public final class BreakCoordinator {
         clearPendingBreak()
         if locker.isShowing {
             locker.dismissOverlay()
-            // A session's break waits for the return instead (S84): time away may cover it.
+            // Not a skip: the return decides. A session's break is settled by `catchUpPomodoro`.
             let isSessionBreak = currentSource?.schedule == nil && pomodoro != nil
-            if let event = currentBreak, !isSessionBreak {
-                eventContinuation.yield(.breakSkipped(event))
-                countSkippedBreak()
+            if let event = currentBreak, let source = currentSource, !isSessionBreak {
+                interruptedBreak = InterruptedBreak(event: event, source: source, canPostpone: activeBreakCanPostpone,
+                                                    launchGuard: activeBreakGuard)
+                eventContinuation.yield(.breakInterrupted(event))
             }
             currentBreak = nil
             currentSource = nil
         }
     }
 
-    /// Ignored while a Pomodoro session runs: use `skipPomodoroPhase()`.
+    /// Time away is rest for a schedule break as it is for a session's: a break whose end the
+    /// return has passed counts once, as taken, with no overlay; one with time left comes back
+    /// for the rest. Its end never moves, so locking again only shortens what comes back.
+    private func settleInterruptedBreak(_ interrupted: InterruptedBreak, at now: Date) {
+        let event = interrupted.event
+        // A later day has its own counters; the break belongs to neither.
+        guard Calendar.current.isDate(event.scheduledAt, inSameDayAs: now) else {
+            interruptedBreak = nil
+            rearm()
+            return
+        }
+        // Never longer than the break was: a clock set back while away must not stretch it.
+        let remaining = min(event.duration, event.scheduledAt.addingTimeInterval(event.duration).timeIntervalSince(now))
+        guard remaining > 0 else {
+            interruptedBreak = nil
+            recordTakenBreak(interrupted.source)
+            eventContinuation.yield(.breakCompleted(event))
+            countCompletedBreak()
+            afterBreak(interrupted.source)
+            return
+        }
+        // A wake behind the lock screen may have armed the next break already.
+        breakTimer?.cancel()
+        clearPendingBreak()
+        // Keeps `refreshDailyRollover` from re-arming over the context read, as for a postpone.
+        isDeferringBreak = true
+        breakTimer = Task {
+            let context = await self.detector.currentContext()
+            guard !Task.isCancelled else {
+                // A lock or sleep keeps the break for the next return. A skip, a pause or a new
+                // schedule that cancelled this one drops it.
+                if !self.isSuspended { self.interruptedBreak = nil }
+                return
+            }
+            self.clearPendingBreak()
+            self.interruptedBreak = nil
+            self.launchGuard = interrupted.launchGuard ?? self.launchGuard
+            self.presentBreak(for: interrupted.source, context: context, canPostpone: interrupted.canPostpone,
+                              remaining: remaining)
+        }
+    }
+
+    /// Ignored while a Pomodoro session runs: use `skipPomodoroPhase()`. Ignored with a break
+    /// on screen too: that break is not the next one, and it has its own Skip.
     public func skipNextBreak() {
-        guard pomodoro == nil else { return }
+        guard pomodoro == nil, currentBreak == nil else { return }
         breakTimer?.cancel()
         breakTimer = nil
         if let id = pendingBreakScheduleID {
@@ -837,19 +907,21 @@ public final class BreakCoordinator {
 
     /// Shows a break without counting it. A postponed break returns through here, so the daily
     /// count and the cycle advance only once, in `triggerBreak`.
-    private func presentBreak(for source: BreakSource, context: DetectionContext, canPostpone: Bool) {
+    private func presentBreak(for source: BreakSource, context: DetectionContext, canPostpone: Bool,
+                              remaining: TimeInterval? = nil) {
         var effectiveLevel = level(of: source)
         if let reduction = shouldReduce(context: context) {
             effectiveLevel = reduction
         }
 
         let schedule = source.schedule
-        let duration = breakDuration(for: source)
+        let duration = remaining.map(BreakSafety.breakDuration) ?? breakDuration(for: source)
         // A focus cover is work time away from the Mac, not a stretch.
         let exercise = isFocusCover(source) ? nil : exercises.randomElement()
         // External breaks use the level's base tier and never move a schedule's escalation.
         var tier = schedule.map(currentTier(for:)) ?? 0
         var overlayPreferences = preferences
+        activeBreakGuard = launchGuard
         if let launchGuard {
             effectiveLevel = launchGuard.level
             tier = 0
@@ -938,13 +1010,7 @@ public final class BreakCoordinator {
             endFocusCover(.breakCompleted(event), playCue: true)
             return
         }
-        if let schedule = source.schedule {
-            escalationTiers[schedule.id] = 0
-            if var tracker = repetitionTrackers[schedule.id] {
-                tracker.recordBreak()
-                repetitionTrackers[schedule.id] = tracker
-            }
-        }
+        recordTakenBreak(source)
         // Check the last 30 seconds, or the whole time the overlay was up for a shorter break.
         let elapsed = uptime() - breakStartedAtUptime
         let shouldLock = preferences.lockScreenAfterUnattendedBreak && inputIdleDuration() >= min(elapsed, 30)
@@ -955,6 +1021,16 @@ public final class BreakCoordinator {
         currentBreak = nil
         currentSource = nil
         afterBreak(source)
+    }
+
+    /// A taken break starts the next one at the first tier and moves the repetition on.
+    private func recordTakenBreak(_ source: BreakSource) {
+        guard let schedule = source.schedule else { return }
+        escalationTiers[schedule.id] = 0
+        if var tracker = repetitionTrackers[schedule.id] {
+            tracker.recordBreak()
+            repetitionTrackers[schedule.id] = tracker
+        }
     }
 
     private func countSkippedBreak() {

@@ -6,6 +6,9 @@ public enum CoordinatorEvent: Sendable {
     case breakCompleted(BreakEvent)
     case breakSkipped(BreakEvent)
     case breakEscaped(BreakEvent)
+    /// A lock or sleep took a schedule break off screen. Nothing is counted yet: the return
+    /// sends `breakCompleted` when the time away covered the rest, or `breakStarted` again.
+    case breakInterrupted(BreakEvent)
     case breakDeferred(DeferralReason, nextAttempt: Date)
     case schedulePaused(until: Date)
     case scheduleResumed

@@ -6,6 +6,7 @@ struct QuickActionsView: View {
     @EnvironmentObject private var languageStore: LanguageStore
     @Environment(\.openWindow) private var openWindow
     @State private var isConfirmingQuit = false
+    @State private var isConfirmingSkip = false
 
     var body: some View {
         // Tight spacing leaves the two equal pills room for the longest title, Turkish "Duraklat".
@@ -18,14 +19,33 @@ struct QuickActionsView: View {
                 }
                 .buttonStyle(MenuBarPillStyle())
             } else {
+                // Asks first: one click next to Pause would count a skipped break.
                 Button {
-                    coordinator.skipNextBreak()
+                    isConfirmingSkip = true
                 } label: {
                     MenuBarPillLabel("Skip", symbol: "forward.end")
                 }
                 .buttonStyle(MenuBarPillStyle())
                 // Kit ignores both while a session runs: Stop ends it.
                 .disabled(!coordinator.schedules.contains(where: \.isEnabled) || coordinator.isBreakActive || inSession)
+                .popover(isPresented: $isConfirmingSkip, arrowEdge: .bottom) {
+                    LocalizedRoot(store: languageStore) {
+                        PanelConfirmationView(
+                            title: "Skip the next break?",
+                            message: "It counts as a skipped break today, and your breaks in a row go back to zero.",
+                            confirmTitle: "Skip",
+                            cancel: { isConfirmingSkip = false },
+                            confirm: {
+                                isConfirmingSkip = false
+                                coordinator.skipNextBreak()
+                            }
+                        )
+                    }
+                }
+                // A break that starts under the question is not the one it asked about.
+                .onChange(of: coordinator.isBreakActive) { active in
+                    if active { isConfirmingSkip = false }
+                }
 
                 Button {
                     showPauseMenu()
@@ -51,7 +71,13 @@ struct QuickActionsView: View {
             .popover(isPresented: $isConfirmingQuit, arrowEdge: .bottom) {
                 // A popover is a new hosting root, so the language does not reach it otherwise.
                 LocalizedRoot(store: languageStore) {
-                    QuitConfirmationView(cancel: { isConfirmingQuit = false }, quit: { NSApp.terminate(nil) })
+                    PanelConfirmationView(
+                        title: "Quit StandLock?",
+                        message: "You won't get break reminders until you open StandLock again.",
+                        confirmTitle: "Quit",
+                        cancel: { isConfirmingQuit = false },
+                        confirm: { NSApp.terminate(nil) }
+                    )
                 }
             }
         }

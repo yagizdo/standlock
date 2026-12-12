@@ -16,7 +16,6 @@
 		056D6024147280A1F962790B /* ResetConfirmationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984063D2CCFC0ED790AFA378 /* ResetConfirmationSheet.swift */; };
 		08AEDD7B79B9125648BCDA93 /* ScheduleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6255027F43C988785C9635D /* ScheduleDetailView.swift */; };
 		0961DAEECC3F5E489E40FBC0 /* WordmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85C5398AE9D97E6B58618468 /* WordmarkView.swift */; };
-		0B393CE81B833D5037CFDB55 /* QuitConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3E44285744A26438122E49 /* QuitConfirmationView.swift */; };
 		0CFCF7C5DD7436BB8418444D /* SettingsGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE7F1FDA447F8791ACCD2BB /* SettingsGroup.swift */; };
 		0D610080A09A596344AA5268 /* NextBreakClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC1758B39501153DCF68061 /* NextBreakClock.swift */; };
 		0DCC25B9B8D531E3300996B4 /* UncleanExitNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743D6D8C9FC044699F0E7614 /* UncleanExitNotice.swift */; };
@@ -137,6 +136,7 @@
 		E9A645EF57C9276206BF0394 /* SceneBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A85DF7A9AA67198838FE47 /* SceneBubble.swift */; };
 		EAC5C8BAB2FC5D5FB1D845C5 /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12184C2234D04E8FE035B701 /* PermissionsView.swift */; };
 		ED1A168BD55576065212E8ED /* OverlayWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4462E8D161113596647BD19E /* OverlayWindowController.swift */; };
+		EF3669B26DFD47A0B0DF96D5 /* PanelConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2209AE8B27BD98DA4E8E0832 /* PanelConfirmationView.swift */; };
 		EF7FA04B2E3E977765AAC231 /* FrogScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CFC6AC33A81C46E517592CB /* FrogScene.swift */; };
 		F0B1F1A0D00E271181FA544B /* SettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5021A1A699359391AD0CEEB /* SettingsRow.swift */; };
 		F7C1F8F46303DE4B861765D2 /* HexColorField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F3E46265727E4E3D2C1578A /* HexColorField.swift */; };
@@ -165,6 +165,7 @@
 		1DDFFDDA606933D2B511DEFE /* HammockScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HammockScene.swift; sourceTree = "<group>"; };
 		20227808D86E5CC2E786ADAA /* BreakScreenSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakScreenSettingsView.swift; sourceTree = "<group>"; };
 		2063FDE70AFCC135664A8FD4 /* Exercises.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Exercises.json; sourceTree = "<group>"; };
+		2209AE8B27BD98DA4E8E0832 /* PanelConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelConfirmationView.swift; sourceTree = "<group>"; };
 		2442916C24424F076D8711A6 /* PermissionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCard.swift; sourceTree = "<group>"; };
 		24E37F0725B2E389ACEC601F /* DeskScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskScene.swift; sourceTree = "<group>"; };
 		29B46D4E8DC400FCF4E57374 /* SettingsNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNavigation.swift; sourceTree = "<group>"; };
@@ -241,7 +242,6 @@
 		B434EC205E6881076C098867 /* SettingsFileSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFileSection.swift; sourceTree = "<group>"; };
 		B6255027F43C988785C9635D /* ScheduleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleDetailView.swift; sourceTree = "<group>"; };
 		B87A8947B73CA1C6C6D091F7 /* TemplateRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateRow.swift; sourceTree = "<group>"; };
-		BC3E44285744A26438122E49 /* QuitConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitConfirmationView.swift; sourceTree = "<group>"; };
 		BCAC5A6BBBB241EEA90944F4 /* LocalizedRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizedRoot.swift; sourceTree = "<group>"; };
 		BF82AC0C965E52DC46B97A8C /* DeleteConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteConfirmationView.swift; sourceTree = "<group>"; };
 		C1BB7EC878B3C641D2888AD2 /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
@@ -492,9 +492,9 @@
 				8FC046224F3CBC19F654A996 /* MenuBarPillStyle.swift */,
 				1D4A9BCE77DF93E823C10D87 /* MenuBarStatusView.swift */,
 				52A2D12AD9D89928096A633C /* MenuBarView.swift */,
+				2209AE8B27BD98DA4E8E0832 /* PanelConfirmationView.swift */,
 				E25B9FF366AECB943028EDF2 /* PomodoroRow.swift */,
 				E2436E0F3F20FE12F920ADE7 /* QuickActionsView.swift */,
-				BC3E44285744A26438122E49 /* QuitConfirmationView.swift */,
 				F55A26B9BA70F54DCD4A7862 /* Scenes */,
 			);
 			path = MenuBar;
@@ -729,6 +729,7 @@
 				ED1A168BD55576065212E8ED /* OverlayWindowController.swift in Sources */,
 				C79B40CDB801534CB03F8D40 /* PaintingScene.swift in Sources */,
 				E53542CFD208972C8A8BD5C7 /* PanelClock.swift in Sources */,
+				EF3669B26DFD47A0B0DF96D5 /* PanelConfirmationView.swift in Sources */,
 				BF272D7E49CFE686A28BE539 /* PenguinScene.swift in Sources */,
 				B2DDDE67D0C30F62374D0BBE /* PermissionBadge.swift in Sources */,
 				B3DAE3D0009EA570806955F3 /* PermissionCard.swift in Sources */,
@@ -742,7 +743,6 @@
 				3F24521CD8A9CA8C9156A1B9 /* PreferencesSaveOwner.swift in Sources */,
 				E8ACC9DC54A8D3F9C73DFB21 /* PsychologistScene.swift in Sources */,
 				4A537C55B992DF62814F9857 /* QuickActionsView.swift in Sources */,
-				0B393CE81B833D5037CFDB55 /* QuitConfirmationView.swift in Sources */,
 				034D0ADC1966552BA8A77C1F /* RainyDayScene.swift in Sources */,
 				7FAD5E79A4B910ECDB633365 /* ReadingScene.swift in Sources */,
 				056D6024147280A1F962790B /* ResetConfirmationSheet.swift in Sources */,

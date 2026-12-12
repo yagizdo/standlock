@@ -1186,9 +1186,8 @@ struct BreakCoordinatorTests {
 
         #expect(locker.dismissOverlayCalled)
         #expect(!locker.isShowing)
-        #expect(skippedEvents.count == 1)
-        #expect(lastStats?.breaksSkipped == 1)
-        #expect(lastStats?.currentStreak == 0)
+        #expect(skippedEvents.isEmpty)
+        #expect((lastStats?.breaksSkipped ?? 0) == 0)
 
         coordinator.stop()
         listener.cancel()
@@ -1274,12 +1273,56 @@ struct BreakCoordinatorTests {
 
         #expect(locker.dismissOverlayCalled)
         #expect(!locker.isShowing)
-        #expect(skippedEvents.count == 1)
-        #expect(lastStats?.breaksSkipped == 1)
-        #expect(lastStats?.currentStreak == 0)
+        #expect(skippedEvents.isEmpty)
+        #expect((lastStats?.breaksSkipped ?? 0) == 0)
 
         coordinator.stop()
         listener.cancel()
+    }
+
+    /// The return settles a break a lock or sleep took off screen: taken when the time away
+    /// reached its end, back on screen for what is left otherwise (never longer than the break,
+    /// even with the clock set back), and never a skip. A wake behind a locked screen settles
+    /// nothing, and one after the break is back arms nothing.
+    @Test(arguments: [(6.0, false, 0.0), (1.0, true, 4.0), (-10.0, true, 5.0)]) @MainActor
+    func returnSettlesABreakTakenOffScreen(away: TimeInterval, reopens: Bool, longest: TimeInterval) async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
+        let locker = MockLocker()
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: locker)
+        defer { coordinator.stop() }
+        let log = EventLog(coordinator)
+        var stats = BreakStatistics()
+        stats.currentStreak = 7
+        coordinator.start(with: [makeSchedule(breakDuration: 5)], preferences: AppPreferences(), statistics: stats)
+        #expect(await waitUntil { locker.isShowing })
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+
+        coordinator.handleScreenLock()
+        coordinator.handleSystemSleep()
+        let back = Date().addingTimeInterval(away)
+        coordinator.handleSystemWake(now: back)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(!locker.isShowing)
+        #expect(log.completed == 0)
+
+        coordinator.handleScreenUnlock(now: back)
+        if reopens {
+            #expect(await waitUntil { locker.showCount == 2 })
+            #expect((locker.lastDuration ?? 0) > longest - 0.5)
+            #expect((locker.lastDuration ?? 9) <= longest)
+            #expect(log.completed == 0)
+            // The second of a wake and unlock pair arms nothing under the break that is back.
+            let asked = scheduler.receivedCycleIndices.count
+            coordinator.handleSystemWake(now: back)
+            #expect(scheduler.receivedCycleIndices.count == asked)
+        } else {
+            #expect(await waitUntil { log.completed == 1 })
+            #expect(log.stats?.currentStreak == 8)
+            #expect(locker.showCount == 1)
+        }
+        #expect(log.skipped == 0)
+        #expect(!log.events.contains { if case .breakSkipped = $0 { true } else { false } })
     }
 
     @Test @MainActor
@@ -1551,8 +1594,9 @@ struct BreakCoordinatorTests {
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         coordinator.handleSystemSleep()
-        // Sleep alone never reschedules; the wake is what lets the mock observe the index.
-        coordinator.handleSystemWake()
+        // Sleep alone never reschedules; a wake after the break's end is what lets the mock
+        // observe the index. An earlier wake would bring the break back instead.
+        coordinator.handleSystemWake(now: Date().addingTimeInterval(60))
         try? await Task.sleep(for: .milliseconds(100))
 
         #expect(lastCycleIndex(scheduler, for: schedule) == 1)
@@ -1568,6 +1612,7 @@ struct BreakCoordinatorTests {
 
         let coordinator = BreakCoordinator(scheduler: scheduler, detector: detector, locker: locker)
         let schedule = makeSchedule(breakDuration: 5)
+        let log = EventLog(coordinator)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
         try? await Task.sleep(for: .milliseconds(300))
@@ -1575,11 +1620,15 @@ struct BreakCoordinatorTests {
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         coordinator.skipNextBreak()
+        // The ignored skip schedules nothing; the break's own end shows the index.
+        coordinator.completeActiveBreak()
         try? await Task.sleep(for: .milliseconds(100))
 
         // The pending id was consumed when the overlay triggered, so the menu skip
         // must not advance a second time.
         #expect(lastCycleIndex(scheduler, for: schedule) == 1)
+        // Nor count: the break on screen is not the next one.
+        #expect(log.skipped == 0)
         coordinator.stop()
     }
 
