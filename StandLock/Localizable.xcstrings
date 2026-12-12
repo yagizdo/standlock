@@ -1252,6 +1252,22 @@
         }
       }
     },
+    "Next break on %@ at %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki mola: %1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一次休息：%1$@ %2$@"
+          }
+        }
+      }
+    },
     "No break during an event in your calendar; it waits until the event ends. All-day events do not count." : {
       "localizations" : {
         "tr" : {
@@ -1939,6 +1955,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不限"
+          }
+        }
+      }
+    },
+    "No more breaks today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün başka mola yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天没有休息了"
           }
         }
       }

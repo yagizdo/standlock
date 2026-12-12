@@ -7,6 +7,8 @@ public enum NextBreakState: Equatable, Sendable {
     case paused(until: Date)
     case deferred(DeferralReason)
     case countingDown(to: Date)
+    /// The next break is on a later calendar day: readers show its day and time, not a countdown.
+    case laterDay(next: Date)
     case noSchedules
     case noActiveSchedules
 
@@ -16,7 +18,10 @@ public enum NextBreakState: Equatable, Sendable {
         pausedUntil: Date?,
         deferralReason: DeferralReason?,
         nextBreakTime: Date?,
-        hasSchedules: Bool
+        hasSchedules: Bool,
+        isSessionRunning: Bool = false,
+        now: Date = Date(),
+        calendar: Calendar = .current
     ) {
         if isBreakActive {
             self = .breakActive
@@ -25,7 +30,10 @@ public enum NextBreakState: Equatable, Sendable {
         } else if let deferralReason {
             self = .deferred(deferralReason)
         } else if let nextBreakTime {
-            self = .countingDown(to: nextBreakTime)
+            // A session's phase end is minutes away even when it falls after midnight.
+            let isLaterDay = !isSessionRunning
+                && calendar.startOfDay(for: nextBreakTime) > calendar.startOfDay(for: now)
+            self = isLaterDay ? .laterDay(next: nextBreakTime) : .countingDown(to: nextBreakTime)
         } else if hasSchedules {
             self = .noActiveSchedules
         } else {

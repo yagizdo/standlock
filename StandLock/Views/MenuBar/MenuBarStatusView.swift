@@ -98,7 +98,7 @@ struct MenuBarStatusView: View {
         case .working: "Working"
         case .breakSoon: "Break soon"
         case .timeToStand: "Time to stand"
-        case .paused: "Paused"
+        case .paused: if case .laterDay = state { "No more breaks today" } else { "Paused" }
         case .breakWaiting: "Break waiting"
         case .noSchedules: state == .noSchedules ? "No schedules configured" : "No active schedules"
         }
@@ -136,7 +136,7 @@ struct MenuBarStatusView: View {
         // A covered phase counts down only on screen: while it waits, its phase end is stale and
         // the state's date, if any, is a postponed return, which the state branch shows.
         if let pomodoro, !pomodoro.isCovered || state == .breakActive {
-            trailingColumn(label: pomodoro.phase.isBreak ? "Break left" : "Focus left") {
+            trailingColumn(label: pomodoro.phase.isBreak ? Text("Break left") : Text("Focus left")) {
                 Text(formatCountdown(secondsRemaining: breakSecondsRemaining(until: pomodoro.phaseEnd, now: now)))
             }
         } else {
@@ -148,16 +148,22 @@ struct MenuBarStatusView: View {
     private func stateTrailing(now: Date) -> some View {
         switch state {
         case .countingDown(let nextBreak):
-            trailingColumn(label: "Next break") {
+            trailingColumn(label: Text("Next break")) {
                 Text(formatCountdown(secondsRemaining: breakSecondsRemaining(until: nextBreak, now: now)))
             }
+        case .laterDay(let next):
+            // The day is what matters here, and a 12-hour time is too wide beside the title.
+            trailingColumn(label: Text(next, style: .time)) {
+                Text(next, format: .dateTime.weekday(.abbreviated))
+                    .accessibilityLabel(Text(next, format: .dateTime.weekday(.wide)))
+            }
         case .paused(let until):
-            trailingColumn(label: "Resumes") {
+            trailingColumn(label: Text("Resumes")) {
                 Text(until, style: .time)
             }
         case .breakActive, .deferred, .noSchedules, .noActiveSchedules:
             // Holds the row's height with no width, so the panel does not jump between looks.
-            trailingColumn(label: "Next break") {
+            trailingColumn(label: Text("Next break")) {
                 Text(verbatim: "0:00")
             }
             .frame(width: 0)
@@ -165,12 +171,12 @@ struct MenuBarStatusView: View {
         }
     }
 
-    private func trailingColumn<Value: View>(label: LocalizedStringKey, @ViewBuilder value: () -> Value) -> some View {
+    private func trailingColumn<Value: View>(label: Text, @ViewBuilder value: () -> Value) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             value()
                 .font(.system(size: 22, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-            Text(label)
+            label
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
