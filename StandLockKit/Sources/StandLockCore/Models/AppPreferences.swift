@@ -25,6 +25,8 @@ public struct AppPreferences: Codable, Sendable, Equatable {
     /// Seconds the microphone and camera must both stay free before a postponed break returns.
     public var postponeReturnDelay: TimeInterval
     public var idleDetectionEnabled: Bool
+    /// After a break that ends with nobody at the Mac, the next interval starts at their return.
+    public var waitForUserAfterBreak: Bool
 
     public var pauseMediaDuringBreak: Bool
     public var soundBeforeBreak: Bool
@@ -57,6 +59,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         screenSharingPostDeferral: PostDeferralBehavior = .triggerBreak,
         postponeReturnDelay: TimeInterval = 120,
         idleDetectionEnabled: Bool = true,
+        waitForUserAfterBreak: Bool = false,
         pauseMediaDuringBreak: Bool = true,
         soundBeforeBreak: Bool = false,
         soundAfterBreak: Bool = false,
@@ -83,6 +86,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         self.screenSharingPostDeferral = screenSharingPostDeferral
         self.postponeReturnDelay = postponeReturnDelay
         self.idleDetectionEnabled = idleDetectionEnabled
+        self.waitForUserAfterBreak = waitForUserAfterBreak
         self.pauseMediaDuringBreak = pauseMediaDuringBreak
         self.soundBeforeBreak = soundBeforeBreak
         self.soundAfterBreak = soundAfterBreak
@@ -103,7 +107,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         case calendarDetectionEnabled, calendarLookAheadMinutes, calendarSelectionMode, selectedCalendarIdentifiers
         case screenSharingDetectionEnabled, screenSharingPostDeferral
         case postponeReturnDelay
-        case idleDetectionEnabled
+        case idleDetectionEnabled, waitForUserAfterBreak
         case pauseMediaDuringBreak, soundBeforeBreak, soundAfterBreak
         case lockScreenAfterUnattendedBreak
         case resetIntervalOnSkip
@@ -130,6 +134,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         screenSharingPostDeferral = try c.decode(PostDeferralBehavior.self, forKey: .screenSharingPostDeferral, fallback: .triggerBreak, lenient: lenient)
         postponeReturnDelay = try c.decodeIfPresent(TimeInterval.self, forKey: .postponeReturnDelay) ?? 120
         idleDetectionEnabled = try c.decodeIfPresent(Bool.self, forKey: .idleDetectionEnabled) ?? true
+        waitForUserAfterBreak = try c.decodeIfPresent(Bool.self, forKey: .waitForUserAfterBreak) ?? false
         pauseMediaDuringBreak = try c.decodeIfPresent(Bool.self, forKey: .pauseMediaDuringBreak) ?? true
         soundBeforeBreak = try c.decodeIfPresent(Bool.self, forKey: .soundBeforeBreak) ?? false
         soundAfterBreak = try c.decodeIfPresent(Bool.self, forKey: .soundAfterBreak) ?? false

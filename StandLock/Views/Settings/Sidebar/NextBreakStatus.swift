@@ -29,6 +29,8 @@ struct NextBreakStatus: View {
                     .foregroundStyle(.primary)
                 Text(LocalizedStringKey(reason.displayName))
             }
+        case .waitingForUser:
+            Text("Waiting for you")
         case .countingDown(let nextBreak):
             HStack(alignment: .firstTextBaseline) {
                 Text("Next break")

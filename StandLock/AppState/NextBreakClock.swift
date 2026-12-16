@@ -27,6 +27,7 @@ extension AppCoordinator {
             isPaused: isPaused,
             pausedUntil: pausedUntil,
             deferralReason: deferralReason,
+            isWaitingForUser: isWaitingForUser,
             nextBreakTime: nextBreakTime,
             hasSchedules: !schedules.isEmpty,
             isSessionRunning: pomodoroStatus != nil

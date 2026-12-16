@@ -26,6 +26,7 @@ struct TroubleshootingStatusRow: View {
         case .breakActive: "Break in progress"
         case .paused(let until): "Breaks are paused until \(Text(until, style: .time))"
         case .deferred: "Break waiting"
+        case .waitingForUser: "Waiting for you"
         case .countingDown: "Breaks are on"
         case .laterDay: "No more breaks today"
         case .noSchedules: "No schedules configured"
@@ -37,6 +38,7 @@ struct TroubleshootingStatusRow: View {
         switch state {
         case .paused: "pause.circle"
         case .deferred: "hourglass"
+        case .waitingForUser: "figure.walk.arrival"
         case .noSchedules, .noActiveSchedules: "calendar"
         case .breakActive, .countingDown, .laterDay: "clock"
         }
@@ -48,7 +50,7 @@ struct TroubleshootingStatusRow: View {
         case .countingDown(let next): Text("Next break at \(Text(next, style: .time))")
         case .laterDay(let next):
             Text("Next break on \(Text(next, format: .dateTime.weekday(.wide))) at \(Text(next, style: .time))")
-        case .breakActive, .paused, .noSchedules, .noActiveSchedules: nil
+        case .breakActive, .paused, .waitingForUser, .noSchedules, .noActiveSchedules: nil
         }
     }
 

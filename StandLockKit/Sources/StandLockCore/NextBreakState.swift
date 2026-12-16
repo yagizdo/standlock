@@ -6,6 +6,8 @@ public enum NextBreakState: Equatable, Sendable {
     case breakActive
     case paused(until: Date)
     case deferred(DeferralReason)
+    /// A break ended with nobody at the Mac: the next interval starts at their return.
+    case waitingForUser
     case countingDown(to: Date)
     /// The next break is on a later calendar day: readers show its day and time, not a countdown.
     case laterDay(next: Date)
@@ -17,6 +19,7 @@ public enum NextBreakState: Equatable, Sendable {
         isPaused: Bool,
         pausedUntil: Date?,
         deferralReason: DeferralReason?,
+        isWaitingForUser: Bool = false,
         nextBreakTime: Date?,
         hasSchedules: Bool,
         isSessionRunning: Bool = false,
@@ -29,6 +32,8 @@ public enum NextBreakState: Equatable, Sendable {
             self = .paused(until: pausedUntil)
         } else if let deferralReason {
             self = .deferred(deferralReason)
+        } else if isWaitingForUser {
+            self = .waitingForUser
         } else if let nextBreakTime {
             // A session's phase end is minutes away even when it falls after midnight.
             let isLaterDay = !isSessionRunning

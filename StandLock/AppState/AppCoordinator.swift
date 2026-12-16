@@ -30,6 +30,9 @@ final class AppCoordinator: ObservableObject {
     @Published var currentLevel: DisciplineLevel = .gentle
     @Published var todayStats: BreakStatistics = BreakStatistics()
     @Published var deferralReason: DeferralReason?
+    /// A break ended with nobody at the Mac and the next interval waits for their return.
+    /// Break-engine state like `deferralReason`, not Settings UI state.
+    @Published private(set) var isWaitingForUser = false
     @Published var isPaused: Bool = false
     @Published var pausedUntil: Date?
     @Published var schedules: [Schedule] = []
@@ -74,6 +77,7 @@ final class AppCoordinator: ObservableObject {
     private var permissionSyncCancellable: AnyCancellable?
     private var calendarStatusCancellable: AnyCancellable?
     private var breakImageCancellable: AnyCancellable?
+    private var settingsOpenedCancellable: AnyCancellable?
     /// Tracks the calendar grant so the store is reset exactly on the false -> true transition.
     private var lastCalendarAuthorized = false
     /// Set when the last run died with a break on screen; handed to every coordinator build
@@ -116,6 +120,7 @@ final class AppCoordinator: ObservableObject {
         syncPreferencesWithPermissions()
         startProgressTimer()
         observeSystemSleep()
+        observeUserPresence()
         // Quitting must not hand back a fresh interval, cap and tier on relaunch.
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -431,6 +436,8 @@ final class AppCoordinator: ObservableObject {
         overlayController.onPostpone = nil
         clearActiveBreakState()
         deferralReason = nil
+        // A rebuild arms afresh; nothing about the wait is carried.
+        isWaitingForUser = false
         // The rebuilt coordinator reports a carried session again.
         pomodoroStatus = nil
     }
@@ -621,6 +628,16 @@ final class AppCoordinator: ObservableObject {
             pausedUntil = nil
             updateMenuBarTimer()
 
+        case .waitingForUser(let waiting):
+            isWaitingForUser = waiting
+            if waiting {
+                // The past slot would read "0:00" and a full ring for the whole absence.
+                nextBreakTime = nil
+                breakScheduledAt = nil
+                breakProgress = 0
+            }
+            updateMenuBarTimer()
+
         case .breakCue(let cue):
             breakSoundPlayer.play(cue)
 
@@ -765,6 +782,23 @@ final class AppCoordinator: ObservableObject {
         }
     }
 
+    /// Opening the menu bar panel or Settings ends a wait for the user whatever the idle counters
+    /// read: a stuck counter must never hold breaks back from someone who is clearly here.
+    private func observeUserPresence() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: nil, queue: .main) { [weak self] note in
+            guard let window = note.object as? NSWindow, window.isMenuBarPanel,
+                  window.occlusionState.contains(.visible) else { return }
+            MainActor.assumeIsolated {
+                self?.coordinator?.userIsPresent()
+            }
+        }
+        // Every path that opens Settings goes through `SettingsNavigation.open`.
+        settingsOpenedCancellable = settingsNavigation.opened.sink { [weak self] in
+            self?.coordinator?.userIsPresent()
+        }
+    }
+
     // MARK: - Break Progress
 
     private func startProgressTimer() {
@@ -798,6 +832,11 @@ final class AppCoordinator: ObservableObject {
     }
 
     private func updateMenuBarTimer() {
+        // Seen from across the room: why no break comes, and that a click on it ends the wait.
+        if isWaitingForUser {
+            menuBarTimerText = languageStore.string("Waiting for you")
+            return
+        }
         // A break on a later day gets no countdown of hours here; the panel names its day and time.
         if case .laterDay = nextBreakState {
             menuBarTimerText = nil

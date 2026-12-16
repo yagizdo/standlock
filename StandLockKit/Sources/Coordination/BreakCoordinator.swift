@@ -162,6 +162,14 @@ public final class BreakCoordinator {
     /// True only while the deferral poll loop owns `breakTimer`. That loop is suspended between
     /// polls, so anything that re-arms the timer cancels it and drops the deferred break.
     private var isDeferringBreak = false
+    /// Set while a break that ended with nobody at the Mac waits for their return (#154). The
+    /// wait lives in `breakTimer`, so whatever cancels that timer and clears the slot ends it.
+    private var isWaitingForUser = false {
+        didSet {
+            guard oldValue != isWaitingForUser else { return }
+            eventContinuation.yield(.waitingForUser(isWaitingForUser))
+        }
+    }
     /// A slot carried in from the coordinator this one replaces, consumed by the first
     /// `scheduleNextBreak` after `start`. Kept apart from `pendingBreakDate` so it can re-arm
     /// once and only once: a slot left in play would pin every later break to the same date.
@@ -185,6 +193,8 @@ public final class BreakCoordinator {
     private static let minimumLeadTime: TimeInterval = 60
 
     private let deferralPollingInterval: TimeInterval
+    /// How often a wait for the user reads the idle counters.
+    private let returnPollingInterval: TimeInterval
     /// How long before a break `.breakCue(.approaching)` plays.
     private let cueLead: TimeInterval
     private let eventContinuation: AsyncStream<CoordinatorEvent>.Continuation
@@ -194,7 +204,8 @@ public final class BreakCoordinator {
                 locker: any LockPresenting, deferralPollingInterval: TimeInterval = 10,
                 cueLead: TimeInterval = 60,
                 inputIdleDuration: @escaping () -> TimeInterval = { IdleDetector().inputIdleDuration() },
-                uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+                uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+                returnPollingInterval: TimeInterval = 2) {
         var continuation: AsyncStream<CoordinatorEvent>.Continuation!
         self.events = AsyncStream { continuation = $0 }
         self.eventContinuation = continuation
@@ -205,6 +216,7 @@ public final class BreakCoordinator {
         self.cueLead = cueLead
         self.inputIdleDuration = inputIdleDuration
         self.uptime = uptime
+        self.returnPollingInterval = returnPollingInterval
     }
 
     /// Pass previously persisted `statistics` so a relaunch during the day keeps today's
@@ -335,8 +347,9 @@ public final class BreakCoordinator {
         // index -- the new day's first break must come from index 0 (scheduleNextBreak
         // cancels any pending timer itself). Nothing may be armed behind a locked or
         // sleeping screen, while paused the timer holds the resume task, and re-arming
-        // during a deferral would cancel the poll loop and lose the deferred break.
-        if !isPaused && !isSuspended && !isDeferringBreak {
+        // during a deferral would cancel the poll loop and lose the deferred break. A wait for
+        // the user must not end at midnight: that starts the interval while they are away.
+        if !isPaused && !isSuspended && !isDeferringBreak && !isWaitingForUser {
             scheduleNextBreak(now: now)
         }
     }
@@ -477,6 +490,12 @@ public final class BreakCoordinator {
     /// on screen too: that break is not the next one, and it has its own Skip.
     public func skipNextBreak() {
         guard pomodoro == nil, currentBreak == nil else { return }
+        // No break is armed during a wait, so there is none to skip: the click only shows the
+        // user is back.
+        if isWaitingForUser {
+            userIsPresent()
+            return
+        }
         breakTimer?.cancel()
         breakTimer = nil
         if let id = pendingBreakScheduleID {
@@ -742,6 +761,7 @@ public final class BreakCoordinator {
         pendingBreakScheduleID = nil
         pendingBreakDate = nil
         isDeferringBreak = false
+        isWaitingForUser = false
     }
 
     private func isCapReached(_ schedule: Schedule) -> Bool {
@@ -764,6 +784,7 @@ public final class BreakCoordinator {
         }
         breakTimer?.cancel()
         breakTimer = nil
+        isWaitingForUser = false
         rolloverIfNeeded(now: now)
         guard !isPaused else { return }
 
@@ -860,7 +881,8 @@ public final class BreakCoordinator {
                 }
                 eventContinuation.yield(.breakCompleted(idleEvent))
                 countCompletedBreak()
-                afterBreak(source)
+                // Away by definition: a long absence counts this one break, not one per interval.
+                armAfterBreak(source, userAway: true)
                 return
             }
         }
@@ -1013,14 +1035,66 @@ public final class BreakCoordinator {
         recordTakenBreak(source)
         // Check the last 30 seconds, or the whole time the overlay was up for a shorter break.
         let elapsed = uptime() - breakStartedAtUptime
-        let shouldLock = preferences.lockScreenAfterUnattendedBreak && inputIdleDuration() >= min(elapsed, 30)
-        locker.completeOverlay(lockScreen: shouldLock)
+        // False for NaN: a reading that cannot be trusted never locks or waits.
+        let isUnattended = inputIdleDuration() >= min(elapsed, 30)
+        locker.completeOverlay(lockScreen: preferences.lockScreenAfterUnattendedBreak && isUnattended)
         eventContinuation.yield(.breakCompleted(event))
         if preferences.soundAfterBreak { eventContinuation.yield(.breakCue(.ended)) }
         countCompletedBreak()
         currentBreak = nil
         currentSource = nil
-        afterBreak(source)
+        armAfterBreak(source, userAway: isUnattended)
+    }
+
+    /// Arms the next break, or, with the setting on and nobody at the Mac, waits for their first
+    /// input and arms from that moment. Only a schedule break waits: a session keeps wall-clock
+    /// phases (S84), and with no break left today there is nothing to wait for. No overlay, no
+    /// tap: the worst a wait can do is hold the next break back, and the app shows that it does.
+    private func armAfterBreak(_ source: BreakSource, userAway: Bool) {
+        guard userAway, preferences.waitForUserAfterBreak, source.schedule != nil, pomodoro == nil,
+              hasBreakLaterToday() else {
+            afterBreak(source)
+            return
+        }
+        breakTimer?.cancel()
+        clearPendingBreak()
+        isWaitingForUser = true
+        let endedAt = uptime()
+        breakTimer = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(self.returnPollingInterval),
+                                      tolerance: .seconds(self.returnPollingInterval / 4))
+                guard !Task.isCancelled else { return }
+                let idle = self.inputIdleDuration()
+                // A reading that is not a number cannot prove the user away.
+                guard idle.isFinite, idle >= 0 else {
+                    self.userIsPresent()
+                    return
+                }
+                // Input came after the break ended: the interval runs from that input.
+                if idle < self.uptime() - endedAt {
+                    self.userIsPresent(at: Date().addingTimeInterval(-idle))
+                    return
+                }
+            }
+        }
+    }
+
+    /// The user is at the Mac. A wait for their return arms the next break, measured from
+    /// `date` with the minute's floor every anchored arm gets. Does nothing when no wait runs.
+    public func userIsPresent(at date: Date = Date()) {
+        guard isWaitingForUser else { return }
+        scheduleNextBreak(searchFrom: date)
+    }
+
+    private func hasBreakLaterToday(now: Date = Date()) -> Bool {
+        activeSchedules.contains { schedule in
+            guard schedule.isEnabled, !isCapReached(schedule),
+                  let next = scheduler.nextBreakTime(for: schedule, after: now,
+                                                     cycleIndex: cycleIndices[schedule.id, default: 0])
+            else { return false }
+            return Calendar.current.isDate(next, inSameDayAs: now)
+        }
     }
 
     /// A taken break starts the next one at the first tier and moves the repetition on.

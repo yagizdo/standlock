@@ -13,8 +13,8 @@ public enum MenuSceneLook: Equatable, Sendable {
         switch state {
         case .breakActive:
             self = .timeToStand
-        case .paused, .laterDay:
-            // Nothing more today: every scene draws its paused look as rest.
+        case .paused, .laterDay, .waitingForUser:
+            // Nothing counting down: every scene draws its paused look as rest.
             self = .paused
         case .deferred:
             self = .breakWaiting

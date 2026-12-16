@@ -86,6 +86,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             field("screenSharingPostDeferral", .detection, \.screenSharingPostDeferral),
             field("postponeReturnDelay", .detection, \.postponeReturnDelay),
             field("idleDetectionEnabled", .detection, \.idleDetectionEnabled),
+            field("waitForUserAfterBreak", .detection, \.waitForUserAfterBreak),
             field("pomodoro", .pomodoro, \.pomodoro),
         ]
     }
