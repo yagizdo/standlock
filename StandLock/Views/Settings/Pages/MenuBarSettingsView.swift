@@ -46,7 +46,8 @@ struct MenuBarSettingsView: View {
                 SettingsToggleRow(
                     "Show Full Work Timer",
                     symbol: "timer",
-                    description: "Shows the time left until the next break next to the menu bar icon all the time. When off, it shows only in the last minutes.",
+                    description: "Always show the time left next to the menu bar icon.",
+                    detail: "Shows the time left until the next break next to the menu bar icon all the time. When off, it shows only in the last minutes.",
                     isOn: $coordinator.preferences.showFullWorkTimer
                 )
 

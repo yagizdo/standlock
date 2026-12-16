@@ -10426,6 +10426,296 @@
           }
         }
       }
+    },
+    "When you skip a break, the next one keeps its time." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir molayı atlarsan sonraki mola saatini korur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过一次休息后，下一次休息时间不变。"
+          }
+        }
+      }
+    },
+    "Also ask before Gentle and Firm breaks. Strict always asks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esinti ve Rüzgâr molalarından önce de sorar. Fırtına hep sorar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽松和严格休息前也会询问。强制休息总是询问。"
+          }
+        }
+      }
+    },
+    "What to do when a break is due during a video call." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntülü görüşme sırasında mola gelirse ne olsun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频通话时到了休息时间该怎么办。"
+          }
+        }
+      }
+    },
+    "What to do when a break is due during a call." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüşme sırasında mola gelirse ne olsun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通话时到了休息时间该怎么办。"
+          }
+        }
+      }
+    },
+    "How many minutes after a call the waiting break comes." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleyen mola, görüşme bittikten kaç dakika sonra gelsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通话结束后，等待中的休息在几分钟后开始。"
+          }
+        }
+      }
+    },
+    "Breaks wait until a calendar event ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola, takvimdeki etkinlik bitene kadar bekler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息会等到日历活动结束。"
+          }
+        }
+      }
+    },
+    "Breaks also wait when an event is about to start." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir etkinlik başlamak üzereyken de mola bekler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动即将开始时，休息也会等待。"
+          }
+        }
+      }
+    },
+    "No break while you share or record your screen." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekranını paylaşırken ya da kaydederken mola gelmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享或录制屏幕时不会休息。"
+          }
+        }
+      }
+    },
+    "If you were away long enough, the break counts as taken." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeterince uzun süre uzaktaysan mola alınmış sayılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你离开得足够久，这次休息就算已完成。"
+          }
+        }
+      }
+    },
+    "If you're away when a break ends, the countdown starts when you're back." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola biterken başında değilsen geri sayım sen dönünce başlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息结束时你不在，倒计时会等你回来再开始。"
+          }
+        }
+      }
+    },
+    "Always show the time left next to the menu bar icon." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalan süre menü çubuğu simgesinin yanında hep görünsün."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终在菜单栏图标旁显示剩余时间。"
+          }
+        }
+      }
+    },
+    "Shows the Pomodoro label in the preview above." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomodoro etiketini yukarıdaki önizlemede gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在上方预览中显示番茄钟标签。"
+          }
+        }
+      }
+    },
+    "Shows one of your pictures behind the timer." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resimlerinden birini zamanlayıcının arkasına koyar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在计时器后面显示你的一张图片。"
+          }
+        }
+      }
+    },
+    "Locks your Mac if you're away when a break ends." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola biterken başında değilsen Mac'in kilitlenir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息结束时你不在，Mac 会锁定。"
+          }
+        }
+      }
+    },
+    "Each skipped break makes the next one harder to skip." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atladığın her mola bir sonrakini atlamayı zorlaştırır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每跳过一次休息，下一次就更难跳过。"
+          }
+        }
+      }
+    },
+    "You can skip %lld breaks a day." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can skip %lld break a day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can skip %lld breaks a day."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde %lld molayı atlayabilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天可以跳过 %lld 次休息。"
+          }
+        }
+      }
+    },
+    "More information" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla bilgi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多信息"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

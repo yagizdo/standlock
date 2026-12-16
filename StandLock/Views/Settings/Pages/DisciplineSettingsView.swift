@@ -33,7 +33,8 @@ struct DisciplineSettingsView: View {
                 SettingsToggleRow(
                     "Skipping a break does not buy extra work time",
                     symbol: "forward.end",
-                    description: "When on, skipping a break does not move the next one. For example, with a break every 55 minutes, if you skip the 10:00 break, the next one still comes at 10:55. When off, the 55 minutes start again from when you skip: skip at 10:04 and the next break comes at 10:59.",
+                    description: "When you skip a break, the next one keeps its time.",
+                    detail: "When on, skipping a break does not move the next one. For example, with a break every 55 minutes, if you skip the 10:00 break, the next one still comes at 10:55. When off, the 55 minutes start again from when you skip: skip at 10:04 and the next break comes at 10:59.",
                     isOn: skipKeepsTheSlot
                 )
 
@@ -42,7 +43,8 @@ struct DisciplineSettingsView: View {
                 SettingsToggleRow(
                     "Ask before Break now",
                     symbol: "cup.and.saucer",
-                    description: "Break now in the menu bar starts your next break right away. Strict breaks always ask first, because you can't skip them. Turn this on to get the same question before Gentle and Firm breaks.",
+                    description: "Also ask before Gentle and Firm breaks. Strict always asks.",
+                    detail: "Break now in the menu bar starts your next break right away. Strict breaks always ask first, because you can't skip them. Turn this on to get the same question before Gentle and Firm breaks.",
                     isOn: $coordinator.preferences.confirmEveryBreakNow
                 )
             }
@@ -70,13 +72,18 @@ struct DisciplineSettingsView: View {
         let top = DisciplineLevel.maximumDailySkipLimit + (level == .gentle ? 1 : 0)
         let shown = limit.map { Text(verbatim: "\($0)") } ?? Text("No limit")
         let description: LocalizedStringKey = if let limit {
-            "You can skip \(limit) breaks a day. After that the Skip button is gone until tomorrow, and only the emergency exit is left: hold Control, Option and Command for 30 seconds."
+            "You can skip \(limit) breaks a day."
         } else {
             "You can skip every break. Your skips still show in Statistics."
         }
+        let detail: LocalizedStringKey? = if let limit {
+            "You can skip \(limit) breaks a day. After that the Skip button is gone until tomorrow, and only the emergency exit is left: hold Control, Option and Command for 30 seconds."
+        } else {
+            nil
+        }
         // A settings file can carry a number above the range: the stepper counts down from the top.
         let stepped = Binding(get: { min(value.wrappedValue, top) }, set: { value.wrappedValue = $0 })
-        return SettingsRow(title, symbol: symbol, description: description) {
+        return SettingsRow(title, symbol: symbol, description: description, detail: detail) {
             HStack(spacing: SettingsTokens.rowSpacing) {
                 shown
                     .monospacedDigit()

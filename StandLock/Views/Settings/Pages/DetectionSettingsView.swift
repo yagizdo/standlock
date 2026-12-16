@@ -12,7 +12,8 @@ struct DetectionSettingsView: View {
                 behaviorRow(
                     "Camera Detection",
                     symbol: "video",
-                    description: "What happens when a break is due while your camera is on, as in a video call: wait until the camera is off, show a Gentle break you can skip right away, or take the break as usual.",
+                    description: "What to do when a break is due during a video call.",
+                    detail: "What happens when a break is due while your camera is on, as in a video call: wait until the camera is off, show a Gentle break you can skip right away, or take the break as usual.",
                     behavior: $coordinator.preferences.cameraDetection
                 )
 
@@ -21,7 +22,8 @@ struct DetectionSettingsView: View {
                 behaviorRow(
                     "Microphone Detection",
                     symbol: "mic",
-                    description: "What happens when a break is due while your microphone is on, as in a call: wait until the microphone is off, show a Gentle break you can skip right away, or take the break as usual.",
+                    description: "What to do when a break is due during a call.",
+                    detail: "What happens when a break is due while your microphone is on, as in a call: wait until the microphone is off, show a Gentle break you can skip right away, or take the break as usual.",
                     behavior: $coordinator.preferences.microphoneDetection
                 )
 
@@ -29,7 +31,8 @@ struct DetectionSettingsView: View {
 
                 minutesRow(
                     "Return after call",
-                    description: "A break that waited for a call comes this many minutes after both the microphone and the camera are off.",
+                    description: "How many minutes after a call the waiting break comes.",
+                    detail: "A break that waited for a call comes this many minutes after both the microphone and the camera are off.",
                     value: postponeReturnMinutes,
                     in: 1...10
                 )
@@ -39,7 +42,8 @@ struct DetectionSettingsView: View {
                 SettingsToggleRow(
                     "Calendar Integration",
                     symbol: "calendar",
-                    description: "No break during an event in your calendar; it waits until the event ends. All-day events do not count.",
+                    description: "Breaks wait until a calendar event ends.",
+                    detail: "No break during an event in your calendar; it waits until the event ends. All-day events do not count.",
                     isOn: permissionChecker.gatedToggle(
                         for: $coordinator.preferences.calendarDetectionEnabled,
                         available: permissionChecker.calendarIntegrationAvailable,
@@ -53,7 +57,8 @@ struct DetectionSettingsView: View {
 
                     minutesRow(
                         "Look-ahead",
-                        description: "A break also waits when an event starts within this many minutes, so it does not land just before a meeting.",
+                        description: "Breaks also wait when an event is about to start.",
+                        detail: "A break also waits when an event starts within this many minutes, so it does not land just before a meeting.",
                         value: $coordinator.preferences.calendarLookAheadMinutes,
                         in: 1...15
                     )
@@ -80,7 +85,8 @@ struct DetectionSettingsView: View {
                 SettingsToggleRow(
                     "Screen Sharing",
                     symbol: "rectangle.on.rectangle",
-                    description: "No break while you share or record your screen, so the break screen does not open in front of others.",
+                    description: "No break while you share or record your screen.",
+                    detail: "No break while you share or record your screen, so the break screen does not open in front of others.",
                     isOn: $coordinator.preferences.screenSharingDetectionEnabled
                 )
 
@@ -102,14 +108,16 @@ struct DetectionSettingsView: View {
                 SettingsToggleRow(
                     "Idle as Break",
                     symbol: "moon.zzz",
-                    description: "If you have been away from the keyboard and mouse for at least as long as the break (and at least a minute) when it is due, the break counts as taken and the break screen does not open.",
+                    description: "If you were away long enough, the break counts as taken.",
+                    detail: "If you have been away from the keyboard and mouse for at least as long as the break (and at least a minute) when it is due, the break counts as taken and the break screen does not open.",
                     isOn: $coordinator.preferences.idleDetectionEnabled
                 )
                 SettingsRowDivider()
                 SettingsToggleRow(
                     "Wait for You After a Break",
                     symbol: "figure.walk.arrival",
-                    description: "If nobody touches the keyboard or mouse in the last 30 seconds of a break, the countdown to the next break waits until you use your Mac again. For example, with a break every 55 minutes: the break ends at 10:05, you come back at 10:12, and the next break comes at 11:07 instead of 11:00. Reading or watching a video without touching anything still counts as away.",
+                    description: "If you're away when a break ends, the countdown starts when you're back.",
+                    detail: "If nobody touches the keyboard or mouse in the last 30 seconds of a break, the countdown to the next break waits until you use your Mac again. For example, with a break every 55 minutes: the break ends at 10:05, you come back at 10:12, and the next break comes at 11:07 instead of 11:00. Reading or watching a video without touching anything still counts as away.",
                     isOn: $coordinator.preferences.waitForUserAfterBreak
                 )
             }
@@ -137,9 +145,10 @@ struct DetectionSettingsView: View {
         _ title: LocalizedStringKey,
         symbol: String,
         description: LocalizedStringKey,
+        detail: LocalizedStringKey,
         behavior: Binding<DetectionBehavior>
     ) -> some View {
-        SettingsRow(title, symbol: symbol, description: description) {
+        SettingsRow(title, symbol: symbol, description: description, detail: detail) {
             Picker(title, selection: behavior) {
                 Text("Defer break").tag(DetectionBehavior.deferBreak)
                 Text("Reduce to Gentle").tag(DetectionBehavior.reduceToGentle)
@@ -154,10 +163,11 @@ struct DetectionSettingsView: View {
     private func minutesRow(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey? = nil,
+        detail: LocalizedStringKey? = nil,
         value: Binding<Int>,
         in range: ClosedRange<Int>
     ) -> some View {
-        SettingsRow(title, symbol: "arrow.turn.down.right", description: description) {
+        SettingsRow(title, symbol: "arrow.turn.down.right", description: description, detail: detail) {
             HStack(spacing: SettingsTokens.rowSpacing) {
                 Text("\(value.wrappedValue) min")
                     .monospacedDigit()
