@@ -98,7 +98,12 @@ struct MenuBarStatusView: View {
         case .working: "Working"
         case .breakSoon: "Break soon"
         case .timeToStand: "Time to stand"
-        case .paused: if case .laterDay = state { "No more breaks today" } else { "Paused" }
+        case .paused:
+            switch state {
+            case .laterDay: "No more breaks today"
+            case .waitingForUser: "Waiting for you"
+            default: "Paused"
+            }
         case .breakWaiting: "Break waiting"
         case .noSchedules: state == .noSchedules ? "No schedules configured" : "No active schedules"
         }
@@ -161,7 +166,7 @@ struct MenuBarStatusView: View {
             trailingColumn(label: Text("Resumes")) {
                 Text(until, style: .time)
             }
-        case .breakActive, .deferred, .noSchedules, .noActiveSchedules:
+        case .breakActive, .deferred, .waitingForUser, .noSchedules, .noActiveSchedules:
             // Holds the row's height with no width, so the panel does not jump between looks.
             trailingColumn(label: Text("Next break")) {
                 Text(verbatim: "0:00")

@@ -147,6 +147,39 @@ struct BreakCoordinatorTests {
         #expect(!locker.isShowing)
     }
 
+    /// A break that ends with nobody at the Mac arms nothing, a midnight in between included,
+    /// until the first input; the next interval is measured from that input.
+    @Test @MainActor
+    func unattendedBreakWaitsForTheUser() async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
+        let locker = MockLocker()
+        var idle: TimeInterval = 40
+        var uptime: TimeInterval = 1000
+        let coordinator = BreakCoordinator(
+            scheduler: scheduler, detector: MockDetector(), locker: locker,
+            deferralPollingInterval: 0.05,
+            inputIdleDuration: { idle }, uptime: { uptime }, returnPollingInterval: 0.02
+        )
+        defer { coordinator.stop() }
+        coordinator.start(with: [makeSchedule()], preferences: AppPreferences(waitForUserAfterBreak: true))
+        #expect(await waitUntil { locker.isShowing })
+        // The search date itself, so the next break stays on today's date at any hour.
+        scheduler.nextBreakAfter = { $0 }
+
+        uptime += 60
+        coordinator.completeActiveBreak()
+        coordinator.refreshDailyRollover(now: Date().addingTimeInterval(24 * 60 * 60))
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(coordinator.armedBreakDate == nil)
+
+        uptime += 10
+        idle = 1
+        #expect(await waitUntil { coordinator.armedBreakDate != nil })
+        let measuredFrom = scheduler.receivedAfterDates.last ?? .distantPast
+        #expect(abs(measuredFrom.timeIntervalSinceNow + 1) < 0.5)
+    }
+
     @Test(arguments: [false, true]) @MainActor
     func unsafeStoredBreakIsBoundedAtPresentation(repeating: Bool) async {
         let scheduler = MockScheduler()

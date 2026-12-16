@@ -932,6 +932,22 @@
         }
       }
     },
+    "If nobody touches the keyboard or mouse in the last 30 seconds of a break, the countdown to the next break waits until you use your Mac again. For example, with a break every 55 minutes: the break ends at 10:05, you come back at 10:12, and the next break comes at 11:07 instead of 11:00. Reading or watching a video without touching anything still counts as away." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molanın son 30 saniyesinde klavyeye ve fareye dokunulmazsa, sonraki molanın geri sayımı Mac'i yeniden kullanana kadar başlamaz. Örneğin 55 dakikada bir mola varsa: mola 10:05'te biter, 10:12'de dönersin ve sonraki mola 11:00 yerine 11:07'de gelir. Hiçbir şeye dokunmadan okumak ya da video izlemek de uzakta sayılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果休息的最后 30 秒内没有人使用键盘和鼠标，下一次休息的倒计时会等到你再次使用 Mac 时才开始。例如每 55 分钟休息一次：休息在 10:05 结束，你 10:12 回来，下一次休息就在 11:07，而不是 11:00。只看内容或视频而不碰键盘和鼠标，也算作离开。"
+          }
+        }
+      }
+    },
     "If nothing else works" : {
       "localizations" : {
         "tr" : {
@@ -1824,6 +1840,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等倒计时结束，然后输入休息屏幕上的句子。开启“逐级加强”后，有些休息会改为要求玩个小游戏。"
+          }
+        }
+      }
+    },
+    "Wait for You After a Break" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moladan Sonra Seni Bekle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息后等你回来"
+          }
+        }
+      }
+    },
+    "Waiting for you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni bekliyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你回来"
           }
         }
       }

@@ -105,6 +105,13 @@ struct DetectionSettingsView: View {
                     description: "If you have been away from the keyboard and mouse for at least as long as the break (and at least a minute) when it is due, the break counts as taken and the break screen does not open.",
                     isOn: $coordinator.preferences.idleDetectionEnabled
                 )
+                SettingsRowDivider()
+                SettingsToggleRow(
+                    "Wait for You After a Break",
+                    symbol: "figure.walk.arrival",
+                    description: "If nobody touches the keyboard or mouse in the last 30 seconds of a break, the countdown to the next break waits until you use your Mac again. For example, with a break every 55 minutes: the break ends at 10:05, you come back at 10:12, and the next break comes at 11:07 instead of 11:00. Reading or watching a video without touching anything still counts as away.",
+                    isOn: $coordinator.preferences.waitForUserAfterBreak
+                )
             }
         }
         .onChange(of: coordinator.preferences.calendarSelectionMode) { _ in

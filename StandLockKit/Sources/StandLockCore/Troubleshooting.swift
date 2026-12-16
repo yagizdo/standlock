@@ -37,7 +37,8 @@ public enum TroubleshootingFix: Equatable, Sendable {
         case .paused: self = .resume
         case .noActiveSchedules, .noSchedules: self = .openSchedules
         case .deferred(let reason) where reason != .postponed: self = .openDetection
-        case .deferred, .breakActive, .countingDown, .laterDay: return nil
+        // Waiting ends on the user's return, and opening Settings is one.
+        case .deferred, .breakActive, .countingDown, .laterDay, .waitingForUser: return nil
         }
     }
 }

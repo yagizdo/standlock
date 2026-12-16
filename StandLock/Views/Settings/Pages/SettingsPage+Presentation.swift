@@ -85,7 +85,7 @@ extension SettingsPage {
             [
                 "Detection", "Calls", "Camera Detection", "Microphone Detection", "Return after call",
                 "Calendar", "Calendar Integration", "Look-ahead", "Calendars",
-                "Screen Sharing", "After sharing ends", "Idle", "Idle as Break",
+                "Screen Sharing", "After sharing ends", "Idle", "Idle as Break", "Wait for You After a Break",
             ]
         case .pomodoro:
             ["Pomodoro", "Cover the screen", "Focus length", "Short break", "Long break", "Rounds"]
