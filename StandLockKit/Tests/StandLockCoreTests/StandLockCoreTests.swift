@@ -202,6 +202,20 @@ struct ScheduleModelTests {
         #expect(policy.tiers[3].dismissMechanism == .typePhrase(phrase: expected, requiresConfirmation: true))
     }
 
+    /// A focus cover asks for its own shipped phrase, keeps the fallback for a phrase that cannot
+    /// be typed, and shows a phrase the user set unchanged.
+    @Test(arguments: [
+        ("I choose to skip this break", "I choose to end my focus"),
+        ("", "I choose to end my focus"),
+        ("let me go", "let me go"),
+    ])
+    func focusCoverFirmPhrase(stored: String, expected: String) {
+        let policy = DisciplineLevel.firm.enforcementPolicy(
+            preferences: AppPreferences(firmEscapePhrase: stored), isFocusCover: true)
+        #expect(policy.tiers[0].dismissMechanism == .typePhrase(phrase: expected, requiresConfirmation: false))
+        #expect(policy.tiers[3].dismissMechanism == .typePhrase(phrase: expected, requiresConfirmation: true))
+    }
+
     @Test func firmPhraseIsTrimmedBeforeUse() {
         let policy = DisciplineLevel.firm.enforcementPolicy(preferences: AppPreferences(firmEscapePhrase: " let me go "))
         #expect(policy.tiers[0].dismissMechanism == .typePhrase(phrase: "let me go", requiresConfirmation: false))

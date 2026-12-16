@@ -4,6 +4,8 @@ public struct AppPreferences: Codable, Sendable, Equatable {
     /// The escape phrase a user gets until they set their own. The app treats a
     /// stored phrase equal to this one as translatable; anything else is shown verbatim.
     public static let defaultFirmEscapePhrase = "I choose to skip this break"
+    /// A focus cover ends a focus rather than skipping a break, so its shipped phrase says so.
+    public static let defaultFocusCoverEscapePhrase = "I choose to end my focus"
 
     public var gentleDailySkipLimit: Int
     public var firmSkipDelay: TimeInterval

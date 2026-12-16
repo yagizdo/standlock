@@ -1433,7 +1433,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sistem Ayarları'nda verdiğin izinler (Erişilebilirlik, Girdi İzleme, Takvimler) kalır. İstersen oradan kaldırabilirsin."
+            "value" : "Sistem Ayarları'nda verdiğin izinler (Erişilebilirlik, Giriş İzleme, Takvimler) kalır. İstersen oradan kaldırabilirsin."
           }
         },
         "zh-Hans" : {
@@ -1727,7 +1727,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "强制需要“无障碍”和“输入监控”。两项都开启前，强制休息按严格方式进行。"
+            "value" : "强制需要“辅助功能”和“输入监控”。两项都开启前，强制休息按严格方式进行。"
           }
         }
       }
@@ -5178,6 +5178,24 @@
         }
       }
     },
+    "I choose to end my focus" : {
+      "comment" : "Default escape phrase on a Pomodoro focus cover",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odağımı bitirmeyi seçiyorum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我选择结束这次专注"
+          }
+        }
+      }
+    },
     "I choose to skip this break" : {
       "comment" : "Default escape phrase",
       "extractionState" : "manual",
@@ -5465,7 +5483,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Girdi İzleme"
+            "value" : "Giriş İzleme"
           }
         },
         "zh-Hans" : {
@@ -7700,7 +7718,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fırtına, Erişilebilirlik ve Girdi İzleme izinlerini gerektirir."
+            "value" : "Fırtına, Erişilebilirlik ve Giriş İzleme izinlerini gerektirir."
           }
         },
         "zh-Hans" : {
@@ -7736,7 +7754,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fırtına, çıkış tuş birleşimi için Girdi İzleme izni gerektirir."
+            "value" : "Fırtına, çıkış tuş birleşimi için Giriş İzleme izni gerektirir."
           }
         },
         "zh-Hans" : {
