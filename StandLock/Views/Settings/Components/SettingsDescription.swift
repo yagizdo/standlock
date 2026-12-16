@@ -19,6 +19,7 @@ struct SettingsDescription: View {
             Text(text)
                 .font(SettingsTokens.descriptionFont)
                 .foregroundStyle(.secondary)
+                .lineSpacing(SettingsTokens.descriptionLineSpacing)
         }
     }
 }

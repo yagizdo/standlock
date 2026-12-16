@@ -40,7 +40,8 @@ struct BreakScreenSettingsView: View {
                 SettingsToggleRow(
                     "Show Pomodoro chip",
                     symbol: "timer",
-                    description: "Shows the Pomodoro label in the preview above. On a real break it appears only during a Pomodoro session.",
+                    description: "Shows the Pomodoro label in the preview above.",
+                    detail: "Shows the Pomodoro label in the preview above. On a real break it appears only during a Pomodoro session.",
                     isOn: $previewsPomodoroChip
                 )
             }
@@ -73,7 +74,8 @@ struct BreakScreenSettingsView: View {
                 SettingsToggleRow(
                     "Background Image",
                     symbol: "photo",
-                    description: "Puts one of your pictures behind the timer and darkens it so the text stays easy to read. StandLock keeps its own copy, so you can move or delete the original.",
+                    description: "Shows one of your pictures behind the timer.",
+                    detail: "Puts one of your pictures behind the timer and darkens it so the text stays easy to read. StandLock keeps its own copy, so you can move or delete the original.",
                     isOn: $coordinator.preferences.breakScreen.showsImage
                 )
 
@@ -160,7 +162,8 @@ struct BreakScreenSettingsView: View {
                 SettingsToggleRow(
                     "Lock your Mac if you walk away during a break",
                     symbol: "lock",
-                    description: "If nobody touches the keyboard or mouse in the last 30 seconds of a break, your Mac locks when the break ends. Skipping or postponing a break does not lock it.",
+                    description: "Locks your Mac if you're away when a break ends.",
+                    detail: "If nobody touches the keyboard or mouse in the last 30 seconds of a break, your Mac locks when the break ends. Skipping or postponing a break does not lock it.",
                     isOn: $coordinator.preferences.lockScreenAfterUnattendedBreak
                 )
             }
