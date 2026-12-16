@@ -57,6 +57,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Every break of the day listed before you save
 - Breaks wait for meetings, screen recordings, screen sharing and calendar events
 - If you were already away from your desk, the break counts as done
+- If you walk away during a break and miss its end, the next countdown can wait until you're back
 - You can postpone a break once when a call comes up
 - Start a Pomodoro session from the menu bar: 25 min focus, 5 min breaks, a 15 min long break after four rounds, all adjustable in Settings › Pomodoro. It can cover the screen during focus instead, for work away from the Mac
 
@@ -66,7 +67,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 
 - Pick one of 20 scenes, from an hourglass or a calico cat to a capybara in a hot spring, or turn it off
 - The scene changes with your break: alert in the last minute, resting when you pause
-- Countdown, today's stats, Pomodoro, Skip and Pause in one panel
+- Countdown, today's stats, Pomodoro, Break now, Skip and Pause in one panel
 
 <p align="center"><img src="assets/scenes.webp" width="640" alt="The hourglass, penguin, calico cat and desk scenes, animated"></p>
 
