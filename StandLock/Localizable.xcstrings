@@ -180,6 +180,22 @@
         }
       }
     },
+    "Ask before Break now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi moladan önce sor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即休息前询问"
+          }
+        }
+      }
+    },
     "Bread" : {
       "localizations" : {
         "tr" : {
@@ -208,6 +224,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "休息剩余"
+          }
+        }
+      }
+    },
+    "Break now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi mola"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即休息"
+          }
+        }
+      }
+    },
+    "Break now in the menu bar starts your next break right away. Strict breaks always ask first, because you can't skip them. Turn this on to get the same question before Gentle and Firm breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğundaki Şimdi mola, sıradaki molanı hemen başlatır. Fırtına molaları atlanamadığı için her zaman önce sorar. Bunu açarsan Esinti ve Rüzgâr molalarında da aynı soruyu görürsün."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏中的立即休息按钮会马上开始下一次休息。强制休息无法跳过，所以总会先询问。打开后，宽松和严格级别的休息也会先询问。"
           }
         }
       }
@@ -1604,6 +1652,38 @@
         }
       }
     },
+    "Start Break" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molayı başlat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始休息"
+          }
+        }
+      }
+    },
+    "Start your break now?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola şimdi başlasın mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在开始休息？"
+          }
+        }
+      }
+    },
     "Strict has no Skip button. To end a break early, hold Control, Option and Command together; the break screen shows for how long." : {
       "localizations" : {
         "tr" : {
@@ -1696,6 +1776,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "This is a Strict break, so there's no Skip button. To end it early, hold Control, Option and Command." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bir Fırtına molası, Atla düğmesi yok. Erken bitirmek için Control, Option ve Command tuşlarını basılı tut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是强制休息，没有跳过按钮。要提前结束，请同时按住 Control、Option 和 Command。"
           }
         }
       }
@@ -2803,6 +2899,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对此日程的更改尚未存储。"
+          }
+        }
+      }
+    },
+    "Your next break starts now. When it ends, a new work interval starts." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki molan şimdi başlar. Mola bitince yeni çalışma aralığı başlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一次休息会马上开始，结束后开始新的工作时段。"
           }
         }
       }

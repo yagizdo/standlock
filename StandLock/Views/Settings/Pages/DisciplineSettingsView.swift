@@ -36,6 +36,15 @@ struct DisciplineSettingsView: View {
                     description: "When on, skipping a break does not move the next one. For example, with a break every 55 minutes, if you skip the 10:00 break, the next one still comes at 10:55. When off, the 55 minutes start again from when you skip: skip at 10:04 and the next break comes at 10:59.",
                     isOn: skipKeepsTheSlot
                 )
+
+                SettingsRowDivider()
+
+                SettingsToggleRow(
+                    "Ask before Break now",
+                    symbol: "cup.and.saucer",
+                    description: "Break now in the menu bar starts your next break right away. Strict breaks always ask first, because you can't skip them. Turn this on to get the same question before Gentle and Firm breaks.",
+                    isOn: $coordinator.preferences.confirmEveryBreakNow
+                )
             }
         }
     }

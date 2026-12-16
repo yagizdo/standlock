@@ -728,6 +728,14 @@ final class AppCoordinator: ObservableObject {
         coordinator?.skipNextBreak()
     }
 
+    /// The level Break now would open at; nil disables the pill. Read on every panel render: Kit
+    /// state changes arrive as events that publish, and a stale answer is refused by Kit.
+    var breakNowLevel: DisciplineLevel? { coordinator?.nextBreakNowLevel }
+
+    func takeNextBreakNow() {
+        coordinator?.takeNextBreakNow()
+    }
+
     func pauseSchedule(for duration: TimeInterval) {
         coordinator?.pause(for: duration)
     }
