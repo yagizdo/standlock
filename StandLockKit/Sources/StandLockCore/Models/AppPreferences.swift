@@ -34,6 +34,8 @@ public struct AppPreferences: Codable, Sendable, Equatable {
     public var lockScreenAfterUnattendedBreak: Bool
 
     public var resetIntervalOnSkip: Bool
+    /// Break now asks before every level; off, it asks only before Strict.
+    public var confirmEveryBreakNow: Bool
 
     public var showFullWorkTimer: Bool
     public var menuBarCountdownMinutes: Int
@@ -65,6 +67,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         soundAfterBreak: Bool = false,
         lockScreenAfterUnattendedBreak: Bool = false,
         resetIntervalOnSkip: Bool = true,
+        confirmEveryBreakNow: Bool = false,
         showFullWorkTimer: Bool = false,
         menuBarCountdownMinutes: Int = 1,
         menuScene: MenuScene = .hourglass,
@@ -92,6 +95,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         self.soundAfterBreak = soundAfterBreak
         self.lockScreenAfterUnattendedBreak = lockScreenAfterUnattendedBreak
         self.resetIntervalOnSkip = resetIntervalOnSkip
+        self.confirmEveryBreakNow = confirmEveryBreakNow
         self.showFullWorkTimer = showFullWorkTimer
         self.menuBarCountdownMinutes = menuBarCountdownMinutes
         self.menuScene = menuScene
@@ -110,7 +114,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         case idleDetectionEnabled, waitForUserAfterBreak
         case pauseMediaDuringBreak, soundBeforeBreak, soundAfterBreak
         case lockScreenAfterUnattendedBreak
-        case resetIntervalOnSkip
+        case resetIntervalOnSkip, confirmEveryBreakNow
         case showFullWorkTimer, menuBarCountdownMinutes, menuScene
         case breakScreen
         case pomodoro
@@ -140,6 +144,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         soundAfterBreak = try c.decodeIfPresent(Bool.self, forKey: .soundAfterBreak) ?? false
         lockScreenAfterUnattendedBreak = try c.decodeIfPresent(Bool.self, forKey: .lockScreenAfterUnattendedBreak) ?? false
         resetIntervalOnSkip = try c.decodeIfPresent(Bool.self, forKey: .resetIntervalOnSkip) ?? true
+        confirmEveryBreakNow = try c.decodeIfPresent(Bool.self, forKey: .confirmEveryBreakNow) ?? false
         showFullWorkTimer = try c.decodeIfPresent(Bool.self, forKey: .showFullWorkTimer) ?? false
         menuBarCountdownMinutes = try c.decodeIfPresent(Int.self, forKey: .menuBarCountdownMinutes) ?? 1
         // A string, not the enum, so a scene from a newer version falls back even in an import: it

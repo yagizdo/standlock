@@ -75,7 +75,7 @@ extension SettingsPage {
         case .discipline:
             [
                 "Discipline", "Daily skip limits", "Gentle Daily Skip Limit", "Firm Daily Skip Limit", "No limit", "Strict",
-                "Skipping a break does not buy extra work time",
+                "Skipping a break does not buy extra work time", "Ask before Break now",
             ]
         case .schedule:
             Self.scheduleFormTerms

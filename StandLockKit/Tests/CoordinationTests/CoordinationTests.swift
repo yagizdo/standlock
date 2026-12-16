@@ -1559,6 +1559,54 @@ struct BreakCoordinatorTests {
         coordinator.stop()
     }
 
+    /// Break now (#155) takes the armed slot: the old timer must not open the same break again,
+    /// and the slot counts once.
+    @Test @MainActor
+    func breakNowTakesTheArmedSlotOnce() async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.4)
+        let detector = MockDetector()
+        let locker = MockLocker()
+
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: detector, locker: locker)
+        let schedule = makeSchedule()
+
+        coordinator.start(with: [schedule], preferences: AppPreferences())
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(coordinator.takeNextBreakNow())
+        #expect(await waitUntil { locker.isShowing })
+        // Past the slot the old timer was armed for.
+        try? await Task.sleep(for: .milliseconds(600))
+        #expect(locker.showCount == 1)
+
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        let searches = scheduler.receivedCycleIndices.count
+        coordinator.completeActiveBreak()
+        #expect(await waitUntil { scheduler.receivedCycleIndices.count > searches })
+        #expect(lastCycleIndex(scheduler, for: schedule) == 1)
+        coordinator.stop()
+    }
+
+    /// After an unclean exit no break opens before the guard's `notBefore`, a pressed one included.
+    @Test @MainActor
+    func breakNowWaitsForTheLaunchGuard() async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(60)
+        let locker = MockLocker()
+
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: locker)
+        coordinator.start(with: [makeSchedule(level: .strict)], preferences: AppPreferences(),
+                          launchGuard: LaunchGuard(notBefore: Date().addingTimeInterval(600), level: .gentle))
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(coordinator.nextBreakNowLevel == nil)
+        #expect(!coordinator.takeNextBreakNow())
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(!locker.showOverlayCalled)
+        coordinator.stop()
+    }
+
     @Test @MainActor
     func cycleAdvancesOnPostDeferralSkip() async {
         let scheduler = MockScheduler()

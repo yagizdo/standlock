@@ -76,6 +76,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             field("firmDailySkipLimit", .discipline, \.firmDailySkipLimit),
             field("strictEscapeHoldDuration", .discipline, \.strictEscapeHoldDuration),
             field("resetIntervalOnSkip", .discipline, \.resetIntervalOnSkip),
+            field("confirmEveryBreakNow", .discipline, \.confirmEveryBreakNow),
             field("cameraDetection", .detection, \.cameraDetection),
             field("microphoneDetection", .detection, \.microphoneDetection),
             field("calendarDetectionEnabled", .detection, \.calendarDetectionEnabled),

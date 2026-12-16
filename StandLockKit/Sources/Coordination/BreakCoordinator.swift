@@ -486,6 +486,45 @@ public final class BreakCoordinator {
         }
     }
 
+    /// The level the armed break would open at if Break now pulled it forward (#155); nil when
+    /// there is none to pull. The schedules arrive gated, so Strict without its permissions is Firm.
+    public var nextBreakNowLevel: DisciplineLevel? {
+        guard let schedule = breakNowSchedule() else { return nil }
+        return launchGuard?.level ?? schedule.disciplineLevel
+    }
+
+    /// Opens the armed schedule break now: same schedule, tier, duration and count, so the next
+    /// interval runs from its end. False when there is none, so a stale button does nothing.
+    @discardableResult
+    public func takeNextBreakNow() -> Bool {
+        guard let schedule = breakNowSchedule() else { return false }
+        breakTimer?.cancel()
+        // The slot stays pending over the context read, so a menu skip in between still concludes
+        // it; the flag keeps `refreshDailyRollover` from re-arming over the read.
+        isDeferringBreak = true
+        breakTimer = Task {
+            let context = await self.detector.currentContext()
+            guard !Task.isCancelled else { return }
+            // The user asked for it: a call or screen sharing does not hold it back.
+            await self.triggerBreak(for: .schedule(schedule), context: context, deferrable: false)
+        }
+        return true
+    }
+
+    /// Only a slot armed for today inside the schedule's hours: a pause, a session, a postpone
+    /// wait, a wait for the user and a break on its way back hold no pending slot, and the guards
+    /// below cover the rest. Pulling a later day's break into today would count it on the wrong day.
+    /// After an unclean exit the guard's window stays break-free, pressed or not.
+    private func breakNowSchedule(now: Date = Date()) -> Schedule? {
+        guard currentBreak == nil, pomodoro == nil, !isPaused, !isSuspended,
+              launchGuard.map({ $0.notBefore <= now }) ?? true,
+              let id = pendingBreakScheduleID, let date = pendingBreakDate,
+              Calendar.current.isDate(date, inSameDayAs: now),
+              let schedule = activeSchedules.first(where: { $0.id == id && $0.isEnabled }),
+              scheduler.isWithinActiveWindow(schedule, at: now) else { return nil }
+        return schedule
+    }
+
     /// Ignored while a Pomodoro session runs: use `skipPomodoroPhase()`. Ignored with a break
     /// on screen too: that break is not the next one, and it has its own Skip.
     public func skipNextBreak() {
@@ -855,7 +894,7 @@ public final class BreakCoordinator {
         eventContinuation.yield(.breakCue(.approaching))
     }
 
-    private func triggerBreak(for source: BreakSource, context: DetectionContext) async {
+    private func triggerBreak(for source: BreakSource, context: DetectionContext, deferrable: Bool = true) async {
         // The pending break is now active; a menu skip from here on must not advance again.
         clearPendingBreak()
         rolloverIfNeeded()
@@ -887,7 +926,7 @@ public final class BreakCoordinator {
             }
         }
 
-        if let deferral = shouldDefer(context: context) {
+        if deferrable, let deferral = shouldDefer(context: context) {
             // The deferred slot is still pending, so a menu skip during the poll loop
             // must conclude it for this schedule.
             pendingBreakScheduleID = schedule?.id
