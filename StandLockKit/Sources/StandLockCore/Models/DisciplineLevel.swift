@@ -46,7 +46,7 @@ public enum DisciplineLevel: String, Codable, Sendable, CaseIterable {
 }
 
 extension DisciplineLevel {
-    public func enforcementPolicy(preferences: AppPreferences) -> EnforcementPolicy {
+    public func enforcementPolicy(preferences: AppPreferences, isFocusCover: Bool = false) -> EnforcementPolicy {
         switch self {
         case .gentle:
             return EnforcementPolicy(tiers: [
@@ -58,7 +58,11 @@ extension DisciplineLevel {
                 EnforcementTier(skipDelay: 16, dismissMechanism: .typePhrase(phrase: "My legs are decorative", requiresConfirmation: false)),
             ])
         case .firm:
-            let phrase = BreakSafety.escapePhrase(preferences.firmEscapePhrase)
+            // A cover swaps only the shipped default, so an untypeable phrase still falls back to
+            // a phrase that can be typed. A phrase the user set is the same on breaks and covers.
+            let typed = BreakSafety.escapePhrase(preferences.firmEscapePhrase)
+            let phrase = isFocusCover && typed == AppPreferences.defaultFirmEscapePhrase
+                ? AppPreferences.defaultFocusCoverEscapePhrase : typed
             let base = preferences.firmSkipDelay
             return EnforcementPolicy(tiers: [
                 EnforcementTier(skipDelay: BreakSafety.skipDelay(base), dismissMechanism: .typePhrase(phrase: phrase, requiresConfirmation: false)),

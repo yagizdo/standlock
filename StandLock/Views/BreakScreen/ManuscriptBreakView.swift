@@ -43,7 +43,7 @@ struct ManuscriptBreakView: View {
         self.exercise = exercise
         self.preferences = preferences
         self.statistics = statistics
-        let policy = level.enforcementPolicy(preferences: preferences)
+        let policy = level.enforcementPolicy(preferences: preferences, isFocusCover: pomodoroChip?.isFocus == true)
         self.enforcementTier = policy.tier(at: escalationTier)
         self.escalationTierIndex = escalationTier
         self.nextIntervalLabel = nextIntervalLabel

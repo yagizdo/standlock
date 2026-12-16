@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # One job, not two: a run that asked for two macOS runners at once often got
+  # one, and the other was cancelled after 15 minutes without starting.
   test:
     runs-on: macos-26
 
@@ -23,16 +25,7 @@ jobs:
       - name: Run StandLockKit tests
         run: swift test --package-path StandLockKit
 
-  # swift test never compiles the app target.
-  build:
-    runs-on: macos-26
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
+      # swift test never compiles the app target.
       - name: Build the app
         run: |
           xcodebuild build \
