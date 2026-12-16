@@ -1,5 +1,26 @@
 # Changelog
 
+## StandLock v0.20.0
+
+**Features**
+- If you walk away during a break and miss its end, the next countdown can wait until you're back at your Mac. Turn on "Wait for You After a Break" in Settings › Detection (fixes #154, 25ba9a1)
+- Break now in the menu bar panel starts your next scheduled break right away, and the next work interval runs from when it ends. Strict asks first (fixes #155, e096e68)
+
+**Improvements**
+- Settings rows show one short line of help. The longer explanation, with an example, opens from the info button next to the row title (4eff06b)
+- On a Firm Pomodoro focus cover, the phrase you type is now "I choose to end my focus". A phrase you set yourself stays the same (bce3db8)
+
+**Bug Fixes**
+- Locking your Mac or closing the lid during a break counted the break as skipped. Now it counts as taken if its time ran out, or comes back for the time left. Skip in the menu bar panel also asks before it skips (420ffd8)
+- Outside your schedule's hours, the panel showed a countdown like 57:13:16. It now says "No more breaks today" with the day and time of the next one (13a487e)
+- With the time left always shown, the menu bar counted hours to a break on another day, like 35h53m. That text is now hidden until the day of the break (7592e90)
+- On some Macs with macOS 27.2, "lock your Mac when a break ends" could lock the screen while you were typing, because macOS reported hours of idle time. StandLock now checks more than one idle reading (25ba9a1)
+- After an update relaunch, the ring around the menu bar icon started from empty. It now picks up where it was (6e67f28)
+- Menu bar scene cards in Settings showed stripes while you pressed them (6e67f28)
+- In Turkish, Input Monitoring is now called "Giriş İzleme" as in macOS, and one Simplified Chinese label now uses "辅助功能" for Accessibility like the rest (bce3db8)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.19.0...v0.20.0
+
 ## StandLock v0.19.0
 
 **Features**
