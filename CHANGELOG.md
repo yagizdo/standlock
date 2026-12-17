@@ -1,5 +1,13 @@
 # Changelog
 
+## StandLock v0.21.0
+
+**Features**
+- A Pomodoro session can start on its own at your first key press or mouse move of the day. Turn on "Start Each Day Automatically" in Settings › Pomodoro (fixes #162, d21618a)
+- Eye breaks during Pomodoro focus: every 20 minutes, a 20-second break asks you to look at something about 6 m (20 ft) away. They don't count in your stats, and you can always skip one. Turn on "Eye Breaks During Focus" in Settings › Pomodoro (fixes #163, c4f8655)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.20.0...v0.21.0
+
 ## StandLock v0.20.0
 
 **Features**
