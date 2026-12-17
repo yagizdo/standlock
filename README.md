@@ -60,6 +60,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - If you walk away during a break and miss its end, the next countdown can wait until you're back
 - You can postpone a break once when a call comes up
 - Start a Pomodoro session from the menu bar: 25 min focus, 5 min breaks, a 15 min long break after four rounds, all adjustable in Settings › Pomodoro. It can cover the screen during focus instead, for work away from the Mac
+- Pomodoro can start by itself at your first key press of the day, and show a 20-second eye break every 20 minutes of focus
 
 <p align="center"><img src="assets/schedules.png" width="460" alt="Schedule form with days, hours, alternating intervals and the day's break times"></p>
 
