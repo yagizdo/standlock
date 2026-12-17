@@ -167,6 +167,7 @@ final class AppCoordinator: ObservableObject {
         // Always built: a Pomodoro session runs with no schedule enabled.
         startCoordinator(restoring: carriedStateForToday())
         restoreSavedPomodoroSession()
+        armPomodoroAutoStart()
         if launchGuard != nil {
             UserDefaults.standard.set(Date(), forKey: Self.lastUncleanExitKey)
             // A run loop block, not a Task: `runModal` inside a main-actor job holds the main
@@ -500,17 +501,80 @@ final class AppCoordinator: ObservableObject {
     }
 
     func startPomodoro() {
+        pomodoroAutoStart?.cancel()
+        pomodoroAutoStart = nil
         let level = strictestEnabledLevel
         pomodoroRequestedLevel = level
         coordinator?.startPomodoro(preferences.pomodoro, level: enforceable(level))
     }
 
     func stopPomodoro() {
+        pomodoroAutoStart?.cancel()
+        pomodoroAutoStart = nil
         coordinator?.stopPomodoro()
     }
 
     func skipPomodoroPhase() {
         coordinator?.skipPomodoroPhase()
+    }
+
+    // MARK: Auto-start at the first input of the day (#162)
+
+    /// The wait for the day's first input. Held here, not on the coordinator: a rearm, a lock or
+    /// a coordinator rebuild (every schedule edit) would end a wait kept there.
+    private var pomodoroAutoStart: Task<Void, Never>?
+    private var isScreenLocked = false
+
+    private var mayAutoStartPomodoro: Bool {
+        rolloverDailyStatsIfNeeded()
+        // A pause is the user's own choice; starting a session would end it.
+        return !isPaused && PomodoroAutoStart.shouldStart(
+            preferences.pomodoro, sessionRunning: coordinator?.pomodoroSession != nil,
+            tallies: todayStats.pomodoroTallies, onboardingDone: hasCompletedOnboarding
+        )
+    }
+
+    /// Armed at launch, unlock and wake; one wait at a time. Only input that comes after the
+    /// arming counts (the `armAfterBreak` rule), and never while the screen is locked: a password
+    /// typed at the lock screen would read as the user's first input.
+    private func armPomodoroAutoStart() {
+        pomodoroAutoStart?.cancel()
+        pomodoroAutoStart = nil
+        // The setting alone gates the arming: after a night asleep `todayStats` still holds
+        // yesterday's tallies until the rollover event is handled. The poll checks the rest.
+        guard !isScreenLocked, preferences.pomodoro.startAtFirstInput else { return }
+        let armedAt = ProcessInfo.processInfo.systemUptime
+        pomodoroAutoStart = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2), tolerance: .milliseconds(500))
+                guard !Task.isCancelled, !isScreenLocked else { return }
+                // A pause is the user's; keep waiting so the first input after Resume still counts.
+                if isPaused { continue }
+                guard mayAutoStartPomodoro else { return }
+                let idle = IdleDetector().inputIdleDuration()
+                // `IdleDetector` answers 0 when no reader works, which counts as input here.
+                guard idle.isFinite, idle >= 0,
+                      idle < ProcessInfo.processInfo.systemUptime - armedAt else { continue }
+                startPomodoroFromFirstInput()
+                return
+            }
+        }
+    }
+
+    /// Also called when the panel or Settings opens, in the same turn, so the panel draws with
+    /// the session already running instead of swapping its pills under the cursor.
+    private func startPomodoroFromFirstInput() {
+        pomodoroAutoStart?.cancel()
+        pomodoroAutoStart = nil
+        guard !isScreenLocked, mayAutoStartPomodoro else { return }
+        // Kit refuses a start with a break on screen: wait for a fresh input after it.
+        if isBreakActive {
+            armPomodoroAutoStart()
+            return
+        }
+        startPomodoro()
+        // Kit refuses a start it sees as suspended or locked; keep waiting rather than lose the day.
+        if coordinator?.pomodoroSession == nil { armPomodoroAutoStart() }
     }
 
     private func savePomodoroSession() {
@@ -774,18 +838,24 @@ final class AppCoordinator: ObservableObject {
         center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.coordinator?.handleSystemWake()
+                self?.armPomodoroAutoStart()
             }
         }
 
         let distributed = DistributedNotificationCenter.default()
         distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
+                self?.isScreenLocked = true
+                self?.pomodoroAutoStart?.cancel()
+                self?.pomodoroAutoStart = nil
                 self?.coordinator?.handleScreenLock()
             }
         }
         distributed.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
+                self?.isScreenLocked = false
                 self?.coordinator?.handleScreenUnlock()
+                self?.armPomodoroAutoStart()
             }
         }
     }
@@ -798,11 +868,13 @@ final class AppCoordinator: ObservableObject {
             guard let window = note.object as? NSWindow, window.isMenuBarPanel,
                   window.occlusionState.contains(.visible) else { return }
             MainActor.assumeIsolated {
+                if self?.pomodoroAutoStart != nil { self?.startPomodoroFromFirstInput() }
                 self?.coordinator?.userIsPresent()
             }
         }
         // Every path that opens Settings goes through `SettingsNavigation.open`.
         settingsOpenedCancellable = settingsNavigation.opened.sink { [weak self] in
+            if self?.pomodoroAutoStart != nil { self?.startPomodoroFromFirstInput() }
             self?.coordinator?.userIsPresent()
         }
     }

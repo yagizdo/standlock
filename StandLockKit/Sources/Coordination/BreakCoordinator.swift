@@ -681,7 +681,9 @@ public final class BreakCoordinator {
     /// Starts a session. A configuration outside the form's ranges falls back to the standard
     /// one: a zero-length phase would loop. Ends an active pause, which shares the timer slot.
     public func startPomodoro(_ configuration: PomodoroConfiguration, level: DisciplineLevel, now: Date = Date()) {
-        guard pomodoro == nil, currentBreak == nil else { return }
+        // Not while the Mac sleeps or is locked: a start from input typed at the lock screen would
+        // otherwise run behind it.
+        guard pomodoro == nil, currentBreak == nil, !isSuspended, !isScreenLocked else { return }
         let wasPaused = isPaused
         isPaused = false
         pausedSlot = nil

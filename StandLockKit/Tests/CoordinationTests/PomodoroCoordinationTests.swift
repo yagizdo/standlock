@@ -413,6 +413,23 @@ struct PomodoroLifetimeTests {
         return (coordinator, detector, locker, log)
     }
 
+    /// Input typed at the lock screen must not start a session behind it (#162).
+    @Test
+    func noStartWhileLocked() {
+        let (coordinator, _, _, _) = makeCoordinator()
+        defer { coordinator.stop() }
+        coordinator.handleSystemSleep()
+        coordinator.startPomodoro(oneMinute, level: .gentle, now: Date())
+        #expect(coordinator.pomodoroSession == nil)
+        coordinator.handleScreenLock()
+        coordinator.handleSystemWake()
+        coordinator.startPomodoro(oneMinute, level: .gentle, now: Date())
+        #expect(coordinator.pomodoroSession == nil)
+        coordinator.handleScreenUnlock()
+        coordinator.startPomodoro(oneMinute, level: .gentle, now: Date())
+        #expect(coordinator.pomodoroSession != nil)
+    }
+
     @Test
     func lockDuringSessionBreakIsNotSkip() async {
         let (coordinator, _, locker, log) = await onBreak()

@@ -1668,6 +1668,22 @@
         }
       }
     },
+    "Start Each Day Automatically" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her Günü Otomatik Başlat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天自动开始"
+          }
+        }
+      }
+    },
     "Start your break now?" : {
       "localizations" : {
         "tr" : {
@@ -1680,6 +1696,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "现在开始休息？"
+          }
+        }
+      }
+    },
+    "Starts a session at your first keyboard or mouse use of the day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün ilk klavye ya da fare kullanımında bir oturum başlatır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天第一次使用键盘或鼠标时开始一个番茄钟。"
+          }
+        }
+      }
+    },
+    "Starts one session a day, at the first key press or mouse move after the app opens, after you unlock the Mac, or after it wakes up. If you press Stop, no new session starts that day. Breaks use the level of your strictest schedule, as with a session you start yourself." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde bir oturum başlatır: uygulama açıldıktan, Mac'in kilidi açıldıktan ya da Mac uyandıktan sonraki ilk tuşa basışta veya fare hareketinde. Durdur'a basarsan o gün yeni oturum başlamaz. Molalar, kendin başlattığın oturumdaki gibi en sıkı programın seviyesini kullanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天只开始一次：应用打开、Mac 解锁或唤醒后，第一次按键或移动鼠标时开始。点击停止后，当天不会再自动开始。休息使用最严格日程的级别，与手动开始番茄钟相同。"
           }
         }
       }
