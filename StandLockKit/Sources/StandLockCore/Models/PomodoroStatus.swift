@@ -45,11 +45,14 @@ public struct PomodoroChip: Equatable, Sendable {
     public var isLong: Bool
     /// A focus cover: no exercise, no break message, and its exits are not break skips.
     public var isFocus: Bool
+    /// A 20 s eye break inside an open focus (#163): counts nothing, keeps media playing.
+    public var isEyeBreak: Bool
 
-    public init(round: Int, rounds: Int, isLong: Bool, isFocus: Bool = false) {
+    public init(round: Int, rounds: Int, isLong: Bool, isFocus: Bool = false, isEyeBreak: Bool = false) {
         self.round = round
         self.rounds = rounds
         self.isLong = isLong
         self.isFocus = isFocus
+        self.isEyeBreak = isEyeBreak
     }
 }

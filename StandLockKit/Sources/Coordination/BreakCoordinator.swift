@@ -197,6 +197,8 @@ public final class BreakCoordinator {
     private let returnPollingInterval: TimeInterval
     /// How long before a break `.breakCue(.approaching)` plays.
     private let cueLead: TimeInterval
+    /// Time from arming an open focus to its eye break; shorter only in tests.
+    private let eyeBreakInterval: TimeInterval
     private let eventContinuation: AsyncStream<CoordinatorEvent>.Continuation
     public nonisolated let events: AsyncStream<CoordinatorEvent>
 
@@ -205,7 +207,8 @@ public final class BreakCoordinator {
                 cueLead: TimeInterval = 60,
                 inputIdleDuration: @escaping () -> TimeInterval = { IdleDetector().inputIdleDuration() },
                 uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
-                returnPollingInterval: TimeInterval = 2) {
+                returnPollingInterval: TimeInterval = 2,
+                eyeBreakInterval: TimeInterval = PomodoroSession.eyeBreakInterval) {
         var continuation: AsyncStream<CoordinatorEvent>.Continuation!
         self.events = AsyncStream { continuation = $0 }
         self.eventContinuation = continuation
@@ -217,6 +220,7 @@ public final class BreakCoordinator {
         self.inputIdleDuration = inputIdleDuration
         self.uptime = uptime
         self.returnPollingInterval = returnPollingInterval
+        self.eyeBreakInterval = eyeBreakInterval
     }
 
     /// Pass previously persisted `statistics` so a relaunch during the day keeps today's
@@ -438,6 +442,10 @@ public final class BreakCoordinator {
                 interruptedBreak = InterruptedBreak(event: event, source: source, canPostpone: activeBreakCanPostpone,
                                                     launchGuard: activeBreakGuard)
                 eventContinuation.yield(.breakInterrupted(event))
+            } else if let event = currentBreak, isEyeBreak(currentSource) {
+                // Dropped, not kept: the return arms a fresh 20 min. Nothing reopens it, so the
+                // app clears its break state here or the panel reports a break for 20 min.
+                eventContinuation.yield(.breakInterrupted(event))
             }
             currentBreak = nil
             currentSource = nil
@@ -553,6 +561,10 @@ public final class BreakCoordinator {
             endFocusCover(.breakSkipped(event), playCue: false)
             return
         }
+        if isEyeBreak(currentSource) {
+            endEyeBreak(.breakSkipped(event))
+            return
+        }
         if let scheduleID = event.scheduleId {
             let maxTier = (currentSchedule?.disciplineLevel.enforcementPolicy(preferences: preferences).tiers.count ?? 5) - 1
             escalationTiers[scheduleID, default: 0] = min(escalationTiers[scheduleID, default: 0] + 1, maxTier)
@@ -571,6 +583,10 @@ public final class BreakCoordinator {
         guard let event = currentBreak else { return }
         if isFocusCover(currentSource) {
             endFocusCover(.breakEscaped(event), playCue: false)
+            return
+        }
+        if isEyeBreak(currentSource) {
+            endEyeBreak(.breakEscaped(event))
             return
         }
         if let scheduleID = event.scheduleId {
@@ -980,7 +996,7 @@ public final class BreakCoordinator {
         let schedule = source.schedule
         let duration = remaining.map(BreakSafety.breakDuration) ?? breakDuration(for: source)
         // A focus cover is work time away from the Mac, not a stretch.
-        let exercise = isFocusCover(source) ? nil : exercises.randomElement()
+        let exercise = isFocusCover(source) ? nil : isEyeBreak(source) ? Exercise.lookAway : exercises.randomElement()
         // External breaks use the level's base tier and never move a schedule's escalation.
         var tier = schedule.map(currentTier(for:)) ?? 0
         var overlayPreferences = preferences
@@ -991,6 +1007,11 @@ public final class BreakCoordinator {
             // The day's skips may be gone; this break keeps its Skip whatever the count.
             overlayPreferences.gentleDailySkipLimit = .max
             self.launchGuard = nil
+        }
+        if isEyeBreak(source) {
+            // 20 s that count nothing: Skip whatever the day's count, and the music plays on.
+            overlayPreferences.gentleDailySkipLimit = .max
+            overlayPreferences.pauseMediaDuringBreak = false
         }
         let breakEvent = BreakEvent(
             scheduledAt: Date(), duration: duration,
@@ -1071,6 +1092,11 @@ public final class BreakCoordinator {
     private func completeBreak(event: BreakEvent, source: BreakSource) {
         if isFocusCover(source) {
             endFocusCover(.breakCompleted(event), playCue: true)
+            return
+        }
+        // No cue and no lock: a 20 s look-away with no input would lock the Mac.
+        if isEyeBreak(source) {
+            endEyeBreak(.breakCompleted(event))
             return
         }
         recordTakenBreak(source)
@@ -1225,6 +1251,38 @@ public final class BreakCoordinator {
         advancePomodoro()
     }
 
+    private func isEyeBreak(_ source: BreakSource?) -> Bool {
+        guard case .external(let request) = source else { return false }
+        return request.chip?.isEyeBreak == true
+    }
+
+    /// Every exit of an eye break: nothing counted, the focus keeps its end and the next eye
+    /// break is 20 min from here.
+    private func endEyeBreak(_ event: CoordinatorEvent) {
+        locker.dismissOverlay()
+        // The app clears its break state on this; the counters are not touched.
+        eventContinuation.yield(event)
+        currentBreak = nil
+        currentSource = nil
+        armOpenPhase()
+    }
+
+    /// Opens a 20 s Gentle eye break in the open focus (#163, S142), or drops it uncounted and
+    /// arms the next one: the launch guard is kept for the next real break, and someone on a call
+    /// or away from the Mac (idle a minute) has no use for it.
+    private func openEyeBreak() async {
+        let context = await detector.currentContext()
+        guard !Task.isCancelled, let session = pomodoro, !session.isCovered else { return }
+        guard launchGuard == nil, shouldDefer(context: context) == nil, context.idleDuration < 60 else {
+            armOpenPhase()
+            return
+        }
+        let status = PomodoroStatus(session: session, level: pomodoroLevel)
+        let chip = PomodoroChip(round: status.round, rounds: status.rounds, isLong: false, isEyeBreak: true)
+        presentBreak(for: .external(ExternalBreak(duration: PomodoroSession.eyeBreakDuration, level: .gentle, chip: chip)),
+                     context: context, canPostpone: false)
+    }
+
     /// Emits the session and starts its phase: a covered phase opens the overlay, an open one arms
     /// its timer. The overlay opens from `breakTimer`, so a lock in the same turn cancels it.
     private func enterPomodoroPhase() {
@@ -1239,15 +1297,23 @@ public final class BreakCoordinator {
         breakTimer = Task { await self.openPomodoroBreak(duration: session.duration(of: session.phase)) }
     }
 
-    /// Arms the timer of the open phase. Does nothing in a covered phase, which the overlay, a
-    /// deferral, a postpone or a return from sleep drives.
+    /// Arms the timer of the open phase, or its eye break first when one is due before the end.
+    /// Does nothing in a covered phase, which the overlay, a deferral, a postpone or a return from
+    /// sleep drives.
     private func armOpenPhase() {
         guard let session = pomodoro, !session.isCovered else { return }
         breakTimer?.cancel()
         clearPendingBreak()
         let end = session.phaseEnd
+        let eyeBreak = session.eyeBreakDate(armedAt: Date(), interval: eyeBreakInterval)
         eventContinuation.yield(.nextBreakScheduled(end))
         breakTimer = Task {
+            if let eyeBreak {
+                try? await Task.sleep(for: .seconds(max(0, eyeBreak.timeIntervalSinceNow)))
+                guard !Task.isCancelled else { return }
+                await self.openEyeBreak()
+                return
+            }
             let delay = end.timeIntervalSince(Date())
             if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
             guard !Task.isCancelled else { return }

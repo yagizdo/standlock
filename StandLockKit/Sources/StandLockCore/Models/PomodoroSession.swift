@@ -66,6 +66,21 @@ public struct PomodoroSession: Codable, Sendable, Equatable {
         return max(0, duration(of: phase) - left)
     }
 
+    /// The 20-20-20 rule (#163): fixed, as the rule is stated.
+    public static let eyeBreakInterval: TimeInterval = 20 * 60
+    public static let eyeBreakDuration: TimeInterval = 20
+    /// No eye break this close to the focus end: the session break would follow it at once.
+    public static let eyeBreakMinimumFocusLeft: TimeInterval = 2 * 60
+
+    /// When the eye break of an open focus armed at `armedAt` opens, or nil: the setting is off,
+    /// this is not an open focus, or less than `eyeBreakMinimumFocusLeft` would remain. Stateless:
+    /// every arm (focus start, an eye break's end, a return from lock or sleep) restarts the count.
+    public func eyeBreakDate(armedAt: Date, interval: TimeInterval = eyeBreakInterval) -> Date? {
+        guard configuration.eyeBreaks, configuration.cover == .breaks, case .focus = phase else { return nil }
+        let date = armedAt.addingTimeInterval(interval)
+        return phaseEnd.timeIntervalSince(date) >= Self.eyeBreakMinimumFocusLeft ? date : nil
+    }
+
     /// The phase after this one, starting at `now`, or nil when the long break ends the session.
     public func next(at now: Date) -> PomodoroSession? {
         var next = self

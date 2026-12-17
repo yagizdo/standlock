@@ -62,8 +62,9 @@ struct ManuscriptBreakView: View {
     /// A focus cover is work time away from the Mac: no break message, and its exits say so.
     private var isFocusCover: Bool { pomodoroChip?.isFocus == true }
 
+    /// An eye break shows only its look-away text.
     private var message: String {
-        isFocusCover ? "" : preferences.breakScreen.displayMessage
+        isFocusCover || pomodoroChip?.isEyeBreak == true ? "" : preferences.breakScreen.displayMessage
     }
 
     var body: some View {

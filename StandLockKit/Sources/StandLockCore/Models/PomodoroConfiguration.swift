@@ -9,6 +9,8 @@ public struct PomodoroConfiguration: Codable, Sendable, Equatable {
     public var cover: PomodoroCover
     /// Starts one session a day at the first keyboard or mouse input (see `PomodoroAutoStart`).
     public var startAtFirstInput: Bool
+    /// A 20 s look-away break every 20 min of an open focus (#163, `PomodoroSession.eyeBreakDate`).
+    public var eyeBreaks: Bool
 
     public static let standard = PomodoroConfiguration(focus: 25 * 60, shortBreak: 5 * 60, longBreak: 15 * 60, rounds: 4)
 
@@ -24,13 +26,14 @@ public struct PomodoroConfiguration: Codable, Sendable, Equatable {
     }
 
     public init(focus: TimeInterval, shortBreak: TimeInterval, longBreak: TimeInterval, rounds: Int, cover: PomodoroCover = .breaks,
-                startAtFirstInput: Bool = false) {
+                startAtFirstInput: Bool = false, eyeBreaks: Bool = false) {
         self.focus = focus
         self.shortBreak = shortBreak
         self.longBreak = longBreak
         self.rounds = rounds
         self.cover = cover
         self.startAtFirstInput = startAtFirstInput
+        self.eyeBreaks = eyeBreaks
     }
 
     /// Sets the mode and pulls the focus length into that mode's range.
@@ -51,7 +54,7 @@ public struct PomodoroConfiguration: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case focus, shortBreak, longBreak, rounds, cover, startAtFirstInput
+        case focus, shortBreak, longBreak, rounds, cover, startAtFirstInput, eyeBreaks
     }
 
     public init(from decoder: Decoder) throws {
@@ -64,5 +67,6 @@ public struct PomodoroConfiguration: Codable, Sendable, Equatable {
         // An older file has no key and a newer build's mode is unknown here: both mean today's mode.
         cover = (try? c.decodeIfPresent(PomodoroCover.self, forKey: .cover)) ?? .breaks
         startAtFirstInput = try c.decodeIfPresent(Bool.self, forKey: .startAtFirstInput) ?? false
+        eyeBreaks = try c.decodeIfPresent(Bool.self, forKey: .eyeBreaks) ?? false
     }
 }

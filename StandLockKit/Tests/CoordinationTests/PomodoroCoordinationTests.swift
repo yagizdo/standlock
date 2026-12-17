@@ -145,6 +145,40 @@ struct PomodoroSessionCoordinationTests {
         coordinator.startPomodoro(configuration, level: level, now: Date().addingTimeInterval(0.05 - configuration.focus))
     }
 
+    /// An eye break (#163) that ends or is skipped counts nothing, opens Gentle at any session
+    /// level, never locks the screen and leaves the focus end where it was.
+    @Test
+    func eyeBreakCountsNothingAndKeepsTheFocusEnd() async {
+        let detector = MockDetector()
+        let locker = MockLocker()
+        let coordinator = BreakCoordinator(scheduler: MockScheduler(), detector: detector, locker: locker,
+                                           deferralPollingInterval: 0.05, eyeBreakInterval: 0.1)
+        let log = EventLog(coordinator)
+        coordinator.start(with: [], preferences: AppPreferences(idleDetectionEnabled: false, lockScreenAfterUnattendedBreak: true))
+        defer { coordinator.stop() }
+        coordinator.startPomodoro(PomodoroConfiguration(focus: 180, shortBreak: 60, longBreak: 60, rounds: 4, eyeBreaks: true),
+                                  level: .strict, now: Date())
+        let end = coordinator.pomodoroSession?.phaseEnd
+        #expect(await waitUntil { locker.isShowing })
+        #expect(locker.lastPomodoroChip?.isEyeBreak == true)
+        #expect(locker.lastLevel == .gentle)
+        #expect(locker.lastDuration == TimeInterval(20))
+        coordinator.completeActiveBreak()
+        #expect(await waitUntil { locker.showCount == 2 })
+        coordinator.skipActiveBreak()
+        #expect(await waitUntil { locker.showCount == 3 })
+        // A lock drops it; the app hears of it, or its panel shows a break until the next one.
+        coordinator.handleScreenLock()
+        #expect(!locker.isShowing)
+        #expect(await waitUntil { log.events.contains { if case .breakInterrupted = $0 { true } else { false } } })
+        #expect(log.completed == 0)
+        #expect(log.skipped == 0)
+        #expect((log.stats?.currentStreak ?? 0) == 0)
+        #expect(locker.screenLockRequests == 0)
+        #expect(coordinator.pomodoroSession?.phase == .focus(round: 1))
+        #expect(coordinator.pomodoroSession?.phaseEnd == end)
+    }
+
     @Test
     func sessionCancelsScheduleTimer() async {
         let scheduler = MockScheduler()
