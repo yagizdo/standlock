@@ -28,6 +28,17 @@ struct PomodoroSettingsView: View {
                         Text(verbatim: "\($0)")
                     }
                 }
+                // A focus cover would cover the screen right after login, so it never starts by itself.
+                if coordinator.preferences.pomodoro.cover == .breaks {
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        "Start Each Day Automatically",
+                        symbol: "sunrise",
+                        description: "Starts a session at your first keyboard or mouse use of the day.",
+                        detail: "Starts one session a day, at the first key press or mouse move after the app opens, after you unlock the Mac, or after it wakes up. If you press Stop, no new session starts that day. Breaks use the level of your strictest schedule, as with a session you start yourself.",
+                        isOn: $coordinator.preferences.pomodoro.startAtFirstInput
+                    )
+                }
             }
         }
     }
