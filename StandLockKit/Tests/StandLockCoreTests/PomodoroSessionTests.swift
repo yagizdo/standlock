@@ -24,6 +24,22 @@ struct PomodoroSessionTests {
         #expect(Self.session(.shortBreak(afterRound: 1)).focusElapsed(at: Self.start) == TimeInterval(0))
     }
 
+    /// 20-20-20 (#163): 20 min after the arm, and none that would leave under 2 min of focus.
+    @Test func eyeBreakComesTwentyMinutesAfterArmingAndNeverInTheLastTwo() {
+        var config = PomodoroConfiguration(focus: 52 * 60, shortBreak: 17 * 60, longBreak: 17 * 60, rounds: 4, eyeBreaks: true)
+        let focus = PomodoroSession.start(at: Self.start, configuration: config)
+        #expect(focus.eyeBreakDate(armedAt: Self.start) == Self.start.addingTimeInterval(20 * 60))
+        // Armed with 22 min left: exactly 2 min remain at the eye break.
+        #expect(focus.eyeBreakDate(armedAt: Self.start.addingTimeInterval(30 * 60)) == Self.start.addingTimeInterval(50 * 60))
+        #expect(focus.eyeBreakDate(armedAt: Self.start.addingTimeInterval(30 * 60 + 1)) == nil)
+        #expect(focus.next(at: Self.start)?.eyeBreakDate(armedAt: Self.start) == nil)
+        config.eyeBreaks = false
+        #expect(PomodoroSession.start(at: Self.start, configuration: config).eyeBreakDate(armedAt: Self.start) == nil)
+        config.eyeBreaks = true
+        config.cover = .focus
+        #expect(PomodoroSession.start(at: Self.start, configuration: config).eyeBreakDate(armedAt: Self.start) == nil)
+    }
+
     // MARK: - Configuration
 
     @Test func decodesEmptyObjectToStandard() throws {

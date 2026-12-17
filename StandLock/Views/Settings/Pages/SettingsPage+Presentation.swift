@@ -88,7 +88,7 @@ extension SettingsPage {
                 "Screen Sharing", "After sharing ends", "Idle", "Idle as Break", "Wait for You After a Break",
             ]
         case .pomodoro:
-            ["Pomodoro", "Cover the screen", "Focus length", "Short break", "Long break", "Rounds", "Start Each Day Automatically"]
+            ["Pomodoro", "Cover the screen", "Focus length", "Short break", "Long break", "Rounds", "Start Each Day Automatically", "Eye Breaks During Focus"]
         case .permissions:
             ["Permissions", "Accessibility", "Input Monitoring", "Calendar Access"]
         case .statistics:

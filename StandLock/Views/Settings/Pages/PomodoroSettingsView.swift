@@ -28,7 +28,8 @@ struct PomodoroSettingsView: View {
                         Text(verbatim: "\($0)")
                     }
                 }
-                // A focus cover would cover the screen right after login, so it never starts by itself.
+                // A focus cover would cover the screen right after login, so it never starts by itself,
+                // and the screen is already covered during its focus, so it has no eye breaks.
                 if coordinator.preferences.pomodoro.cover == .breaks {
                     SettingsRowDivider()
                     SettingsToggleRow(
@@ -37,6 +38,14 @@ struct PomodoroSettingsView: View {
                         description: "Starts a session at your first keyboard or mouse use of the day.",
                         detail: "Starts one session a day, at the first key press or mouse move after the app opens, after you unlock the Mac, or after it wakes up. If you press Stop, no new session starts that day. Breaks use the level of your strictest schedule, as with a session you start yourself.",
                         isOn: $coordinator.preferences.pomodoro.startAtFirstInput
+                    )
+                    SettingsRowDivider()
+                    SettingsToggleRow(
+                        "Eye Breaks During Focus",
+                        symbol: "eye",
+                        description: "Shows a 20-second break to look away every 20 minutes of focus.",
+                        detail: "Based on the 20-20-20 rule: every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds. Eye breaks don't show up in your stats, and you can always skip one. They don't come in the last 2 minutes of a focus, during a call or screen sharing, or after a minute away from the Mac.",
+                        isOn: $coordinator.preferences.pomodoro.eyeBreaks
                     )
                 }
             }
