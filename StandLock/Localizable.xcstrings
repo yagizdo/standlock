@@ -212,6 +212,22 @@
         }
       }
     },
+    "Based on the 20-20-20 rule: every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds. Eye breaks don't show up in your stats, and you can always skip one. They only come during this schedule's hours, and not in the 2 minutes before a break, during a call or screen sharing, or after a minute away from the Mac." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20-20-20 kuralına dayanır: her 20 dakikada bir, yaklaşık 6 m uzaktaki bir şeye 20 saniye bakın. Göz molaları istatistiklerinize yazılmaz ve her zaman atlanabilir. Yalnızca bu programın saatlerinde gelir; bir molaya son 2 dakika kala, görüşme ya da ekran paylaşımı sırasında ve bir dakikadır Mac'in başında değilseniz gelmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于 20-20-20 法则：每 20 分钟，看向约 6 米（20 英尺）外的物体 20 秒。眼睛休息不计入统计，并且随时可以跳过。只在此日程的时间段内出现；下次休息前 2 分钟内、通话或屏幕共享期间，以及离开 Mac 超过一分钟时，不会出现。"
+          }
+        }
+      }
+    },
     "Bread" : {
       "localizations" : {
         "tr" : {
@@ -778,6 +794,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Göz molası"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "眼睛休息"
+          }
+        }
+      }
+    },
+    "Eye Breaks" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göz Molaları"
           }
         },
         "zh-Hans" : {
@@ -1682,6 +1714,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "专注时每 20 分钟显示 20 秒的远眺休息。"
+          }
+        }
+      }
+    },
+    "Shows a 20-second break to look away every 20 minutes." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her 20 dakikada bir, uzağa bakmanız için 20 saniyelik bir mola gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每 20 分钟显示一次 20 秒的远眺休息。"
           }
         }
       }

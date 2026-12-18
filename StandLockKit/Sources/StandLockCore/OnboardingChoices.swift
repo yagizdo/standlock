@@ -12,6 +12,10 @@ public enum OnboardingStep: Int, CaseIterable, Sendable {
 public enum OnboardingRhythm: CaseIterable, Sendable {
     case standard, pomodoro, fiftyTwoSeventeen, twentyTwentyTwenty
 
+    /// Room for an eye break between real breaks: a 25 min interval would put one 5 min before the
+    /// break, and 20-20-20 is already a 20 s break every 20 min (S144).
+    var hasRoomForEyeBreaks: Bool { self == .standard || self == .fiftyTwoSeventeen }
+
     var template: ScheduleTemplate? {
         switch self {
         case .standard: nil
@@ -46,6 +50,7 @@ public struct OnboardingChoices: Equatable, Sendable {
             draft.breakDurationMinutes = 5
         }
         draft.disciplineLevel = level
+        draft.eyeBreaks = rhythm.hasRoomForEyeBreaks
         // Last: `apply` renames a blank draft to the template title.
         draft.name = name
         return draft.build(existing: nil)

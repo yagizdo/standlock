@@ -298,9 +298,11 @@ struct ScheduleModelTests {
         let data = try JSONEncoder().encode(original)
         var json = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         json.removeValue(forKey: "progressiveEnforcement")
+        json.removeValue(forKey: "eyeBreaks")
         let stripped = try JSONSerialization.data(withJSONObject: json)
         let decoded = try JSONDecoder().decode(Schedule.self, from: stripped)
         #expect(decoded.progressiveEnforcement == false)
+        #expect(decoded.eyeBreaks == false)
         #expect(decoded.name == "Old Schedule")
     }
 }

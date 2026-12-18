@@ -438,13 +438,14 @@ public final class BreakCoordinator {
             locker.dismissOverlay()
             // Not a skip: the return decides. A session's break is settled by `catchUpPomodoro`.
             let isSessionBreak = currentSource?.schedule == nil && pomodoro != nil
-            if let event = currentBreak, let source = currentSource, !isSessionBreak {
+            if let event = currentBreak, isEyeBreak(currentSource) {
+                // Dropped, not kept, and first: with no session an eye break would otherwise be kept
+                // and counted as a taken break on the return. The return arms a fresh 20 min. Nothing
+                // reopens it, so the app clears its break state here or the panel reports a break.
+                eventContinuation.yield(.breakInterrupted(event))
+            } else if let event = currentBreak, let source = currentSource, !isSessionBreak {
                 interruptedBreak = InterruptedBreak(event: event, source: source, canPostpone: activeBreakCanPostpone,
                                                     launchGuard: activeBreakGuard)
-                eventContinuation.yield(.breakInterrupted(event))
-            } else if let event = currentBreak, isEyeBreak(currentSource) {
-                // Dropped, not kept: the return arms a fresh 20 min. Nothing reopens it, so the
-                // app clears its break state here or the panel reports a break for 20 min.
                 eventContinuation.yield(.breakInterrupted(event))
             }
             currentBreak = nil
@@ -882,6 +883,17 @@ public final class BreakCoordinator {
         pendingBreakDate = fireDate
         eventContinuation.yield(.nextBreakScheduled(fireDate))
 
+        // The slot above stays pending and unchanged: this wait only borrows the timer, so Break now,
+        // Skip, pause and a rebuild still act on the real break.
+        if let eyeDate = scheduleEyeBreakDate(for: target.schedule, slot: fireDate, now: now) {
+            breakTimer = Task {
+                try? await Task.sleep(for: .seconds(max(0, eyeDate.timeIntervalSinceNow)))
+                guard !Task.isCancelled else { return }
+                await self.openScheduleEyeBreak()
+            }
+            return
+        }
+
         breakTimer = Task {
             let untilCue = fireDate.timeIntervalSince(Date()) - self.cueLead
             if untilCue > 0 {
@@ -901,6 +913,41 @@ public final class BreakCoordinator {
             guard !Task.isCancelled else { return }
             await self.triggerBreak(for: .schedule(target.schedule), context: context)
         }
+    }
+
+    /// When the eye break of a schedule armed at `now` opens, or nil: the schedule has them off, a
+    /// session or a launch guard is in the way, or the date is not left two minutes before the slot,
+    /// on its day and inside the schedule's hours.
+    private func scheduleEyeBreakDate(for schedule: Schedule, slot: Date, now: Date) -> Date? {
+        guard schedule.eyeBreaks, pomodoro == nil, launchGuard == nil,
+              let date = PomodoroSession.eyeBreakDate(armedAt: now, before: slot, interval: eyeBreakInterval),
+              Calendar.current.isDate(date, inSameDayAs: slot),
+              scheduler.isWithinActiveWindow(schedule, at: date) else { return nil }
+        return date
+    }
+
+    /// Opens a 20 s Gentle eye break between a schedule's real breaks (#163, S144), or drops it
+    /// uncounted: someone on a call or away from the Mac has no use for it. Either way the real
+    /// slot is re-armed as it was.
+    private func openScheduleEyeBreak() async {
+        let context = await detector.currentContext()
+        guard !Task.isCancelled, currentBreak == nil else { return }
+        guard launchGuard == nil, shouldDefer(context: context) == nil, context.idleDuration < 60 else {
+            rearmKeepingSlot()
+            return
+        }
+        let chip = PomodoroChip(round: 0, rounds: 0, isLong: false, isEyeBreak: true, fromSchedule: true)
+        presentBreak(for: .external(ExternalBreak(duration: PomodoroSession.eyeBreakDuration, level: .gentle, chip: chip)),
+                     context: context, canPostpone: false)
+    }
+
+    /// Arms the next eye wait without moving the real slot: the slot goes back through the carried
+    /// slots, which `scheduleNextBreak` takes when they are earlier than a fresh interval.
+    private func rearmKeepingSlot() {
+        if let id = pendingBreakScheduleID, let date = pendingBreakDate {
+            restoredPendingBreaks[id] = date
+        }
+        scheduleNextBreak()
     }
 
     /// The preference is read here, not when the timer is armed: `updatePreferences` does not
@@ -1256,15 +1303,19 @@ public final class BreakCoordinator {
         return request.chip?.isEyeBreak == true
     }
 
-    /// Every exit of an eye break: nothing counted, the focus keeps its end and the next eye
-    /// break is 20 min from here.
+    /// Every exit of an eye break: nothing counted, the focus or the schedule's slot keeps its
+    /// end and the next eye break is 20 min from here.
     private func endEyeBreak(_ event: CoordinatorEvent) {
         locker.dismissOverlay()
         // The app clears its break state on this; the counters are not touched.
         eventContinuation.yield(event)
         currentBreak = nil
         currentSource = nil
-        armOpenPhase()
+        if pomodoro != nil {
+            armOpenPhase()
+        } else {
+            rearmKeepingSlot()
+        }
     }
 
     /// Opens a 20 s Gentle eye break in the open focus (#163, S142), or drops it uncounted and

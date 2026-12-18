@@ -47,12 +47,16 @@ public struct PomodoroChip: Equatable, Sendable {
     public var isFocus: Bool
     /// A 20 s eye break inside an open focus (#163): counts nothing, keeps media playing.
     public var isEyeBreak: Bool
+    /// An eye break of a schedule, not of a session: the screen says "Eye break" with no "Pomodoro".
+    public var fromSchedule: Bool
 
-    public init(round: Int, rounds: Int, isLong: Bool, isFocus: Bool = false, isEyeBreak: Bool = false) {
+    public init(round: Int, rounds: Int, isLong: Bool, isFocus: Bool = false, isEyeBreak: Bool = false,
+                fromSchedule: Bool = false) {
         self.round = round
         self.rounds = rounds
         self.isLong = isLong
         self.isFocus = isFocus
         self.isEyeBreak = isEyeBreak
+        self.fromSchedule = fromSchedule
     }
 }
