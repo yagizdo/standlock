@@ -1,5 +1,12 @@
 # Changelog
 
+## StandLock v0.22.0
+
+**Features**
+- Eye breaks on any schedule. Turn on "Eye Breaks" in a schedule and every 20 minutes between its regular breaks, a 20-second break asks you to look at something about 6 m (20 ft) away. They don't count in your stats, they don't move your next regular break, and you can always skip one. A new setup has it on for the 45/5 and 52/17 rhythms (#163, a8cc23d)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.21.0...v0.22.0
+
 ## StandLock v0.21.0
 
 **Features**
