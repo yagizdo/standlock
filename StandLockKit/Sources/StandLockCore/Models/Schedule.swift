@@ -13,6 +13,8 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
     public var disciplineLevel: DisciplineLevel
     public var dailyBreakCap: Int?
     public var progressiveEnforcement: Bool
+    /// A 20 s look-away break every 20 min between this schedule's real breaks (#163, S144). Fixed rule, one switch.
+    public var eyeBreaks: Bool
 
     public init(
         id: UUID = UUID(), name: String, isEnabled: Bool = true,
@@ -22,7 +24,8 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
         repetitionRule: RepetitionRule? = nil,
         disciplineLevel: DisciplineLevel = .gentle,
         dailyBreakCap: Int? = nil,
-        progressiveEnforcement: Bool = false
+        progressiveEnforcement: Bool = false,
+        eyeBreaks: Bool = false
     ) {
         self.id = id; self.name = name; self.isEnabled = isEnabled
         self.days = days; self.windows = windows
@@ -31,12 +34,13 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
         self.repetitionRule = repetitionRule
         self.disciplineLevel = disciplineLevel; self.dailyBreakCap = dailyBreakCap
         self.progressiveEnforcement = progressiveEnforcement
+        self.eyeBreaks = eyeBreaks
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, isEnabled, days, windows
         case breakInterval, breakDuration, intervalCycle, repetitionRule
-        case disciplineLevel, dailyBreakCap, progressiveEnforcement
+        case disciplineLevel, dailyBreakCap, progressiveEnforcement, eyeBreaks
     }
 
     public init(from decoder: Decoder) throws {
@@ -58,6 +62,7 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
         disciplineLevel = try c.decode(DisciplineLevel.self, forKey: .disciplineLevel, fallback: .gentle, lenient: lenient)
         dailyBreakCap = try c.decodeIfPresent(Int.self, forKey: .dailyBreakCap)
         progressiveEnforcement = try c.decodeIfPresent(Bool.self, forKey: .progressiveEnforcement) ?? false
+        eyeBreaks = try c.decodeIfPresent(Bool.self, forKey: .eyeBreaks) ?? false
     }
 }
 

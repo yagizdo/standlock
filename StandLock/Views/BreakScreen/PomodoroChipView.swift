@@ -30,6 +30,7 @@ struct PomodoroChipView: View {
     }
 
     private var text: String {
+        if chip.fromSchedule { return languageStore.string("Eye break") }
         let detail = if chip.isEyeBreak {
             languageStore.string("Eye break")
         } else if chip.isFocus {
@@ -43,6 +44,7 @@ struct PomodoroChipView: View {
     }
 
     private var spokenLabel: String {
+        if chip.fromSchedule { return languageStore.string("Eye break") }
         if chip.isEyeBreak { return languageStore.string("Pomodoro, eye break") }
         if chip.isFocus { return languageStore.string("Pomodoro, focus \(chip.round) of \(chip.rounds)") }
         return chip.isLong

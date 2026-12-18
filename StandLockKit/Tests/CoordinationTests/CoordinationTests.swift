@@ -1588,6 +1588,50 @@ struct BreakCoordinatorTests {
         coordinator.stop()
     }
 
+    /// A schedule eye break (#163, S144) keeps the real slot where it was through Done, Skip and a
+    /// lock, counts nothing, and a lock drops it instead of settling it as a taken break. The
+    /// scheduler answers `after + 125 s` like the real one, so a slot re-armed from a fresh
+    /// interval would move; the 125 s leaves the two minutes the eye break needs before the slot.
+    @Test @MainActor
+    func scheduleEyeBreakKeepsTheRealSlotAndCountsNothing() async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakAfter = { $0.addingTimeInterval(125) }
+        let locker = MockLocker()
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: locker,
+                                           eyeBreakInterval: 0.1)
+        let log = EventLog(coordinator)
+        var schedule = makeSchedule()
+        schedule.eyeBreaks = true
+        coordinator.start(with: [schedule], preferences: AppPreferences())
+        defer { coordinator.stop() }
+        let slot = coordinator.armedBreakDate
+        #expect(slot != nil)
+
+        #expect(await waitUntil { locker.isShowing })
+        #expect(locker.lastPomodoroChip?.isEyeBreak == true)
+        #expect(locker.lastPomodoroChip?.fromSchedule == true)
+        #expect(locker.lastLevel == .gentle)
+        #expect(locker.lastDuration == TimeInterval(20))
+        coordinator.completeActiveBreak()
+        #expect(await waitUntil { locker.showCount == 2 })
+        #expect(coordinator.armedBreakDate == slot)
+        coordinator.skipActiveBreak()
+        #expect(await waitUntil { locker.showCount == 3 })
+        #expect(coordinator.armedBreakDate == slot)
+        coordinator.handleScreenLock()
+        #expect(!locker.isShowing)
+        // Away past its 20 s: a kept break would be credited as a taken one here.
+        coordinator.handleScreenUnlock(now: Date().addingTimeInterval(30))
+        // The lock dropped it: the return arms a fresh wait, it does not bring the break back.
+        #expect(await waitUntil { locker.showCount == 4 })
+        coordinator.skipActiveBreak()
+
+        #expect(log.completed == 0)
+        #expect(log.skipped == 0)
+        #expect((log.stats?.currentStreak ?? 0) == 0)
+        #expect(locker.screenLockRequests == 0)
+    }
+
     /// After an unclean exit no break opens before the guard's `notBefore`, a pressed one included.
     @Test @MainActor
     func breakNowWaitsForTheLaunchGuard() async {

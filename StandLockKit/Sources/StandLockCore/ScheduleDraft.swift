@@ -33,6 +33,7 @@ public struct ScheduleDraft: Equatable, Sendable {
     public var longBreakMinutes = 30
     public var disciplineLevel = DisciplineLevel.gentle
     public var progressiveEnforcement = false
+    public var eyeBreaks = false
 
     public init(schedule: Schedule?) {
         guard let schedule else { return }
@@ -46,6 +47,7 @@ public struct ScheduleDraft: Equatable, Sendable {
         breakDurationMinutes = schedule.breakDuration / 60
         disciplineLevel = schedule.disciplineLevel
         progressiveEnforcement = schedule.progressiveEnforcement
+        eyeBreaks = schedule.eyeBreaks
 
         days = schedule.days.activeDays
 
@@ -104,7 +106,8 @@ public struct ScheduleDraft: Equatable, Sendable {
             repetitionRule: repetitionRule,
             disciplineLevel: disciplineLevel,
             dailyBreakCap: existing?.dailyBreakCap,
-            progressiveEnforcement: progressiveEnforcement
+            progressiveEnforcement: progressiveEnforcement,
+            eyeBreaks: eyeBreaks
         )
     }
 

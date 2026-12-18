@@ -125,6 +125,14 @@ struct ScheduleFormView: View {
                     Divider()
                     repetitionBlock
                 }
+                SettingsRowDivider()
+                SettingsToggleRow(
+                    "Eye Breaks",
+                    symbol: "eye",
+                    description: "Shows a 20-second break to look away every 20 minutes.",
+                    detail: "Based on the 20-20-20 rule: every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds. Eye breaks don't show up in your stats, and you can always skip one. They only come during this schedule's hours, and not in the 2 minutes before a break, during a call or screen sharing, or after a minute away from the Mac.",
+                    isOn: $draft.eyeBreaks
+                )
             }
         }
     }

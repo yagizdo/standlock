@@ -77,8 +77,15 @@ public struct PomodoroSession: Codable, Sendable, Equatable {
     /// every arm (focus start, an eye break's end, a return from lock or sleep) restarts the count.
     public func eyeBreakDate(armedAt: Date, interval: TimeInterval = eyeBreakInterval) -> Date? {
         guard configuration.eyeBreaks, configuration.cover == .breaks, case .focus = phase else { return nil }
+        return Self.eyeBreakDate(armedAt: armedAt, before: phaseEnd, interval: interval)
+    }
+
+    /// The date an eye break armed at `armedAt` opens, or nil when less than
+    /// `eyeBreakMinimumFocusLeft` would remain before `end` (a focus end, or a schedule's slot).
+    /// The same rule serves both, so the real break always keeps its lead and its cue.
+    public static func eyeBreakDate(armedAt: Date, before end: Date, interval: TimeInterval = eyeBreakInterval) -> Date? {
         let date = armedAt.addingTimeInterval(interval)
-        return phaseEnd.timeIntervalSince(date) >= Self.eyeBreakMinimumFocusLeft ? date : nil
+        return end.timeIntervalSince(date) >= eyeBreakMinimumFocusLeft ? date : nil
     }
 
     /// The phase after this one, starting at `now`, or nil when the long break ends the session.
