@@ -2682,6 +2682,7 @@ struct BreakCoordinatorCueTests {
             for await event in coordinator.events {
                 switch event {
                 case .breakCue(.approaching): log.entries.append("approaching")
+                case .breakCue(.started): log.entries.append("startCue")
                 case .breakCue(.ended): log.entries.append("ended")
                 case .breakStarted: log.entries.append("started")
                 case .breakCompleted: log.entries.append("completed")
@@ -2752,6 +2753,14 @@ struct BreakCoordinatorCueTests {
         #expect(await waitUntil { run.log.entries.contains("completed") })
         run.finish()
         #expect(run.log.entries == ["started", "completed"])
+    }
+
+    @Test func startCuePlaysRightAfterTheBreakOpens() async {
+        let run = start(preferences: AppPreferences(soundAtBreakStart: true))
+        await waitForBreak(run)
+        #expect(await waitUntil { run.log.entries.contains("startCue") })
+        #expect(run.log.entries == ["started", "startCue"])
+        run.finish()
     }
 
     @Test func approachingCueBeforeBreak() async {

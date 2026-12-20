@@ -9036,6 +9036,22 @@
         }
       }
     },
+    "Sound when a break starts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola başlayınca ses çal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息开始时播放声音"
+          }
+        }
+      }
+    },
     "Sound before a break" : {
       "localizations" : {
         "tr" : {

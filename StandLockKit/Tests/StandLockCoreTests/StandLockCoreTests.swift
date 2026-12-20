@@ -237,6 +237,7 @@ struct ScheduleModelTests {
         let decoded = try JSONDecoder().decode(AppPreferences.self, from: Data("{}".utf8))
         #expect(!decoded.soundBeforeBreak)
         #expect(!decoded.soundAfterBreak)
+        #expect(!decoded.soundAtBreakStart)
     }
 
     @Test func postponedReasonDisplayName() {

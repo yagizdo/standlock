@@ -68,7 +68,7 @@ extension SettingsPage {
             [
                 "Break Screen", "Look", "Custom Break Colors", "Background", "Text", "Preview", "Content",
                 "Show Statistics", "Show Pomodoro chip", "Break Message", "During a break", "Pause Media",
-                "Sound when a break ends", "Sound before a break",
+                "Sound before a break", "Sound when a break starts", "Sound when a break ends",
                 "Lock your Mac if you walk away during a break",
                 "Background Image", "Different Image Each Break", "Remove All Images",
             ]
