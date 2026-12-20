@@ -23,7 +23,7 @@ struct MenuBarSettingsView: View {
         SettingsPageLayout("Menu Bar") {
             SettingsSection("Preview") {
                 HStack(spacing: SettingsTokens.stripItemSpacing) {
-                    Image(nsImage: MenuBarIcon.make(progress: 0.5))
+                    Image(nsImage: MenuBarIcon.make(.progress(0.5)))
                         .renderingMode(.template)
                         .foregroundStyle(.primary)
                         .accessibilityHidden(true)
