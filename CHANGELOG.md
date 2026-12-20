@@ -1,5 +1,13 @@
 # Changelog
 
+## StandLock v0.23.0
+
+**Features**
+- After an update, the menu bar panel shows a short note on what's new, with a link to the full changelog on the website. Settings › About has a Changelog link too (422c275)
+- The menu bar icon now shows when breaks are paused, when a break is waiting (during a call, for example) and when you have no schedules. VoiceOver reads the icon's state (12efd5d)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.22.0...v0.23.0
+
 ## StandLock v0.22.0
 
 **Features**

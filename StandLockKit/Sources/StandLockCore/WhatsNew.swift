@@ -14,8 +14,12 @@ public struct WhatsNewRelease: Equatable, Sendable {
 
 /// Which release notes a user has not seen yet, and where the full changelog lives.
 public enum WhatsNew {
-    /// Empty until the first release that carries notes: `/release` appends an entry per release.
-    public static let releases: [WhatsNewRelease] = []
+    /// `/release` appends an entry per release.
+    public static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "0.23.0", items: [
+            "The menu bar icon now shows when breaks are paused, when a break is waiting, and when you have no schedules.",
+        ]),
+    ]
 
     /// Panel closes with the banner showing, after which it goes away on its own.
     public static let autoDismissCloses = 5
