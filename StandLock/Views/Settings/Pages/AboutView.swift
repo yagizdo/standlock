@@ -1,8 +1,10 @@
 import SwiftUI
+import StandLockCore
 @preconcurrency import Sparkle
 
 struct AboutView: View {
     @EnvironmentObject private var updateObserver: UpdateObserver
+    @EnvironmentObject private var languageStore: LanguageStore
 
     let updater: SPUUpdater
 
@@ -43,6 +45,11 @@ struct AboutView: View {
                 linkRow("Website", url: "https://standlock.app")
                 SettingsRowDivider()
                 linkRow("Twitter", url: "https://x.com/yagizdo")
+                SettingsRowDivider()
+                linkRow(
+                    "Changelog",
+                    url: WhatsNew.changelogURL(languageIdentifier: languageStore.locale.identifier, version: nil).absoluteString
+                )
             }
 
             Text("© 2026 Yılmaz Yağız Dokumacı. MIT License.")

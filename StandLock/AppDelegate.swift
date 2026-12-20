@@ -5,6 +5,7 @@ import StandLockCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let updateObserver = UpdateObserver()
+    let whatsNewStore = WhatsNewStore()
     let updaterController: SPUStandardUpdaterController
 
     override init() {

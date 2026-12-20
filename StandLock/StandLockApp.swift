@@ -13,6 +13,7 @@ struct StandLockApp: App {
                     .environmentObject(appCoordinator)
                     .environmentObject(appCoordinator.permissionChecker)
                     .environmentObject(appDelegate.updateObserver)
+                    .environmentObject(appDelegate.whatsNewStore)
             }
         } label: {
             Image(nsImage: MenuBarIcon.make(progress: appCoordinator.breakProgress))
