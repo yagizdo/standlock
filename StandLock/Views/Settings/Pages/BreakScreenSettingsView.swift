@@ -143,18 +143,26 @@ struct BreakScreenSettingsView: View {
                 SettingsRowDivider()
 
                 SettingsToggleRow(
-                    "Sound when a break ends",
-                    symbol: "bell",
-                    isOn: $coordinator.preferences.soundAfterBreak
+                    "Sound before a break",
+                    symbol: "bell.badge",
+                    description: "Plays one minute before a break",
+                    isOn: $coordinator.preferences.soundBeforeBreak
                 )
 
                 SettingsRowDivider()
 
                 SettingsToggleRow(
-                    "Sound before a break",
-                    symbol: "bell.badge",
-                    description: "Plays one minute before a break",
-                    isOn: $coordinator.preferences.soundBeforeBreak
+                    "Sound when a break starts",
+                    symbol: "bell.and.waves.left.and.right",
+                    isOn: $coordinator.preferences.soundAtBreakStart
+                )
+
+                SettingsRowDivider()
+
+                SettingsToggleRow(
+                    "Sound when a break ends",
+                    symbol: "bell",
+                    isOn: $coordinator.preferences.soundAfterBreak
                 )
 
                 SettingsRowDivider()

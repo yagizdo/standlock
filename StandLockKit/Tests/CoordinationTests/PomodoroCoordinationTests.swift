@@ -149,12 +149,14 @@ struct PomodoroSessionCoordinationTests {
     /// level, never locks the screen and leaves the focus end where it was.
     @Test
     func eyeBreakCountsNothingAndKeepsTheFocusEnd() async {
+        let isEndCue: (CoordinatorEvent) -> Bool = { if case .breakCue(.ended) = $0 { true } else { false } }
         let detector = MockDetector()
         let locker = MockLocker()
         let coordinator = BreakCoordinator(scheduler: MockScheduler(), detector: detector, locker: locker,
                                            deferralPollingInterval: 0.05, eyeBreakInterval: 0.1)
         let log = EventLog(coordinator)
-        coordinator.start(with: [], preferences: AppPreferences(idleDetectionEnabled: false, lockScreenAfterUnattendedBreak: true))
+        coordinator.start(with: [], preferences: AppPreferences(idleDetectionEnabled: false, soundAfterBreak: true,
+                                                                 lockScreenAfterUnattendedBreak: true))
         defer { coordinator.stop() }
         coordinator.startPomodoro(PomodoroConfiguration(focus: 180, shortBreak: 60, longBreak: 60, rounds: 4, eyeBreaks: true),
                                   level: .strict, now: Date())
@@ -164,6 +166,8 @@ struct PomodoroSessionCoordinationTests {
         #expect(locker.lastLevel == .gentle)
         #expect(locker.lastDuration == TimeInterval(20))
         coordinator.completeActiveBreak()
+        // The look-away runs out with no screen to watch: the end cue is the only sign of it.
+        #expect(await waitUntil { log.events.filter(isEndCue).count == 1 })
         #expect(await waitUntil { locker.showCount == 2 })
         coordinator.skipActiveBreak()
         #expect(await waitUntil { locker.showCount == 3 })
@@ -171,6 +175,7 @@ struct PomodoroSessionCoordinationTests {
         coordinator.handleScreenLock()
         #expect(!locker.isShowing)
         #expect(await waitUntil { log.events.contains { if case .breakInterrupted = $0 { true } else { false } } })
+        #expect(log.events.filter(isEndCue).count == 1)
         #expect(log.completed == 0)
         #expect(log.skipped == 0)
         #expect((log.stats?.currentStreak ?? 0) == 0)
@@ -1173,7 +1178,8 @@ struct PomodoroFocusCoverTests {
 
     @Test
     func coverCuePlaysOnTimeUpOnlyNotOnSkip() async {
-        let preferences = AppPreferences(postponeReturnDelay: 0.1, idleDetectionEnabled: false, soundAfterBreak: true)
+        let preferences = AppPreferences(postponeReturnDelay: 0.1, idleDetectionEnabled: false, soundAfterBreak: true,
+                                         soundAtBreakStart: true)
         let isEndCue: (CoordinatorEvent) -> Bool = { if case .breakCue(.ended) = $0 { true } else { false } }
         let (coordinator, _, locker, log) = make(preferences: preferences)
         defer { coordinator.stop() }
@@ -1186,6 +1192,8 @@ struct PomodoroFocusCoverTests {
         #expect(await waitUntil { locker.showCount == 2 })
         coordinator.completeActiveBreak()
         #expect(await waitUntil { log.events.contains(where: isEndCue) })
+        // A cover is no break: its end plays the cue, its start stays silent.
+        #expect(!log.events.contains { if case .breakCue(.started) = $0 { true } else { false } })
     }
 
     @Test

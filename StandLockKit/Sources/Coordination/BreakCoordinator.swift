@@ -617,7 +617,7 @@ public final class BreakCoordinator {
             return
         }
         if isEyeBreak(currentSource) {
-            endEyeBreak(.breakSkipped(event))
+            endEyeBreak(.breakSkipped(event), playCue: false)
             return
         }
         if let scheduleID = event.scheduleId {
@@ -642,7 +642,7 @@ public final class BreakCoordinator {
             return
         }
         if isEyeBreak(currentSource) {
-            endEyeBreak(.breakEscaped(event))
+            endEyeBreak(.breakEscaped(event), playCue: false)
             return
         }
         if let scheduleID = event.scheduleId {
@@ -1169,6 +1169,8 @@ public final class BreakCoordinator {
         }
 
         eventContinuation.yield(.breakStarted(breakEvent))
+        // Every overlay open is a start, a return after a lock included. A focus cover is no break: its end plays the cue.
+        if preferences.soundAtBreakStart && !isFocusCover(source) { eventContinuation.yield(.breakCue(.started)) }
         breakStartedAtUptime = uptime()
         locker.showOverlay(level: effectiveLevel, duration: duration,
                            exercise: exercise, preferences: overlayPreferences,
@@ -1242,9 +1244,10 @@ public final class BreakCoordinator {
             endFocusCover(.breakCompleted(event), playCue: true)
             return
         }
-        // No cue and no lock: a 20 s look-away with no input would lock the Mac.
+        // No lock: a 20 s look-away with no input would lock the Mac. The end cue plays: the user is
+        // looking away from the screen and the sound is the only sign it is over.
         if isEyeBreak(source) {
-            endEyeBreak(.breakCompleted(event))
+            endEyeBreak(.breakCompleted(event), playCue: true)
             return
         }
         recordTakenBreak(source)
@@ -1417,10 +1420,11 @@ public final class BreakCoordinator {
 
     /// Every exit of an eye break: nothing counted, the focus or the schedule's slot keeps its
     /// end and the next eye break is 20 min from here.
-    private func endEyeBreak(_ event: CoordinatorEvent) {
+    private func endEyeBreak(_ event: CoordinatorEvent, playCue: Bool) {
         locker.dismissOverlay()
         // The app clears its break state on this; the counters are not touched.
         eventContinuation.yield(event)
+        if playCue && preferences.soundAfterBreak { eventContinuation.yield(.breakCue(.ended)) }
         currentBreak = nil
         currentSource = nil
         if pomodoro != nil {
