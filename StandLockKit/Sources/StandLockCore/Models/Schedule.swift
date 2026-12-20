@@ -43,6 +43,27 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
         case disciplineLevel, dailyBreakCap, progressiveEnforcement, eyeBreaks
     }
 
+    /// This schedule's hours on the local day of `day`, for the Statistics analyses. An overnight
+    /// window (start after end) counts on its own weekday for both parts, `[00:00, end)` and
+    /// `[start, midnight)`, as `ScheduleEvaluator.isWithinActiveWindow` reads the weekday.
+    public func activeIntervals(on day: Date, calendar: Calendar) -> [DateInterval] {
+        guard isEnabled, let weekday = Weekday(rawValue: calendar.component(.weekday, from: day)),
+              days.activeDays.contains(weekday),
+              let range = calendar.dateInterval(of: .day, for: day) else { return [] }
+        func time(_ hour: Int, _ minute: Int) -> Date? {
+            calendar.date(bySettingHour: hour, minute: minute, second: 0, of: range.start)
+        }
+        return windows.flatMap { window -> [DateInterval] in
+            guard let start = time(window.startHour, window.startMinute),
+                  let end = time(window.endHour, window.endMinute) else { return [] }
+            let overnight = window.startHour * 60 + window.startMinute > window.endHour * 60 + window.endMinute
+            let parts = overnight
+                ? [DateInterval.between(range.start, end), .between(start, range.end)]
+                : [DateInterval.between(start, end)]
+            return parts.filter { $0.duration > 0 }
+        }
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let lenient = decoder.readsStoredData

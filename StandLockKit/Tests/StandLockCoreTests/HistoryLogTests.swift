@@ -30,6 +30,27 @@ struct HistoryLogTests {
         #expect(entries[2] == .launched(Date(timeIntervalSinceReferenceDate: 1)))
     }
 
+    /// A kind this build writes must read back as itself, not `unknown`, under the literal keys an
+    /// older build already keeps: a typo in a key or `kind` hides every pause and session from
+    /// the analyses. A cover a newer build adds reads as nil, and the entry survives.
+    @Test(arguments: [
+        (#"{"kind":"paused","at":10,"until":610}"#,
+         HistoryEntry.paused(Date(timeIntervalSinceReferenceDate: 10), until: Date(timeIntervalSinceReferenceDate: 610))),
+        (#"{"kind":"resumed","at":20}"#, .resumed(Date(timeIntervalSinceReferenceDate: 20))),
+        (#"{"kind":"pomodoroStarted","at":30,"cover":"focus"}"#,
+         .pomodoroStarted(Date(timeIntervalSinceReferenceDate: 30), cover: .focus)),
+        (#"{"kind":"pomodoroEnded","at":40}"#, .pomodoroEnded(Date(timeIntervalSinceReferenceDate: 40))),
+        (#"{"kind":"pomodoroStarted","at":0,"cover":"someFutureCover"}"#,
+         .pomodoroStarted(Date(timeIntervalSinceReferenceDate: 0), cover: nil)),
+    ])
+    func lifecycleKindsRoundTrip(json: String, entry: HistoryEntry) throws {
+        #expect(try JSONDecoder().decode(HistoryEntry.self, from: Data(json.utf8)) == entry)
+        let encoded = try JSONEncoder().encode(entry)
+        let kind = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])["kind"] as? String
+        #expect((try JSONSerialization.jsonObject(with: encoded) as? [String: Any])?["kind"] as? String == kind)
+        #expect(try JSONDecoder().decode(HistoryEntry.self, from: encoded) == entry)
+    }
+
     /// An older build appending to a newer build's month keeps every element it cannot read,
     /// and what it writes reads back as it was.
     @Test func appendKeepsWhatItCannotRead() throws {
@@ -65,6 +86,34 @@ struct HistoryLogTests {
 
         #expect(HistoryLogFile.load(month: "2026-12.json", in: folder) == [.quit(now)])
         #expect(try Data(contentsOf: folder.appendingPathComponent("2026-12.json.unreadable")) == Data("{\"half".utf8))
+    }
+
+    /// A period's analyses need what crossed midnight into the next month file and the launch
+    /// that opened the run in the month before; a reader of only the named months loses both.
+    /// Where the log begins tells "not started yet" from "nothing this week".
+    @Test func rangeReadsTheNeighbourMonthFiles() throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let september = Date(timeIntervalSince1970: 1789027200)      // 2026-09-10 08:00
+        let november = Date(timeIntervalSince1970: 1794733200)       // 2026-11-15 09:00
+        let breakEnd = Date(timeIntervalSince1970: 1798761000)       // 2026-12-31 23:50
+        let awayStart = Date(timeIntervalSince1970: 1798761300)      // 2026-12-31 23:55
+        let awayEnd = Date(timeIntervalSince1970: 1798762200)        // 2027-01-01 00:10
+        let record = BreakRecord(
+            id: UUID(), slotAt: breakEnd.addingTimeInterval(-300), shownAt: breakEnd.addingTimeInterval(-300),
+            endedAt: breakEnd, outcome: .completed, via: .timer, source: .schedule, scheduleID: nil,
+            level: .gentle, plannedDuration: 300
+        )
+        try HistoryLogFile.append(.quit(september), in: folder, now: september, timeZone: utc)
+        try HistoryLogFile.append(.launched(november), in: folder, now: november, timeZone: utc)
+        try HistoryLogFile.append(.break(record), in: folder, now: breakEnd, timeZone: utc)
+        try HistoryLogFile.append(.away(start: awayStart, end: awayEnd), in: folder, now: awayEnd, timeZone: utc)
+        // Ends before midnight, inside the away that the writer filed under January.
+        let span = DateInterval(start: breakEnd, end: awayStart.addingTimeInterval(60))
+
+        #expect(HistoryLogFile.entries(around: span, folder: folder, timeZone: utc)
+            == [.launched(november), .break(record), .away(start: awayStart, end: awayEnd)])
+        #expect(HistoryLogFile.firstEntryDate(in: folder) == september)
     }
 
     /// At least 400 days: a month more than 14 back goes, the rest of the folder stays.

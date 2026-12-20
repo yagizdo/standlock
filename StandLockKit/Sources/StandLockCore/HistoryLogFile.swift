@@ -13,7 +13,12 @@ public enum HistoryLogFile {
 
     public static func monthFileName(for date: Date, timeZone: TimeZone = .current) -> String {
         let (year, month) = yearMonth(of: date, timeZone: timeZone)
-        return String(format: "%04ld-%02ld.json", year, month)
+        return monthFileName(index: year * 12 + month)
+    }
+
+    /// The file name of `year * 12 + month`, the inverse of `monthIndex(of:)`.
+    private static func monthFileName(index: Int) -> String {
+        String(format: "%04ld-%02ld.json", (index - 1) / 12, (index - 1) % 12 + 1)
     }
 
     /// Adds `entry` to the month of `now`. The file is kept as raw JSON, never decoded into
@@ -43,6 +48,30 @@ public enum HistoryLogFile {
         guard let data = try? Data(contentsOf: folder.appendingPathComponent(fileName)),
               let items = try? JSONDecoder().decode([Item].self, from: data) else { return [] }
         return items.compactMap(\.entry)
+    }
+
+    /// Every entry of the month files from the month before `interval` starts to the month after
+    /// it ends, oldest month first, each in file order. Not filtered by date: the entry that opened
+    /// a run, pause or session before the interval is needed, and what crossed midnight into the
+    /// next month sits in that month's file. Reads files: call off the main actor.
+    public static func entries(around interval: DateInterval, folder: URL, timeZone: TimeZone = .current) -> [HistoryEntry] {
+        let (startYear, startMonth) = yearMonth(of: interval.start, timeZone: timeZone)
+        let (endYear, endMonth) = yearMonth(of: interval.end, timeZone: timeZone)
+        let first = startYear * 12 + startMonth - 1
+        let last = endYear * 12 + endMonth + 1
+        return (first...last).flatMap { load(month: monthFileName(index: $0), in: folder) }.filter { $0 != .unknown }
+    }
+
+    /// When the log begins: the first readable entry of the oldest month file; nil with no log.
+    public static func firstEntryDate(in folder: URL) -> Date? {
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { return nil }
+        let months = names.filter { !$0.hasSuffix(unreadableSuffix) }
+            .compactMap { name in monthIndex(of: name).map { (index: $0, name: name) } }
+            .sorted { $0.index < $1.index }
+        for month in months {
+            if let date = load(month: month.name, in: folder).lazy.compactMap(\.startDate).first { return date }
+        }
+        return nil
     }
 
     /// Deletes month files more than `monthsKept` months before the month of `now`, and their

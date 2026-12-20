@@ -328,9 +328,11 @@ public final class BreakCoordinator {
         }
         clearPendingBreak()
         isPaused = true
-        let until = Date().addingTimeInterval(duration)
+        let now = Date()
+        let until = now.addingTimeInterval(duration)
         pauseEnd = until
         eventContinuation.yield(.schedulePaused(until: until))
+        eventContinuation.yield(.historyEntry(.paused(now, until: until)))
         armPauseEnd(at: until)
     }
 
@@ -353,6 +355,7 @@ public final class BreakCoordinator {
     }
 
     public func resume() {
+        let wasPaused = isPaused
         isPaused = false
         pauseEnd = nil
         if let slot = pausedSlot, let date = pausedSlotDate() {
@@ -360,6 +363,7 @@ public final class BreakCoordinator {
         }
         pausedSlot = nil
         eventContinuation.yield(.scheduleResumed)
+        if wasPaused { eventContinuation.yield(.historyEntry(.resumed(Date()))) }
         rearm()
     }
 
@@ -776,7 +780,11 @@ public final class BreakCoordinator {
         enterPomodoroPhase()
         // After the session, not before: each event draws a frame, and a resume first drew the
         // schedule's stale countdown between Paused and the focus.
-        if wasPaused { eventContinuation.yield(.scheduleResumed) }
+        if wasPaused {
+            eventContinuation.yield(.scheduleResumed)
+            eventContinuation.yield(.historyEntry(.resumed(now)))
+        }
+        eventContinuation.yield(.historyEntry(.pomodoroStarted(now, cover: configuration.cover)))
     }
 
     /// Ends the session as abandoned; no skip is counted. Refused while its break is on screen:
@@ -794,7 +802,12 @@ public final class BreakCoordinator {
     /// a wake. Time the app was not running is not credited as rest. A session outside the
     /// form's ranges is dropped.
     public func restorePomodoro(_ session: PomodoroSession, level: DisciplineLevel, now: Date = Date()) {
-        guard pomodoro == nil, currentBreak == nil, var session = session.bounded(now: now) else { return }
+        guard pomodoro == nil, currentBreak == nil else { return }
+        guard var session = session.bounded(now: now) else {
+            // Closes the session the log opened before the relaunch or rebuild.
+            eventContinuation.yield(.historyEntry(.pomodoroEnded(now)))
+            return
+        }
         // Time the app was not running, or a deferral, was not rest: a break opens in full. The
         // saved phase end cannot tell an on-screen break from a waiting one, whose end is stale.
         // A covered focus keeps its wall-clock end: a full restart on every relaunch would keep a
@@ -809,6 +822,7 @@ public final class BreakCoordinator {
         pomodoroLevel = Self.sessionLevel(level, for: session.configuration)
         pomodoro = session
         emitPomodoro()
+        eventContinuation.yield(.historyEntry(.pomodoroStarted(now, cover: session.configuration.cover)))
         catchUpPomodoro(awayFrom: now, to: now)
     }
 
@@ -1609,6 +1623,7 @@ public final class BreakCoordinator {
         pomodoro = nil
         pomodoroBreakPostponed = false
         eventContinuation.yield(.pomodoroDropped(session))
+        eventContinuation.yield(.historyEntry(.pomodoroEnded(Date())))
         emitPomodoro()
         rearm()
     }
@@ -1625,6 +1640,7 @@ public final class BreakCoordinator {
         pomodoro = nil
         pomodoroBreakPostponed = false
         emitPomodoro()
+        eventContinuation.yield(.historyEntry(.pomodoroEnded(Date())))
         rearm()
     }
 }

@@ -2876,4 +2876,52 @@ struct HistoryLogCoordinationTests {
         #expect(records.first?.outcome == outcome)
         #expect(records.first?.via == via)
     }
+
+    enum Lifecycle { case pauseResume, pauseThenPomodoro, pomodoroStop }
+
+    /// A pause or session that logs no start or no end makes the stretch analysis count paused
+    /// time as work, or drop a session's time: each sends its start and its end, in order.
+    @Test(arguments: [
+        (Lifecycle.pauseResume, ["paused", "resumed"]),
+        (.pauseThenPomodoro, ["paused", "resumed", "pomodoroStarted(breaks)"]),
+        (.pomodoroStop, ["pomodoroStarted(breaks)", "pomodoroEnded"]),
+    ])
+    func lifecycleEntries(path: Lifecycle, expected: [String]) async {
+        let begin = Date()
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: MockLocker())
+        defer { coordinator.stop() }
+        let log = EventLog(coordinator)
+        coordinator.start(with: [makeSchedule()],
+                          preferences: AppPreferences(cameraDetection: .deferBreak, idleDetectionEnabled: false))
+        let pomodoro = PomodoroConfiguration(focus: 25 * 60, shortBreak: 5 * 60, longBreak: 15 * 60, rounds: 4)
+        switch path {
+        case .pauseResume:
+            coordinator.pause(for: 600)
+            coordinator.resume()
+        case .pauseThenPomodoro:
+            coordinator.pause(for: 600)
+            coordinator.startPomodoro(pomodoro, level: .gentle, now: Date())
+        case .pomodoroStop:
+            coordinator.startPomodoro(pomodoro, level: .gentle, now: Date())
+            coordinator.stopPomodoro()
+        }
+        func lifecycle() -> [(String, Date)] {
+            log.events.compactMap {
+                switch $0 {
+                case .historyEntry(.paused(let at, _)): ("paused", at)
+                case .historyEntry(.resumed(let at)): ("resumed", at)
+                case .historyEntry(.pomodoroStarted(let at, let cover)): ("pomodoroStarted(\(cover.map(\.rawValue) ?? "nil"))", at)
+                case .historyEntry(.pomodoroEnded(let at)): ("pomodoroEnded", at)
+                default: nil
+                }
+            }
+        }
+        #expect(await waitUntil { lifecycle().count >= expected.count })
+        try? await Task.sleep(for: .milliseconds(50))
+        let end = Date()
+        #expect(lifecycle().map(\.0) == expected)
+        #expect(lifecycle().allSatisfy { $0.1 >= begin.addingTimeInterval(-1) && $0.1 <= end })
+    }
 }
