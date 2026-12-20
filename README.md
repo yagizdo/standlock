@@ -70,6 +70,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Pick one of 20 scenes, from an hourglass or a calico cat to a capybara in a hot spring, or turn it off
 - The scene changes with your break: alert in the last minute, resting when you pause
 - Countdown, today's stats, Pomodoro, Break now, Skip and Pause in one panel
+- The menu bar icon fills up as your next break gets closer. It also shows when breaks are paused, when one is waiting, and when you have no schedules
 
 <p align="center"><img src="assets/scenes.webp" width="640" alt="The hourglass, penguin, calico cat and desk scenes, animated"></p>
 
@@ -83,7 +84,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Pauses your media during a break, with optional sounds before and after
 - Lock your Mac when a break ends if you walked away during it
 - System, Light or Dark, in English, Turkish or Simplified Chinese
-- Launch at login, and updates through Sparkle (automatic checks off by default) or Homebrew (hourly check, one click)
+- Launch at login, and updates through Sparkle (automatic checks off by default) or Homebrew (hourly check, one click). After an update, the panel tells you what's new
 - Export your settings and schedules to a file and import them on another Mac, or reset StandLock to start over
 - A Troubleshooting page in Settings for when breaks stop coming or a break will not close
 

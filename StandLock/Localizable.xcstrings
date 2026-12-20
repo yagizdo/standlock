@@ -1958,6 +1958,23 @@
         }
       }
     },
+    "The menu bar icon now shows when breaks are paused, when a break is waiting, and when you have no schedules." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu simgesi artık molalar duraklatıldığında, bir mola beklerken ve hiç programınız yokken bunu gösteriyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏图标现在会显示休息已暂停、休息等待中，以及尚未设置日程的状态。"
+          }
+        }
+      }
+    },
     "This can happen after a crash or after holding the power button. Your next break comes in %lld minutes, and you can skip it.\n\nSettings are in the StandLock menu bar icon. If a break ever won't close, hold the power button to turn off the Mac." : {
       "localizations" : {
         "tr" : {
