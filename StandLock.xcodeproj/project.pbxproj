@@ -126,6 +126,7 @@
 		CACA2A694D8386E2C52987E7 /* HomebrewUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41523222886A9E60C4A27DD /* HomebrewUpdater.swift */; };
 		CC482A757960812107868A0E /* PomodoroChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB88FC9A43EC36467F5FA0D5 /* PomodoroChipView.swift */; };
 		CE55FB80048215F1C86DC99D /* DeskScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E37F0725B2E389ACEC601F /* DeskScene.swift */; };
+		D008C01B3C2E27F3CC5C8E1B /* LocalStatePublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67FA2FE845209129C8A9AC49 /* LocalStatePublisher.swift */; };
 		D588F2EB46E9B8124422C5EE /* StatsFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43B1BE95A60D5294C770AEDE /* StatsFooter.swift */; };
 		D6409DD8838F0ED91DC848C5 /* NextIntervalLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33012BFC809E077C2D638165 /* NextIntervalLabel.swift */; };
 		D751E70A3ADA8406061C5A90 /* ManuscriptBreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99BB0E055C4BD25865AD3EE1 /* ManuscriptBreakView.swift */; };
@@ -201,6 +202,7 @@
 		644D55BA77E73588DF358AC7 /* SettingsSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSidebar.swift; sourceTree = "<group>"; };
 		648439978CA9BBF31921B4C5 /* HamsterScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HamsterScene.swift; sourceTree = "<group>"; };
 		67F3C602216914298BA0C470 /* OnboardingChoiceRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingChoiceRow.swift; sourceTree = "<group>"; };
+		67FA2FE845209129C8A9AC49 /* LocalStatePublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStatePublisher.swift; sourceTree = "<group>"; };
 		6AFF45DCD02D27949394DEF3 /* FoxScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoxScene.swift; sourceTree = "<group>"; };
 		6CDB4CFBD38A25482A8B215B /* WeekdaySymbols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekdaySymbols.swift; sourceTree = "<group>"; };
 		6EB7CBA12B287EE7D1683389 /* SettingsSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSearchField.swift; sourceTree = "<group>"; };
@@ -392,6 +394,7 @@
 				F41523222886A9E60C4A27DD /* HomebrewUpdater.swift */,
 				35EA7054F16243AE0575478E /* LanguageStore.swift */,
 				7F162EB6AEFC34DC88D7D57E /* LaunchAtLogin.swift */,
+				67FA2FE845209129C8A9AC49 /* LocalStatePublisher.swift */,
 				5586791BF5D81FC7CE5AE185 /* MediaController.swift */,
 				FDC1758B39501153DCF68061 /* NextBreakClock.swift */,
 				4411CA4117AB27A9139C62DA /* Notification+StandLockReopen.swift */,
@@ -713,6 +716,7 @@
 				959469674E2A16E84F15F50B /* LanguageStore.swift in Sources */,
 				C5DEDF986BE39818EC35A762 /* LaunchAtLogin.swift in Sources */,
 				726D144CA2B3B5AF4D4503AE /* LevelPill.swift in Sources */,
+				D008C01B3C2E27F3CC5C8E1B /* LocalStatePublisher.swift in Sources */,
 				8392C29716F63661BC5BBF34 /* LocalizedRoot.swift in Sources */,
 				D751E70A3ADA8406061C5A90 /* ManuscriptBreakView.swift in Sources */,
 				10EB4FC225CCCB669122BFED /* MediaController.swift in Sources */,

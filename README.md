@@ -99,6 +99,48 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 
 </div>
 
+## Local integrations
+
+Scripts and tools on your Mac can follow StandLock, for example to turn a keyboard light red during a break. Turn on **Share Status with Other Apps** in Settings > General. It is off by default.
+
+While it is on, StandLock writes its state to `~/Library/Application Support/StandLock/state.json` each time the state changes, and never in between. Only your user account can read the file. After each write, and when the file is deleted, StandLock posts the distributed notification `com.yagizdokumaci.standlock.stateChanged` with no payload. Read the file when it arrives, or watch the folder. Every write replaces the whole file at once, so you never read half of it. The file only reports: editing it changes nothing in StandLock.
+
+```json
+{
+  "interval": { "count": 2, "index": 1, "label": "Standing" },
+  "lastBreak": { "endedAt": "2026-12-20T11:58:10Z", "outcome": "skipped" },
+  "pid": 4821,
+  "schemaVersion": 1,
+  "source": "schedule",
+  "state": "working",
+  "until": "2026-12-20T12:45:00Z",
+  "updatedAt": "2026-12-20T12:00:00Z"
+}
+```
+
+| Key | Value |
+|-----|-------|
+| `schemaVersion` | `1` |
+| `updatedAt` | When StandLock wrote the file, ISO 8601 in UTC |
+| `pid` | StandLock's process ID |
+| `state` | `working`, `break`, `paused`, `postponed` (you asked for a few more minutes), `deferred` (waiting for a call, a meeting or screen sharing to end), `waiting` (a break ended while you were away; the next interval starts when you are back) or `inactive` (no break left today, or no schedule on) |
+| `until` | When the state is due to change: the next break while `working`, the end of the break or the pause, or the next break when it is on a later day. `null` when there is no such time |
+| `source` | `pomodoro` during a Pomodoro session, otherwise `schedule`. A session reports work or rest, so a focus phase reads `working` even when StandLock covers the screen for it |
+| `interval` | The block of a schedule's interval cycle: `label` (your text, or `null`), `index` (from 0) and `count`. During a break it is the block that comes next. `null` when no block is running right now, as while postponed, paused or waiting, during a Pomodoro session, or for a schedule without a cycle |
+| `lastBreak` | How the last break since StandLock started ended: `outcome` (`completed`, `skipped`, `escaped` through the emergency exit, or `interrupted` by a lock or sleep) and `endedAt`. `null` until a break ends. Eye breaks are not counted |
+
+Every key is always present. A key without a value is `null`.
+
+StandLock deletes the file when it quits and when you turn the setting off. If StandLock crashes, the file stays behind, so check that `pid` is still running: `kill -0 <pid>` exits with 0 only if it is. A later version can add keys without changing `schemaVersion`; a renamed key or a changed meaning gets a new number. If `schemaVersion` is not `1`, do not act on the file. Treat a `state` you do not know as `inactive`.
+
+To read the state from a shell:
+
+```sh
+plutil -extract state raw -o - ~/Library/Application\ Support/StandLock/state.json
+```
+
+A Debug build from source uses `~/Library/Application Support/com.yagizdokumaci.standlock.debug/state.json` and `com.yagizdokumaci.standlock.debug.stateChanged`.
+
 ## Permissions
 
 StandLock asks only when you use a feature that needs a permission. If you revoke one, Strict schedules run as Firm and calendar integration is skipped until you grant it again.

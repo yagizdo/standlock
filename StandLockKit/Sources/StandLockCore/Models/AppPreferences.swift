@@ -47,6 +47,9 @@ public struct AppPreferences: Codable, Sendable, Equatable {
 
     public var pomodoro: PomodoroConfiguration
 
+    /// Writes the local state file for other apps on this Mac (`LocalStateSnapshot`). Off by default.
+    public var sharesLocalState: Bool
+
     public init(
         gentleDailySkipLimit: Int = 5,
         firmSkipDelay: TimeInterval = 10,
@@ -74,7 +77,8 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         menuBarCountdownMinutes: Int = 1,
         menuScene: MenuScene = .hourglass,
         breakScreen: BreakScreenPreferences = BreakScreenPreferences(),
-        pomodoro: PomodoroConfiguration = .standard
+        pomodoro: PomodoroConfiguration = .standard,
+        sharesLocalState: Bool = false
     ) {
         self.gentleDailySkipLimit = gentleDailySkipLimit
         self.firmSkipDelay = firmSkipDelay
@@ -103,6 +107,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         self.menuScene = menuScene
         self.breakScreen = breakScreen
         self.pomodoro = pomodoro
+        self.sharesLocalState = sharesLocalState
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -120,6 +125,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         case showFullWorkTimer, menuBarCountdownMinutes, menuScene
         case breakScreen
         case pomodoro
+        case sharesLocalState
     }
 
     public init(from decoder: Decoder) throws {
@@ -154,6 +160,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         menuScene = try c.decodeIfPresent(String.self, forKey: .menuScene).flatMap(MenuScene.init(rawValue:)) ?? .hourglass
         breakScreen = try c.decodeIfPresent(BreakScreenPreferences.self, forKey: .breakScreen) ?? BreakScreenPreferences()
         pomodoro = try c.decodeIfPresent(PomodoroConfiguration.self, forKey: .pomodoro) ?? .standard
+        sharesLocalState = try c.decodeIfPresent(Bool.self, forKey: .sharesLocalState) ?? false
     }
 }
 
