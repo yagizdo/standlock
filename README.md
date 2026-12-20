@@ -81,7 +81,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Completions, skips, Pomodoro rounds, streaks and a year heatmap
 - Your own break screen colours and message
 - One of your pictures behind the timer, the same one every break or a different one each time
-- Pauses your media during a break, with optional sounds before and after
+- Pauses your media during a break, with optional sounds before, at the start and after
 - Lock your Mac when a break ends if you walked away during it
 - System, Light or Dark, in English, Turkish or Simplified Chinese
 - Launch at login, and updates through Sparkle (automatic checks off by default) or Homebrew (hourly check, one click). After an update, the panel tells you what's new

@@ -1,5 +1,16 @@
 # Changelog
 
+## StandLock v0.25.0
+
+**Features**
+- Breaks can now play a sound when they start. Turn on "Sound when a break starts" in Settings › Break Screen (#175, b773427)
+- StandLock now writes a log of each break, time away, launch and quit to a monthly file on your Mac. Nothing shows it yet, it never leaves your Mac, and Reset deletes it (e50fce9)
+
+**Bug Fixes**
+- Eye breaks played no sound when they ended, even with "Sound when a break ends" on. They do now (#175, b773427)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.24.0...v0.25.0
+
 ## StandLock v0.24.0
 
 **Features**
