@@ -89,7 +89,8 @@ struct ResetSection: View {
         // failure here does not stop the reset.
         if wasLoginItem { try? LaunchAtLogin.set(false) }
         do {
-            try PermissionChecker.relaunch(wipingDefaultsDomain: domain, deletingImageFolder: breakImages.folder)
+            try PermissionChecker.relaunch(wipingDefaultsDomain: domain, deletingImageFolder: breakImages.folder,
+                                           deletingHistoryFolder: HistoryLogWriter.defaultFolder())
         } catch {
             if wasLoginItem { try? LaunchAtLogin.set(true) }
             show(.failed(message: error.localizedDescription))

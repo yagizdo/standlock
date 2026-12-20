@@ -1345,6 +1345,9 @@ struct BreakCoordinatorTests {
             #expect((locker.lastDuration ?? 0) > longest - 0.5)
             #expect((locker.lastDuration ?? 9) <= longest)
             #expect(log.completed == 0)
+            // Back under the id it first had, so the history log counts one break.
+            let shown = log.events.compactMap { if case .breakStarted(let e) = $0 { e.id } else { nil } }
+            #expect(shown.count == 2 && shown.first == shown.last)
             // The second of a wake and unlock pair arms nothing under the break that is back.
             let asked = scheduler.receivedCycleIndices.count
             coordinator.handleSystemWake(now: back)
@@ -2813,5 +2816,55 @@ struct BreakCoordinatorCueTests {
         await waitForBreak(turnedOff)
         #expect(turnedOff.log.entries == ["started"])
         turnedOff.finish()
+    }
+}
+
+@Suite("BreakCoordinator history log")
+@MainActor
+struct HistoryLogCoordinationTests {
+    enum Path { case complete, overlaySkip, panelSkip, pomodoroSkipPhase }
+
+    /// Each counted end sends exactly one break entry, saying how it ended: a path that sends
+    /// none or two leaves the log out of step with the day's totals.
+    @Test(arguments: [
+        (Path.complete, BreakRecord.Outcome.completed, BreakRecord.Via.timer),
+        (.overlaySkip, .skipped, .overlaySkip),
+        (.panelSkip, .skipped, .panelSkip),
+        (.pomodoroSkipPhase, .skipped, .pomodoroSkipPhase),
+    ])
+    func eachEndLogsOneEntry(path: Path, outcome: BreakRecord.Outcome, via: BreakRecord.Via) async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(path == .panelSkip ? 600 : 0.05)
+        let detector = MockDetector()
+        let locker = MockLocker()
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: detector, locker: locker,
+                                           deferralPollingInterval: 0.05)
+        defer { coordinator.stop() }
+        let log = EventLog(coordinator)
+        coordinator.start(with: path == .pomodoroSkipPhase ? [] : [makeSchedule()],
+                          preferences: AppPreferences(cameraDetection: .deferBreak, idleDetectionEnabled: false))
+        switch path {
+        case .complete, .overlaySkip:
+            #expect(await waitUntil { locker.isShowing })
+            scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+            if path == .complete { coordinator.completeActiveBreak() } else { coordinator.skipActiveBreak() }
+        case .panelSkip:
+            #expect(await waitUntil { coordinator.armedBreakDate != nil })
+            coordinator.skipNextBreak()
+        case .pomodoroSkipPhase:
+            // The camera holds the break back, so it waits off screen to be skipped.
+            detector.contextToReturn = DetectionContext(cameraActive: true)
+            coordinator.startPomodoro(PomodoroConfiguration(focus: 60, shortBreak: 60, longBreak: 120, rounds: 4),
+                                      level: .gentle, now: Date())
+            coordinator.skipPomodoroPhase()
+            #expect(await waitUntil { coordinator.pomodoroSession?.phase.isBreak == true })
+            coordinator.skipPomodoroPhase()
+        }
+        #expect(await waitUntil { log.completed + log.skipped == 1 })
+        try? await Task.sleep(for: .milliseconds(50))
+        let records = log.events.compactMap { if case .historyEntry(.break(let r)) = $0 { r } else { nil } }
+        #expect(records.count == 1)
+        #expect(records.first?.outcome == outcome)
+        #expect(records.first?.via == via)
     }
 }

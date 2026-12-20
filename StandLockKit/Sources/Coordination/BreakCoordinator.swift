@@ -26,6 +26,9 @@ public struct EnforcementState: Codable, Sendable {
     /// schedule edit during the wait cannot drop the break, but left out of `CodingKeys`: a
     /// postponed break does not survive a quit.
     public var postponedScheduleID: UUID?
+    /// That break as it was postponed, so its return keeps its id in the history log. Not
+    /// stored either.
+    public var postponedBreak: BreakEvent?
 
     private enum CodingKeys: String, CodingKey {
         case dailyBreakCounts, escalationTiers, cycleIndices, repetitionIndices, pendingBreakDates
@@ -33,13 +36,15 @@ public struct EnforcementState: Codable, Sendable {
 
     public init(dailyBreakCounts: [UUID: Int] = [:], escalationTiers: [UUID: Int] = [:],
                 cycleIndices: [UUID: Int] = [:], repetitionIndices: [UUID: Int] = [:],
-                pendingBreakDates: [UUID: Date] = [:], postponedScheduleID: UUID? = nil) {
+                pendingBreakDates: [UUID: Date] = [:], postponedScheduleID: UUID? = nil,
+                postponedBreak: BreakEvent? = nil) {
         self.dailyBreakCounts = dailyBreakCounts
         self.escalationTiers = escalationTiers
         self.cycleIndices = cycleIndices
         self.repetitionIndices = repetitionIndices
         self.pendingBreakDates = pendingBreakDates
         self.postponedScheduleID = postponedScheduleID
+        self.postponedBreak = postponedBreak
     }
 }
 
@@ -128,6 +133,11 @@ public final class BreakCoordinator {
     /// The external break owed after a postpone. Not carried across a rebuild: a session's
     /// restore reopens its break from the saved phase.
     private var postponedExternal: ExternalBreak?
+    /// The break behind `postponedSchedule` or `postponedExternal`, read only while one of them is
+    /// set: its return keeps its id, so the history log counts one due break.
+    private var postponedEvent: BreakEvent?
+    /// The first of a lock or sleep, until the unlock: a wake behind the lock screen is not a return.
+    private var awayStart: Date?
     /// A running Pomodoro session. While it exists the schedules arm nothing: its phase timer
     /// holds `breakTimer`, so the two can never both fire.
     private var pomodoro: PomodoroSession?
@@ -262,6 +272,7 @@ public final class BreakCoordinator {
         if let id = state.postponedScheduleID {
             if let schedule = schedules.first(where: { $0.id == id && $0.isEnabled }) {
                 postponedSchedule = schedule
+                postponedEvent = state.postponedBreak
                 eventContinuation.yield(.breakDeferred(.postponed, nextAttempt: Date().addingTimeInterval(deferralPollingInterval)))
             } else {
                 dormantPostponedScheduleID = id
@@ -287,7 +298,8 @@ public final class BreakCoordinator {
             cycleIndices: cycleIndices,
             repetitionIndices: dormantRepetitionIndices.merging(repetitionTrackers.mapValues(\.currentBreakIndex)) { _, live in live },
             pendingBreakDates: pendingBreakDates,
-            postponedScheduleID: postponedSchedule?.id ?? dormantPostponedScheduleID
+            postponedScheduleID: postponedSchedule?.id ?? dormantPostponedScheduleID,
+            postponedBreak: postponedSchedule == nil ? nil : postponedEvent
         )
     }
 
@@ -415,6 +427,7 @@ public final class BreakCoordinator {
             pomodoro = session
         }
         suspendedAt = suspendedAt ?? now
+        awayStart = awayStart ?? now
         cancelAndDismissIfShowing()
     }
 
@@ -423,6 +436,10 @@ public final class BreakCoordinator {
         isSuspended = false
         let awayFrom = suspendedAt
         suspendedAt = nil
+        if !isScreenLocked, let start = awayStart {
+            awayStart = nil
+            eventContinuation.yield(.historyEntry(.away(start: start, end: now)))
+        }
         // The second of a wake and unlock pair, with the break already back: nothing to arm.
         guard currentBreak == nil else { return }
         // Only to an open screen: a wake can arrive before the unlock, and a break must not
@@ -477,6 +494,7 @@ public final class BreakCoordinator {
         // A later day has its own counters; the break belongs to neither.
         guard Calendar.current.isDate(event.scheduledAt, inSameDayAs: now) else {
             interruptedBreak = nil
+            logBreak(.dropped, via: .settledAfterAway, event, shown: true, at: now)
             rearm()
             return
         }
@@ -487,6 +505,7 @@ public final class BreakCoordinator {
             recordTakenBreak(interrupted.source)
             eventContinuation.yield(.breakCompleted(event))
             countCompletedBreak()
+            logBreak(.completed, via: .settledAfterAway, event, shown: true, at: now)
             afterBreak(interrupted.source)
             return
         }
@@ -500,14 +519,17 @@ public final class BreakCoordinator {
             guard !Task.isCancelled else {
                 // A lock or sleep keeps the break for the next return. A skip, a pause or a new
                 // schedule that cancelled this one drops it.
-                if !self.isSuspended { self.interruptedBreak = nil }
+                if !self.isSuspended {
+                    self.interruptedBreak = nil
+                    self.logBreak(.dropped, via: .settledAfterAway, event, shown: true)
+                }
                 return
             }
             self.clearPendingBreak()
             self.interruptedBreak = nil
             self.launchGuard = interrupted.launchGuard ?? self.launchGuard
             self.presentBreak(for: interrupted.source, context: context, canPostpone: interrupted.canPostpone,
-                              remaining: remaining)
+                              returning: event, remaining: remaining)
         }
     }
 
@@ -524,14 +546,14 @@ public final class BreakCoordinator {
     public func takeNextBreakNow() -> Bool {
         guard let schedule = breakNowSchedule() else { return false }
         breakTimer?.cancel()
+        let slot = pendingBreakDate
         // The slot stays pending over the context read, so a menu skip in between still concludes
         // it; the flag keeps `refreshDailyRollover` from re-arming over the read.
         isDeferringBreak = true
         breakTimer = Task {
             let context = await self.detector.currentContext()
             guard !Task.isCancelled else { return }
-            // The user asked for it: a call or screen sharing does not hold it back.
-            await self.triggerBreak(for: .schedule(schedule), context: context, deferrable: false)
+            await self.triggerBreak(for: .schedule(schedule), context: context, slotAt: slot, isBreakNow: true)
         }
         return true
     }
@@ -565,11 +587,27 @@ public final class BreakCoordinator {
         if let id = pendingBreakScheduleID {
             cycleIndices[id, default: 0] += 1
         }
+        let skipped = armedBreakEvent()
         let anchor = skipAnchor(slot: pendingBreakDate)
         clearPendingBreak()
         postponedSchedule = nil
         countSkippedBreak()
+        if let skipped { logBreak(.skipped, via: .panelSkip, skipped, shown: false) }
         scheduleNextBreak(searchFrom: anchor)
+    }
+
+    /// The break a menu bar Skip ends, for the history log: the postponed one, else the armed
+    /// slot's. Nil with neither, as with every schedule off.
+    private func armedBreakEvent() -> BreakEvent? {
+        if postponedSchedule != nil, let postponedEvent { return postponedEvent }
+        guard let id = pendingBreakScheduleID ?? postponedSchedule?.id,
+              let schedule = activeSchedules.first(where: { $0.id == id }) else { return nil }
+        return BreakEvent(
+            scheduledAt: Date(), duration: breakDuration(for: .schedule(schedule)),
+            level: level(of: .schedule(schedule)), scheduleId: id,
+            // A deferral or a wait moves the pending date off the slot.
+            slotAt: isDeferringBreak ? nil : pendingBreakDate
+        )
     }
 
     public func skipActiveBreak() {
@@ -589,6 +627,7 @@ public final class BreakCoordinator {
         locker.dismissOverlay()
         eventContinuation.yield(.breakSkipped(event))
         countSkippedBreak()
+        logBreak(.skipped, via: .overlaySkip, event, shown: true)
         let source = currentSource
         let anchor = source?.schedule == nil ? nil : skipAnchor(slot: event.scheduledAt)
         currentBreak = nil
@@ -616,6 +655,7 @@ public final class BreakCoordinator {
             $0.breaksEscaped += 1
             $0.weeklyEscapeCount += 1
         }
+        logBreak(.escaped, via: .escape, event, shown: true)
         let source = currentSource
         currentBreak = nil
         currentSource = nil
@@ -627,10 +667,11 @@ public final class BreakCoordinator {
     /// length, once camera and microphone have both been free for `postponeReturnDelay`. The
     /// wait ignores the detection preferences: postponing is the user saying they are on a call.
     public func postponeActiveBreak() {
-        guard currentBreak != nil, let source = currentSource, activeBreakCanPostpone else { return }
+        guard let event = currentBreak, let source = currentSource, activeBreakCanPostpone else { return }
         breakTimer?.cancel()
         breakTimer = nil
         locker.dismissOverlay()
+        postponedEvent = event
         currentBreak = nil
         currentSource = nil
         switch source {
@@ -641,6 +682,8 @@ public final class BreakCoordinator {
         }
         eventContinuation.yield(.breakDeferred(.postponed, nextAttempt: Date().addingTimeInterval(deferralPollingInterval)))
         updateStatistics { $0.breaksDeferred += 1 }
+        // A focus cover can be postponed too, and it is no break.
+        if event.isCounted { logBreak(.postponed, via: .postpone, event, shown: true) }
         startPostponeWait(for: source)
     }
 
@@ -675,7 +718,9 @@ public final class BreakCoordinator {
                    self.launchGuard.map({ $0.notBefore <= Date() }) ?? true {
                     self.clearPendingBreak()
                     if source.schedule == nil { self.postponedExternal = nil } else { self.postponedSchedule = nil }
-                    self.presentBreak(for: source, context: context, canPostpone: false)
+                    let postponed = self.postponedEvent
+                    self.postponedEvent = nil
+                    self.presentBreak(for: source, context: context, canPostpone: false, returning: postponed)
                     return
                 }
             }
@@ -707,7 +752,7 @@ public final class BreakCoordinator {
         breakTimer = Task {
             let context = await self.detector.currentContext()
             guard !Task.isCancelled else { return }
-            await self.triggerBreak(for: .external(request), context: context)
+            await self.triggerBreak(for: .external(request), context: context, slotAt: nil)
         }
     }
 
@@ -789,8 +834,12 @@ public final class BreakCoordinator {
             }
             return
         }
+        let postponed = postponedExternal == nil ? nil : postponedEvent
         postponedExternal = nil
         countSkippedBreak()
+        logBreak(.skipped, via: .pomodoroSkipPhase, postponed ?? BreakEvent(
+            scheduledAt: Date(), duration: session.duration(of: session.phase), level: pomodoroLevel, scheduleId: nil
+        ), shown: false)
         advancePomodoro()
     }
 
@@ -928,7 +977,7 @@ public final class BreakCoordinator {
             let remaining = fireDate.timeIntervalSince(Date())
             if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
             guard !Task.isCancelled else { return }
-            await self.triggerBreak(for: .schedule(target.schedule), context: context)
+            await self.triggerBreak(for: .schedule(target.schedule), context: context, slotAt: fireDate)
         }
     }
 
@@ -976,11 +1025,15 @@ public final class BreakCoordinator {
         eventContinuation.yield(.breakCue(.approaching))
     }
 
-    private func triggerBreak(for source: BreakSource, context: DetectionContext, deferrable: Bool = true) async {
+    /// `slotAt` is when the break was due, for the history log. Break now is never deferred: the
+    /// user asked for it, so a call or screen sharing does not hold it back.
+    private func triggerBreak(for source: BreakSource, context: DetectionContext, slotAt: Date?,
+                              isBreakNow: Bool = false) async {
         // The pending break is now active; a menu skip from here on must not advance again.
         clearPendingBreak()
         rolloverIfNeeded()
         let schedule = source.schedule
+        let origin: BreakRecord.Source = isBreakNow ? .breakNow : schedule == nil ? .pomodoro : .schedule
         // Idle is rest, and a focus cover is not a break.
         if preferences.idleDetectionEnabled, !isFocusCover(source) {
             let breakDuration = breakDuration(for: source)
@@ -989,7 +1042,7 @@ public final class BreakCoordinator {
             if context.idleDuration >= max(breakDuration, 60) {
                 let idleEvent = BreakEvent(
                     scheduledAt: Date(), duration: breakDuration,
-                    level: level(of: source), scheduleId: schedule?.id
+                    level: level(of: source), scheduleId: schedule?.id, slotAt: slotAt, source: origin
                 )
                 if let schedule {
                     if var tracker = repetitionTrackers[schedule.id] {
@@ -1002,13 +1055,14 @@ public final class BreakCoordinator {
                 }
                 eventContinuation.yield(.breakCompleted(idleEvent))
                 countCompletedBreak()
+                logBreak(.completed, via: .idleCredit, idleEvent, shown: false)
                 // Away by definition: a long absence counts this one break, not one per interval.
                 armAfterBreak(source, userAway: true)
                 return
             }
         }
 
-        if deferrable, let deferral = shouldDefer(context: context) {
+        if !isBreakNow, let deferral = shouldDefer(context: context) {
             // The deferred slot is still pending, so a menu skip during the poll loop
             // must conclude it for this schedule.
             pendingBreakScheduleID = schedule?.id
@@ -1029,11 +1083,20 @@ public final class BreakCoordinator {
                     } else if self.shouldSkipAfterDeferral(reason: deferral) {
                         if let schedule { self.cycleIndices[schedule.id, default: 0] += 1 }
                         self.clearPendingBreak()
-                        if self.isFocusCover(source) { self.recordPomodoroTally(.focusEnded) }
+                        if self.isFocusCover(source) {
+                            self.recordPomodoroTally(.focusEnded)
+                        } else {
+                            // Not counted in the day's totals, as before the log; the log keeps it.
+                            self.logBreak(.skipped, via: .screenSharingSkip, BreakEvent(
+                                scheduledAt: Date(), duration: self.breakDuration(for: source), level: self.level(of: source),
+                                scheduleId: schedule?.id, slotAt: slotAt, source: origin
+                            ), shown: false)
+                        }
                         self.afterBreak(source)
                         return
                     } else {
-                        await self.triggerBreak(for: source, context: freshContext)
+                        // `pendingBreakDate` now holds the deferral's start, so the slot travels here.
+                        await self.triggerBreak(for: source, context: freshContext, slotAt: slotAt)
                         return
                     }
                 }
@@ -1045,13 +1108,15 @@ public final class BreakCoordinator {
             dailyBreakCounts[schedule.id, default: 0] += 1
             cycleIndices[schedule.id, default: 0] += 1
         }
-        presentBreak(for: source, context: context, canPostpone: true)
+        presentBreak(for: source, context: context, canPostpone: true, slotAt: slotAt, origin: origin)
     }
 
     /// Shows a break without counting it. A postponed break returns through here, so the daily
-    /// count and the cycle advance only once, in `triggerBreak`.
+    /// count and the cycle advance only once, in `triggerBreak`. A break coming back (`previous`)
+    /// keeps its id, slot and source; back after a lock (`remaining` set) also its first showing.
     private func presentBreak(for source: BreakSource, context: DetectionContext, canPostpone: Bool,
-                              remaining: TimeInterval? = nil) {
+                              slotAt: Date? = nil, origin: BreakRecord.Source? = nil,
+                              returning previous: BreakEvent? = nil, remaining: TimeInterval? = nil) {
         var effectiveLevel = level(of: source)
         if let reduction = shouldReduce(context: context) {
             effectiveLevel = reduction
@@ -1077,10 +1142,14 @@ public final class BreakCoordinator {
             overlayPreferences.gentleDailySkipLimit = .max
             overlayPreferences.pauseMediaDuringBreak = false
         }
+        let resumes = remaining == nil ? nil : previous
         let breakEvent = BreakEvent(
+            id: previous?.id ?? UUID(),
             scheduledAt: Date(), duration: duration,
             level: effectiveLevel, scheduleId: schedule?.id,
-            isCounted: !isFocusCover(source) && !isEyeBreak(source)
+            isCounted: !isFocusCover(source) && !isEyeBreak(source),
+            slotAt: previous?.slotAt ?? slotAt, source: previous?.source ?? origin,
+            firstShownAt: resumes?.firstShownAt, plannedDuration: resumes?.plannedDuration
         )
         let canPostpone = canPostpone && !(schedule == nil && pomodoroBreakPostponed)
         currentBreak = breakEvent
@@ -1187,6 +1256,7 @@ public final class BreakCoordinator {
         eventContinuation.yield(.breakCompleted(event))
         if preferences.soundAfterBreak { eventContinuation.yield(.breakCue(.ended)) }
         countCompletedBreak()
+        logBreak(.completed, via: .timer, event, shown: true)
         currentBreak = nil
         currentSource = nil
         armAfterBreak(source, userAway: isUnattended)
@@ -1251,6 +1321,16 @@ public final class BreakCoordinator {
             tracker.recordBreak()
             repetitionTrackers[schedule.id] = tracker
         }
+    }
+
+    /// The history log entry of a counted break's end, sent after the counting it records.
+    private func logBreak(_ outcome: BreakRecord.Outcome, via: BreakRecord.Via, _ event: BreakEvent,
+                          shown: Bool, at date: Date = Date()) {
+        eventContinuation.yield(.historyEntry(.break(BreakRecord(
+            id: event.id, slotAt: event.slotAt, shownAt: shown ? event.firstShownAt : nil, endedAt: date,
+            outcome: outcome, via: via, source: event.source, scheduleID: event.scheduleId,
+            level: event.level, plannedDuration: event.plannedDuration
+        ))))
     }
 
     private func countSkippedBreak() {
@@ -1409,10 +1489,12 @@ public final class BreakCoordinator {
     private func endOpenPhase() async {
         guard let session = pomodoro, !session.isCovered else { return }
         guard case .focus = session.phase else {
-            eventContinuation.yield(.breakCompleted(BreakEvent(
+            let event = BreakEvent(
                 scheduledAt: Date(), duration: session.duration(of: session.phase), level: pomodoroLevel, scheduleId: nil
-            )))
+            )
+            eventContinuation.yield(.breakCompleted(event))
             countCompletedBreak()
+            logBreak(.completed, via: .timer, event, shown: false)
             advancePomodoro()
             return
         }
@@ -1435,7 +1517,7 @@ public final class BreakCoordinator {
         let request = pomodoroBreak(duration: duration)
         let context = await detector.currentContext()
         guard !Task.isCancelled, pomodoro?.isCovered == true else { return }
-        await triggerBreak(for: .external(request), context: context)
+        await triggerBreak(for: .external(request), context: context, slotAt: nil)
     }
 
     /// Applies time away (S84). A break the time covered counts once, here, with no overlay;
@@ -1469,15 +1551,20 @@ public final class BreakCoordinator {
             }
         case .creditedBreaks(_, let next):
             if case .focus = session.phase { recordPomodoroTally(.focusEnded, now: now) }
+            // A postponed break the time away covered keeps its id in the history log.
+            let postponed = postponedExternal == nil ? nil : postponedEvent
             postponedExternal = nil
             pomodoroBreakPostponed = false
             // In cover mode the time away covered a focus, not a break: the open break starts now.
             if session.configuration.cover == .breaks {
                 let credited = session.phase.isBreak ? session.phase : (session.next(at: now)?.phase ?? .longBreak)
-                eventContinuation.yield(.breakCompleted(BreakEvent(
-                    scheduledAt: now, duration: session.duration(of: credited), level: pomodoroLevel, scheduleId: nil
-                )))
+                let event = BreakEvent(
+                    id: postponed?.id ?? UUID(), scheduledAt: now, duration: session.duration(of: credited),
+                    level: pomodoroLevel, scheduleId: nil
+                )
+                eventContinuation.yield(.breakCompleted(event))
                 countCompletedBreak()
+                logBreak(.completed, via: .settledAfterAway, event, shown: false, at: now)
             }
             if let next {
                 pomodoro = next

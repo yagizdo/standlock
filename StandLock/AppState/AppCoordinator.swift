@@ -52,6 +52,8 @@ final class AppCoordinator: ObservableObject {
     let settingsNavigation = SettingsNavigation()
     let permissionChecker: PermissionChecker
     private let breakSoundPlayer = BreakSoundPlayer()
+    /// Made before `loadData`, which writes the launch entry.
+    let historyLog = HistoryLogWriter()
 
     private var coordinator: BreakCoordinator?
     /// Survives the coordinator-less interval between a teardown and the next build.
@@ -140,6 +142,8 @@ final class AppCoordinator: ObservableObject {
                 self?.saveProgressAnchor()
                 // Reset and the update relaunch quit through here too.
                 self?.localStatePublisher?.removeForQuit()
+                self?.historyLog.record(.quit(Date()))
+                self?.historyLog.flush()
             }
         }
         localStatePublisher = LocalStatePublisher(coordinator: self)
@@ -253,6 +257,8 @@ final class AppCoordinator: ObservableObject {
         if breakHistory.pruneOlderThan(cutoff) {
             saveHistory()
         }
+        historyLog.prune()
+        historyLog.record(.launched(Date()))
 
         // Back-fills today's record for users upgrading from before break history existed. Must
         // stay below the daily reset above, otherwise stale multi-day totals land on today.
@@ -760,6 +766,9 @@ final class AppCoordinator: ObservableObject {
         case .pomodoroDropped(let session):
             breakHistory = breakHistory.recordingAbandoned(session)
             saveHistory()
+
+        case .historyEntry(let entry):
+            historyLog.record(entry)
         }
     }
 

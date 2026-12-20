@@ -18,19 +18,24 @@ struct RelaunchScriptTests {
         let images = parent.appendingPathComponent(BreakImageLibrary.folderName)
         try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
         try Data("x".utf8).write(to: images.appendingPathComponent("0000000000001-0000000a.jpg"))
+        let history = parent.appendingPathComponent(HistoryLogFile.folderName)
+        try FileManager.default.createDirectory(at: history, withIntermediateDirectories: true)
+        try Data("[]".utf8).write(to: history.appendingPathComponent("2026-12.json"))
 
         let (oldProcess, stdin) = try Self.startWaitingProcess()
         let script = try Self.run(RelaunchScript.arguments(
             bundlePath: missingBundle,
             pid: oldProcess.processIdentifier,
             wipingDefaultsDomain: domain,
-            deletingImageFolder: images
+            deletingImageFolder: images,
+            deletingHistoryFolder: history
         ))
 
         try await Task.sleep(for: .milliseconds(600))
         #expect(script.isRunning)
         #expect(Self.defaults("read", domain, "probe") == 0)
         #expect(FileManager.default.fileExists(atPath: images.path))
+        #expect(FileManager.default.fileExists(atPath: history.path))
 
         try stdin.fileHandleForWriting.close()
         oldProcess.waitUntilExit()
@@ -38,6 +43,7 @@ struct RelaunchScriptTests {
         // `defaults read` of the whole domain prints `{}` and exits 0 after a delete.
         #expect(Self.defaults("read", domain, "probe") != 0)
         #expect(!FileManager.default.fileExists(atPath: images.path))
+        #expect(!FileManager.default.fileExists(atPath: history.path))
         #expect(FileManager.default.fileExists(atPath: parent.path))
     }
 
@@ -57,14 +63,18 @@ struct RelaunchScriptTests {
         #expect(Self.defaults("read", domain, "probe") == 0)
     }
 
-    /// A reset deletes the image folder with `rm -rf`: never a parent, a root or a look-alike.
-    @Test(arguments: ["/", "/Users", "/tmp/BreakImages", "/tmp/x/BreakImages/..", "/tmp/x/NotBreakImages", "/tmp/x/BreakImages2"])
-    func refusesToDeleteAnythingButTheImageFolder(path: String) {
-        #expect(RelaunchScript.deletableImageFolder(URL(fileURLWithPath: path)) == nil)
+    /// A reset deletes the image and history folders with `rm -rf`: never a parent, a root or a look-alike.
+    @Test(arguments: [BreakImageLibrary.folderName, HistoryLogFile.folderName].flatMap { name in
+        ["/", "/Users", "/tmp/\(name)", "/tmp/x/\(name)/..", "/tmp/x/Not\(name)", "/tmp/x/\(name)2"].map { (name, $0) }
+    })
+    func refusesToDeleteAnythingButItsFolder(name: String, path: String) {
+        let url = URL(fileURLWithPath: path)
+        #expect(RelaunchScript.deletableFolder(url, named: name) == nil)
         let arguments = RelaunchScript.arguments(
-            bundlePath: missingBundle, pid: 1, wipingDefaultsDomain: nil, deletingImageFolder: URL(fileURLWithPath: path)
+            bundlePath: missingBundle, pid: 1, wipingDefaultsDomain: nil, deletingImageFolder: url, deletingHistoryFolder: url
         )
-        #expect(arguments.last == "")
+        // $3 and $4 of the script: the image folder and the history folder.
+        #expect(arguments[5] == "" && arguments[6] == "")
     }
 
     private static func makeDomain() -> String {
