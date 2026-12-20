@@ -47,7 +47,7 @@ struct OnboardingMenuBarStep: View {
                 .foregroundStyle(.secondary)
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            Image(nsImage: MenuBarIcon.make(progress: 0.62))
+            Image(nsImage: MenuBarIcon.make(.progress(0.62)))
                 .renderingMode(.template)
                 .padding(4)
                 .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.14)))

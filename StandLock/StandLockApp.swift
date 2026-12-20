@@ -16,7 +16,13 @@ struct StandLockApp: App {
                     .environmentObject(appDelegate.whatsNewStore)
             }
         } label: {
-            Image(nsImage: MenuBarIcon.make(progress: appCoordinator.breakProgress))
+            let state = appCoordinator.nextBreakState
+            Image(nsImage: MenuBarIcon.make(
+                MenuBarIconGlyph(state: state, progress: appCoordinator.breakProgress),
+                accessibilityDescription: appCoordinator.languageStore.string(
+                    MenuBarIcon.accessibilityTitle(for: state, pomodoroPhase: appCoordinator.pomodoroStatus?.phase)
+                )
+            ))
             if let timerText = appCoordinator.menuBarTimerText {
                 Text(timerText)
                     .monospacedDigit()
