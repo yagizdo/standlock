@@ -22,4 +22,6 @@ public enum CoordinatorEvent: Sendable {
     /// A session ended because the time away crossed midnight; the app records it as abandoned
     /// on the day it started, as for a relaunch on a later day.
     case pomodoroDropped(PomodoroSession)
+    /// An entry for the break history log, sent after the counting it records.
+    case historyEntry(HistoryEntry)
 }
