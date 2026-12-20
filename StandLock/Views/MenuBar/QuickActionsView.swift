@@ -112,6 +112,11 @@ struct QuickActionsView: View {
         item120.target = handler
         menu.addItem(item120)
 
+        menu.addItem(.separator())
+        let itemTomorrow = NSMenuItem(title: languageStore.string("Until tomorrow"), action: #selector(PauseMenuHandler.pauseUntilTomorrow), keyEquivalent: "")
+        itemTomorrow.target = handler
+        menu.addItem(itemTomorrow)
+
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 }
@@ -127,4 +132,11 @@ private final class PauseMenuHandler: NSObject {
     @objc func pause30() { coordinator.pauseSchedule(for: 30 * 60) }
     @objc func pause60() { coordinator.pauseSchedule(for: 60 * 60) }
     @objc func pause120() { coordinator.pauseSchedule(for: 2 * 60 * 60) }
+    @objc func pauseUntilTomorrow() {
+        let now = Date()
+        let calendar = Calendar.current
+        // Next local midnight by calendar, not 24 h: a DST day is 23 or 25 h long.
+        guard let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else { return }
+        coordinator.pauseSchedule(for: midnight.timeIntervalSince(now))
+    }
 }

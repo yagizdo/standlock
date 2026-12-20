@@ -177,6 +177,8 @@ public final class BreakCoordinator {
     /// The slot a pause interrupted and the time it had left, given back on resume: a pause just
     /// before a break must not buy a whole new interval. Dropped by time away and by a session.
     private var pausedSlot: (id: UUID, remaining: TimeInterval)?
+    /// When the pause ends. Kept across a lock or sleep, which cancel its timer: the return re-arms it.
+    private var pauseEnd: Date?
     /// Carried slots of schedules this coordinator was not given, handed on untouched by
     /// `captureEnforcementState` so they are still there when the schedule is switched back on.
     private var dormantPendingBreaks: [UUID: Date] = [:]
@@ -315,9 +317,15 @@ public final class BreakCoordinator {
         clearPendingBreak()
         isPaused = true
         let until = Date().addingTimeInterval(duration)
+        pauseEnd = until
         eventContinuation.yield(.schedulePaused(until: until))
+        armPauseEnd(at: until)
+    }
+
+    private func armPauseEnd(at end: Date) {
+        breakTimer?.cancel()
         breakTimer = Task {
-            try? await Task.sleep(for: .seconds(duration))
+            try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
             guard !Task.isCancelled else { return }
             resume()
         }
@@ -334,6 +342,7 @@ public final class BreakCoordinator {
 
     public func resume() {
         isPaused = false
+        pauseEnd = nil
         if let slot = pausedSlot, let date = pausedSlotDate() {
             restoredPendingBreaks[slot.id] = date
         }
@@ -424,7 +433,14 @@ public final class BreakCoordinator {
             guard let awayFrom else { return }
             catchUpPomodoro(awayFrom: awayFrom, to: now)
         } else if isPaused {
-            resume()
+            // A pause ended behind the lock screen would arm the schedule there: the unlock settles it.
+            guard !isScreenLocked else { return }
+            // Every return re-arms the cancelled timer or resumes, so a pause never outlives its end.
+            if let pauseEnd, pauseEnd > now {
+                armPauseEnd(at: pauseEnd)
+            } else {
+                resume()
+            }
         } else {
             rearm()
         }
@@ -703,6 +719,7 @@ public final class BreakCoordinator {
         guard pomodoro == nil, currentBreak == nil, !isSuspended, !isScreenLocked else { return }
         let wasPaused = isPaused
         isPaused = false
+        pauseEnd = nil
         pausedSlot = nil
         breakTimer?.cancel()
         breakTimer = nil

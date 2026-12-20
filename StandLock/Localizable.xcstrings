@@ -3002,6 +3002,22 @@
         }
       }
     },
+    "Until tomorrow" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarına kadar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直到明天"
+          }
+        }
+      }
+    },
     "Updates" : {
       "localizations" : {
         "tr" : {

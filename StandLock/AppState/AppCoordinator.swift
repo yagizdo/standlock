@@ -40,6 +40,8 @@ final class AppCoordinator: ObservableObject {
     @Published var hasCompletedOnboarding: Bool = false
     @Published private(set) var breakProgress: Double = 0
     @Published private(set) var menuBarTimerText: String?
+    /// True on the blank beats of the pause-end blink; set only by `updateMenuBarTimer`.
+    @Published private(set) var pauseBlinkOff = false
     @Published var breakHistory: BreakHistory = BreakHistory()
     /// The running Pomodoro session, nil when none runs.
     @Published private(set) var pomodoroStatus: PomodoroStatus?
@@ -685,7 +687,7 @@ final class AppCoordinator: ObservableObject {
         case .schedulePaused(let until):
             isPaused = true
             pausedUntil = until
-            menuBarTimerText = nil
+            updateMenuBarTimer()
 
         case .scheduleResumed:
             isPaused = false
@@ -888,7 +890,11 @@ final class AppCoordinator: ObservableObject {
                 recalculateProgress()
                 updateMenuBarTimer()
 
-                let interval: Duration = if let remaining = nextBreakTime?.timeIntervalSinceNow,
+                let pauseLeft = isPaused ? pausedUntil?.timeIntervalSinceNow : nil
+                let interval: Duration = if let pauseLeft, pauseLeft > 0, pauseLeft < 22 {
+                    // Just past the next whole second of the pause end, so no digit is skipped or shown twice.
+                    .seconds(pauseLeft - pauseLeft.rounded(.down) + 0.05)
+                } else if let remaining = nextBreakTime?.timeIntervalSinceNow,
                                             menuBarTimerText != nil, remaining < 60 {
                     .seconds(1)
                 } else {
@@ -912,6 +918,13 @@ final class AppCoordinator: ObservableObject {
     }
 
     private func updateMenuBarTimer() {
+        let countdown = isPaused ? pauseEndCountdown(until: pausedUntil) : nil
+        let blinkOff = countdown.map { $0 % 2 == 1 && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion } ?? false
+        if pauseBlinkOff != blinkOff { pauseBlinkOff = blinkOff }
+        if let countdown {
+            menuBarTimerText = formatCountdown(secondsRemaining: TimeInterval(countdown))
+            return
+        }
         // Seen from across the room: why no break comes, and that a click on it ends the wait.
         if isWaitingForUser {
             menuBarTimerText = languageStore.string("Waiting for you")

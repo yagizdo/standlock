@@ -1432,7 +1432,7 @@ struct BreakCoordinatorTests {
         coordinator.start(with: [schedule], preferences: AppPreferences())
         try? await Task.sleep(for: .milliseconds(50))
 
-        coordinator.pause(for: 300)
+        coordinator.pause(for: 2)
         try? await Task.sleep(for: .milliseconds(50))
 
         coordinator.handleSystemSleep()
@@ -1440,15 +1440,16 @@ struct BreakCoordinatorTests {
         coordinator.handleSystemWake()
         try? await Task.sleep(for: .milliseconds(100))
 
-        #expect(resumeEvent != nil)
+        #expect(resumeEvent == nil)
+        #expect(await waitUntil { resumeEvent != nil })
         #expect(scheduledEvents.count > countBeforeWake)
 
         coordinator.stop()
         listener.cancel()
     }
 
-    @Test @MainActor
-    func screenLockDuringPauseResumesOnUnlock() async {
+    @Test(arguments: ["beforePauseEnd", "afterPauseEnd", "wakeBeforeUnlock"]) @MainActor
+    func screenLockDuringPauseResumesOnUnlock(returnAt: String) async {
         let scheduler = MockScheduler()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(60)
         let detector = MockDetector()
@@ -1469,15 +1470,25 @@ struct BreakCoordinatorTests {
         coordinator.start(with: [schedule], preferences: AppPreferences())
         try? await Task.sleep(for: .milliseconds(50))
 
-        coordinator.pause(for: 300)
+        coordinator.pause(for: 2)
         try? await Task.sleep(for: .milliseconds(50))
 
         coordinator.handleScreenLock()
         let countBeforeUnlock = scheduledEvents.count
-        coordinator.handleScreenUnlock()
-        try? await Task.sleep(for: .milliseconds(100))
+        let later = Date().addingTimeInterval(7200)
+        if returnAt == "wakeBeforeUnlock" {
+            // A wake behind the lock screen, pause end passed: the unlock settles it.
+            coordinator.handleSystemWake(now: later)
+            try? await Task.sleep(for: .milliseconds(100))
+            #expect(resumeEvent == nil)
+        }
+        coordinator.handleScreenUnlock(now: returnAt == "beforePauseEnd" ? Date() : later)
+        if returnAt == "beforePauseEnd" {
+            try? await Task.sleep(for: .milliseconds(100))
+            #expect(resumeEvent == nil)
+        }
 
-        #expect(resumeEvent != nil)
+        #expect(await waitUntil { resumeEvent != nil })
         #expect(scheduledEvents.count > countBeforeUnlock)
 
         coordinator.stop()
