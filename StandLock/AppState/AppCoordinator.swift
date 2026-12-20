@@ -79,6 +79,13 @@ final class AppCoordinator: ObservableObject {
     private var permissionSyncCancellable: AnyCancellable?
     private var calendarStatusCancellable: AnyCancellable?
     private var breakImageCancellable: AnyCancellable?
+    private var localStatePublisher: LocalStatePublisher?
+    /// The end of the break on screen, for the local state file. Not published: the same events
+    /// write published values.
+    private(set) var breakEndsAt: Date?
+    /// How the last counted break of this run ended, for the local state file.
+    private(set) var lastBreak: LocalStateSnapshot.LastBreak?
+    var currentIntervalPosition: LocalStateSnapshot.IntervalPosition? { coordinator?.currentIntervalPosition }
     private var settingsOpenedCancellable: AnyCancellable?
     /// Tracks the calendar grant so the store is reset exactly on the false -> true transition.
     private var lastCalendarAuthorized = false
@@ -131,8 +138,11 @@ final class AppCoordinator: ObservableObject {
                 self?.saveEnforcementState()
                 self?.savePomodoroSession()
                 self?.saveProgressAnchor()
+                // Reset and the update relaunch quit through here too.
+                self?.localStatePublisher?.removeForQuit()
             }
         }
+        localStatePublisher = LocalStatePublisher(coordinator: self)
         NotificationCenter.default.addObserver(
             forName: .standLockReopen, object: nil, queue: .main
         ) { [weak self] _ in
@@ -456,6 +466,7 @@ final class AppCoordinator: ObservableObject {
     /// interval is the same one. Clearing them here restarts the progress ring on every rebuild.
     private func clearActiveBreakState() {
         isBreakActive = false
+        breakEndsAt = nil
         currentBreakRemaining = 0
         breakProgress = 0
         menuBarTimerText = nil
@@ -673,11 +684,22 @@ final class AppCoordinator: ObservableObject {
         case .breakStarted(let e):
             deferralReason = nil
             isBreakActive = true
+            // From the event: it arrives through a Task, so `Date()` here is late.
+            breakEndsAt = e.scheduledAt.addingTimeInterval(e.duration)
             currentBreakRemaining = e.duration
             currentLevel = e.level
             breakProgress = 1.0
 
-        case .breakCompleted, .breakSkipped, .breakEscaped, .breakInterrupted:
+        case .breakCompleted(let e), .breakSkipped(let e), .breakEscaped(let e), .breakInterrupted(let e):
+            if e.isCounted {
+                let outcome: LocalStateSnapshot.LastBreak.Outcome = switch event {
+                case .breakSkipped: .skipped
+                case .breakEscaped: .escaped
+                case .breakInterrupted: .interrupted
+                default: .completed
+                }
+                lastBreak = LocalStateSnapshot.LastBreak(outcome: outcome, endedAt: Date())
+            }
             clearActiveBreakState()
 
         case .breakDeferred(let reason, _):

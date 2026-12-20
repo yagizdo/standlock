@@ -89,6 +89,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             field("idleDetectionEnabled", .detection, \.idleDetectionEnabled),
             field("waitForUserAfterBreak", .detection, \.waitForUserAfterBreak),
             field("pomodoro", .pomodoro, \.pomodoro),
+            field("sharesLocalState", .general, \.sharesLocalState),
         ]
     }
 }

@@ -12,10 +12,15 @@ public enum BreakImageLibrary {
     /// the Homebrew cask removes on zap. Any other build uses a folder named after its bundle
     /// identifier, so a Debug or test build never reads or deletes the installed app's images.
     public static func folder(applicationSupport: URL, bundleIdentifier: String?) -> URL {
-        let owner = bundleIdentifier == releaseBundleIdentifier ? "StandLock" : (bundleIdentifier ?? "StandLock.unbundled")
-        return applicationSupport
-            .appendingPathComponent(owner, isDirectory: true)
+        ownerFolder(applicationSupport: applicationSupport, bundleIdentifier: bundleIdentifier)
             .appendingPathComponent(folderName, isDirectory: true)
+    }
+
+    /// The app's own folder in Application Support, by the rule above. Files that Reset must not
+    /// delete (the local state file) sit here, outside `folderName`.
+    public static func ownerFolder(applicationSupport: URL, bundleIdentifier: String?) -> URL {
+        let owner = bundleIdentifier == releaseBundleIdentifier ? "StandLock" : (bundleIdentifier ?? "StandLock.unbundled")
+        return applicationSupport.appendingPathComponent(owner, isDirectory: true)
     }
 
     /// `<13 digit milliseconds>-<8 hex>.jpg`. The fixed width sorts by the time it was added.

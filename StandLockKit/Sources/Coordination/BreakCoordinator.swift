@@ -1079,7 +1079,8 @@ public final class BreakCoordinator {
         }
         let breakEvent = BreakEvent(
             scheduledAt: Date(), duration: duration,
-            level: effectiveLevel, scheduleId: schedule?.id
+            level: effectiveLevel, scheduleId: schedule?.id,
+            isCounted: !isFocusCover(source) && !isEyeBreak(source)
         )
         let canPostpone = canPostpone && !(schedule == nil && pomodoroBreakPostponed)
         currentBreak = breakEvent
@@ -1110,8 +1111,22 @@ public final class BreakCoordinator {
     /// The cycle index was already advanced when this break triggered, so it points at the
     /// upcoming work block.
     private func nextIntervalLabel(for schedule: Schedule) -> String? {
+        intervalPosition(for: schedule)?.label
+    }
+
+    /// The cycle step of the break on screen, else of the armed break: during a break the block
+    /// that follows it, between breaks the block running now. Nil when no block is armed
+    /// (postponed, paused, waiting, a session) or the schedule has no cycle.
+    public var currentIntervalPosition: LocalStateSnapshot.IntervalPosition? {
+        guard let id = currentBreak?.scheduleId ?? pendingBreakScheduleID,
+              let schedule = activeSchedules.first(where: { $0.id == id }) else { return nil }
+        return intervalPosition(for: schedule)
+    }
+
+    private func intervalPosition(for schedule: Schedule) -> LocalStateSnapshot.IntervalPosition? {
         guard let cycle = schedule.intervalCycle, !cycle.isEmpty else { return nil }
-        return cycle[cycleIndices[schedule.id, default: 0] % cycle.count].label
+        let index = cycleIndices[schedule.id, default: 0] % cycle.count
+        return LocalStateSnapshot.IntervalPosition(label: cycle[index].label, index: index, count: cycle.count)
     }
 
     private func level(of source: BreakSource) -> DisciplineLevel {

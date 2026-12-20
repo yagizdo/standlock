@@ -1188,6 +1188,22 @@
         }
       }
     },
+    "Integrations" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entegrasyonlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集成"
+          }
+        }
+      }
+    },
     "Language and appearance" : {
       "localizations" : {
         "tr" : {
@@ -1698,6 +1714,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存后将关闭 %@：时间重叠。"
+          }
+        }
+      }
+    },
+    "Share Status with Other Apps" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durumu Diğer Uygulamalarla Paylaş"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与其他应用共享状态"
+          }
+        }
+      }
+    },
+    "Scripts and tools on this Mac can follow your breaks" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'teki betikler ve araçlar molalarınızı takip edebilir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上的脚本和工具可以跟踪你的休息"
           }
         }
       }
@@ -2243,6 +2291,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开启时，跳过一次休息不会推迟下一次。例如每 55 分钟休息一次，跳过 10:00 的休息后，下一次仍在 10:55。关闭时，55 分钟从你跳过的那一刻重新计时：10:04 跳过，下一次就在 10:59。"
+          }
+        }
+      }
+    },
+    "While this is on, StandLock keeps a small file up to date at ~/Library/Application Support/StandLock/state.json and deletes it when it quits. A script can read it, for example to turn a keyboard light red during a break. The file only reports: nothing can change StandLock through it. The README on GitHub describes the format." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ayar açıkken StandLock, ~/Library/Application Support/StandLock/state.json konumundaki küçük bir dosyayı güncel tutar ve kapanırken siler. Bir betik bu dosyayı okuyabilir; örneğin molada klavye ışığını kırmızıya çevirebilir. Dosya yalnızca durumu bildirir, StandLock bu dosya üzerinden değiştirilemez. Dosyanın biçimi GitHub'daki README'de anlatılıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，StandLock 会在 ~/Library/Application Support/StandLock/state.json 保存一个小文件并保持更新，退出时将其删除。脚本可以读取它，例如在休息时把键盘灯变成红色。这个文件只报告状态，无法通过它更改 StandLock。文件格式见 GitHub 上的 README。"
           }
         }
       }
