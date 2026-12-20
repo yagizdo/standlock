@@ -21,6 +21,9 @@ struct NextBreakStatus: View {
         switch clock.state {
         case .breakActive:
             Text("Break in progress")
+        case .paused(let until) where !Calendar.current.isDateInToday(until):
+            Text("Paused until \(Text(until, format: .dateTime.weekday(.abbreviated).hour().minute()))")
+                .accessibilityLabel(Text("Paused until \(Text(until, format: .dateTime.weekday(.wide).hour().minute()))"))
         case .paused(let until):
             Text("Paused until \(until, style: .time)")
         case .deferred(let reason):

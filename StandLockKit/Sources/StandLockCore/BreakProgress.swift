@@ -34,6 +34,14 @@ public func formatCountdown(secondsRemaining: TimeInterval) -> String {
     return String(format: "%d:%02d", minutes, seconds)
 }
 
+/// Whole seconds left, rounded up, in a pause's last ten seconds; nil before and after.
+public func pauseEndCountdown(until end: Date?, now: Date = Date()) -> Int? {
+    guard let end else { return nil }
+    let remaining = end.timeIntervalSince(now)
+    guard remaining > 0, remaining <= 10 else { return nil }
+    return Int(remaining.rounded(.up))
+}
+
 public func formatMenuBarTimer(
     secondsRemaining: TimeInterval,
     showFullTimer: Bool,

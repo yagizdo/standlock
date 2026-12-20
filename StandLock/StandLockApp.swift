@@ -18,7 +18,8 @@ struct StandLockApp: App {
         } label: {
             let state = appCoordinator.nextBreakState
             Image(nsImage: MenuBarIcon.make(
-                MenuBarIconGlyph(state: state, progress: appCoordinator.breakProgress),
+                // The blank beat of the pause-end blink: the ring without its bars.
+                appCoordinator.pauseBlinkOff ? .idle : MenuBarIconGlyph(state: state, progress: appCoordinator.breakProgress),
                 accessibilityDescription: appCoordinator.languageStore.string(
                     MenuBarIcon.accessibilityTitle(for: state, pomodoroPhase: appCoordinator.pomodoroStatus?.phase)
                 )

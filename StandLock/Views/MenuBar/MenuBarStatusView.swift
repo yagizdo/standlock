@@ -162,6 +162,12 @@ struct MenuBarStatusView: View {
                 Text(next, format: .dateTime.weekday(.abbreviated))
                     .accessibilityLabel(Text(next, format: .dateTime.weekday(.wide)))
             }
+        case .paused(let until) where !Calendar.current.isDateInToday(until):
+            // An end on another day ("Until tomorrow") reads like a break on a later day.
+            trailingColumn(label: Text(until, style: .time)) {
+                Text(until, format: .dateTime.weekday(.abbreviated))
+                    .accessibilityLabel(Text(until, format: .dateTime.weekday(.wide)))
+            }
         case .paused(let until):
             trailingColumn(label: Text("Resumes")) {
                 Text(until, style: .time)

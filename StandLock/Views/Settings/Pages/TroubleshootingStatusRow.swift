@@ -24,6 +24,8 @@ struct TroubleshootingStatusRow: View {
     private func title(_ state: NextBreakState) -> LocalizedStringKey {
         switch state {
         case .breakActive: "Break in progress"
+        case .paused(let until) where !Calendar.current.isDateInToday(until):
+            "Breaks are paused until \(Text(until, format: .dateTime.weekday(.wide).hour().minute()))"
         case .paused(let until): "Breaks are paused until \(Text(until, style: .time))"
         case .deferred: "Break waiting"
         case .waitingForUser: "Waiting for you"
