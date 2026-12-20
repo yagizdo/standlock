@@ -23,6 +23,9 @@ public enum WhatsNew {
             "You can now pause breaks until tomorrow from the Pause button in the menu bar panel.",
             "Scripts and tools on your Mac can now see when a break starts and ends. Turn it on in Settings › General › Share Status with Other Apps.",
         ]),
+        WhatsNewRelease(version: "0.25.0", items: [
+            "Breaks can now play a sound when they start. Turn it on in Settings › Break Screen › Sound when a break starts.",
+        ]),
     ]
 
     /// Panel closes with the banner showing, after which it goes away on its own.

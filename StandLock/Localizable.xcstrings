@@ -4075,6 +4075,23 @@
         }
       }
     },
+    "Breaks can now play a sound when they start. Turn it on in Settings › Break Screen › Sound when a break starts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molalar artık başlarken ses çalabiliyor. Açmak için: Ayarlar › Mola Ekranı › Mola başlayınca ses çal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息现在可以在开始时播放声音。在 设置 › 休息屏幕 › 休息开始时播放声音 中开启。"
+          }
+        }
+      }
+    },
     "Breaks cycle through these intervals in order." : {
       "localizations" : {
         "tr" : {
