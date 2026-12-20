@@ -1718,6 +1718,23 @@
         }
       }
     },
+    "Scripts and tools on your Mac can now see when a break starts and ends. Turn it on in Settings › General › Share Status with Other Apps." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'indeki betikler ve araçlar artık molanın ne zaman başlayıp bittiğini görebiliyor. Açmak için: Ayarlar › Genel › Durumu Diğer Uygulamalarla Paylaş."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 上的脚本和工具现在可以知道休息何时开始和结束。在 设置 › 通用 › 与其他应用共享状态 中开启。"
+          }
+        }
+      }
+    },
     "Share Status with Other Apps" : {
       "localizations" : {
         "tr" : {
@@ -2307,6 +2324,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开启后，StandLock 会在 ~/Library/Application Support/StandLock/state.json 保存一个小文件并保持更新，退出时将其删除。脚本可以读取它，例如在休息时把键盘灯变成红色。这个文件只报告状态，无法通过它更改 StandLock。文件格式见 GitHub 上的 README。"
+          }
+        }
+      }
+    },
+    "You can now pause breaks until tomorrow from the Pause button in the menu bar panel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu panelindeki Duraklat düğmesiyle molaları artık yarına kadar duraklatabilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在可以通过菜单栏面板中的暂停按钮，将休息暂停到明天。"
           }
         }
       }

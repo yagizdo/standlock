@@ -1,5 +1,16 @@
 # Changelog
 
+## StandLock v0.24.0
+
+**Features**
+- Pause has a new "Until tomorrow" option, which lasts until midnight. When a pause is about to end, the menu bar counts down its last 10 seconds (08a5699)
+- Scripts and tools on your Mac can now follow StandLock, for example to turn a keyboard light red during a break. Turn on "Share Status with Other Apps" in Settings › General. The README describes the file (fixes #132, f28c005)
+
+**Bug Fixes**
+- Locking your Mac or letting it sleep ended a pause early. The pause now keeps going and ends at the time you picked (08a5699)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.23.0...v0.24.0
+
 ## StandLock v0.23.0
 
 **Features**

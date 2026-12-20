@@ -19,6 +19,10 @@ public enum WhatsNew {
         WhatsNewRelease(version: "0.23.0", items: [
             "The menu bar icon now shows when breaks are paused, when a break is waiting, and when you have no schedules.",
         ]),
+        WhatsNewRelease(version: "0.24.0", items: [
+            "You can now pause breaks until tomorrow from the Pause button in the menu bar panel.",
+            "Scripts and tools on your Mac can now see when a break starts and ends. Turn it on in Settings › General › Share Status with Other Apps.",
+        ]),
     ]
 
     /// Panel closes with the banner showing, after which it goes away on its own.
