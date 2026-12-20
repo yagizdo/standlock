@@ -1,0 +1,64 @@
+import Foundation
+
+/// The short notes of one release, shown in the menu bar panel after an update.
+public struct WhatsNewRelease: Equatable, Sendable {
+    public let version: String
+    /// English sentences. Each is also a key in the app's string catalog.
+    public let items: [String]
+
+    public init(version: String, items: [String]) {
+        self.version = version
+        self.items = items
+    }
+}
+
+/// Which release notes a user has not seen yet, and where the full changelog lives.
+public enum WhatsNew {
+    /// Empty until the first release that carries notes: `/release` appends an entry per release.
+    public static let releases: [WhatsNewRelease] = []
+
+    /// Panel closes with the banner showing, after which it goes away on its own.
+    public static let autoDismissCloses = 5
+
+    /// Releases newer than `lastSeen` and not newer than `current`, newest first.
+    /// A fresh install sees none. `lastSeen == nil` on an existing install (the first build that
+    /// ships this) has no lower bound.
+    public static func unseen(
+        lastSeen: String?,
+        current: String,
+        hasCompletedOnboarding: Bool,
+        releases: [WhatsNewRelease] = WhatsNew.releases
+    ) -> [WhatsNewRelease] {
+        if lastSeen == nil && !hasCompletedOnboarding { return [] }
+        return releases
+            .filter { release in
+                !release.items.isEmpty
+                    && compare(release.version, current) != .orderedDescending
+                    && lastSeen.map { compare($0, release.version) == .orderedAscending } ?? true
+            }
+            .sorted { compare($0.version, $1.version) == .orderedDescending }
+    }
+
+    /// The higher of the two, so a downgrade never lowers the stored version and going back up
+    /// does not replay notes.
+    public static func versionToStore(lastSeen: String?, current: String) -> String {
+        guard let lastSeen, compare(lastSeen, current) == .orderedDescending else { return current }
+        return lastSeen
+    }
+
+    /// The site changelog in the reader's language; with a version, the page scrolls to that release.
+    public static func changelogURL(languageIdentifier: String, version: String?) -> URL {
+        let path: String
+        switch languageIdentifier {
+        case "tr": path = "/tr/changelog"
+        case "zh-Hans": path = "/zh/changelog"
+        default: path = "/changelog"
+        }
+        let fragment = version.map { "#v\($0)" } ?? ""
+        return URL(string: "https://standlock.app\(path)\(fragment)")!
+    }
+
+    private static func compare(_ a: String, _ b: String) -> ComparisonResult {
+        a.compare(b, options: .numeric)
+    }
+}

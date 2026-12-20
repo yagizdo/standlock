@@ -106,7 +106,7 @@ extension SettingsPage {
         case .about:
             [
                 "About", "Updates", "Automatic Updates", "Check for Updates…", "Version",
-                "Links", "GitHub", "Website", "Twitter",
+                "Links", "GitHub", "Website", "Twitter", "Changelog",
             ]
         }
     }

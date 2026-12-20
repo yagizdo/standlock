@@ -5,6 +5,7 @@ import StandLockCore
 struct MenuBarView: View {
     @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var updateObserver: UpdateObserver
+    @EnvironmentObject private var whatsNewStore: WhatsNewStore
     @Environment(\.openWindow) private var openWindow
 
     let updater: SPUUpdater
@@ -13,6 +14,10 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 updateBanner
+                // One banner slot: the update banner wins, and a hidden banner never counts a close.
+                if !updateObserver.updateAvailable && !whatsNewStore.pending.isEmpty {
+                    WhatsNewBanner()
+                }
                 MenuBarStatusView(
                     state: coordinator.nextBreakState,
                     progress: coordinator.breakProgress,
