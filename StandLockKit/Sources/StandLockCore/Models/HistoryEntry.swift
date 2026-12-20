@@ -1,7 +1,7 @@
 import Foundation
 
 /// One line of the break history log (`HistoryLogFile`): a counted break's outcome, a time away,
-/// or an app launch or quit. Stored as JSON with a `kind` key. A kind, outcome, path or source a
+/// an app launch or quit, a schedule pause or resume, or a Pomodoro session's start or end. Stored as JSON with a `kind` key. A kind, outcome, path or source a
 /// newer build added decodes to `unknown`, never a failure, so this build keeps reading the month.
 public enum HistoryEntry: Sendable, Equatable {
     case `break`(BreakRecord)
@@ -9,6 +9,15 @@ public enum HistoryEntry: Sendable, Equatable {
     case away(start: Date, end: Date)
     case launched(Date)
     case quit(Date)
+    /// The schedules were paused; `until` is when the pause runs out on its own. A pause that
+    /// runs out during a coordinator rebuild logs no `resumed`, so `until` closes it.
+    case paused(Date, until: Date)
+    /// Only after a pause: a resume with nothing paused logs nothing.
+    case resumed(Date)
+    /// Also logged when a rebuild or relaunch restores a session, so one session may start twice.
+    /// `cover` is nil for a cover a newer build added.
+    case pomodoroStarted(Date, cover: PomodoroCover?)
+    case pomodoroEnded(Date)
     case unknown
 }
 
@@ -110,8 +119,22 @@ extension BreakRecord.Source {
     }
 }
 
+extension HistoryEntry {
+    /// When the entry begins: a break's first showing (else its end), an away's start, a point's
+    /// date. Nil for `unknown`.
+    var startDate: Date? {
+        switch self {
+        case .break(let record): record.shownAt ?? record.endedAt
+        case .away(let start, _): start
+        case .launched(let date), .quit(let date), .paused(let date, _), .resumed(let date),
+             .pomodoroStarted(let date, _), .pomodoroEnded(let date): date
+        case .unknown: nil
+        }
+    }
+}
+
 extension HistoryEntry: Codable {
-    private enum CodingKeys: String, CodingKey { case kind, start, end, at }
+    private enum CodingKeys: String, CodingKey { case kind, start, end, at, until, cover }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -120,6 +143,12 @@ extension HistoryEntry: Codable {
         case "away": self = .away(start: try c.decode(Date.self, forKey: .start), end: try c.decode(Date.self, forKey: .end))
         case "launched": self = .launched(try c.decode(Date.self, forKey: .at))
         case "quit": self = .quit(try c.decode(Date.self, forKey: .at))
+        case "paused": self = .paused(try c.decode(Date.self, forKey: .at), until: try c.decode(Date.self, forKey: .until))
+        case "resumed": self = .resumed(try c.decode(Date.self, forKey: .at))
+        case "pomodoroStarted":
+            let cover = (try? c.decode(String.self, forKey: .cover)).flatMap(PomodoroCover.init(rawValue:))
+            self = .pomodoroStarted(try c.decode(Date.self, forKey: .at), cover: cover)
+        case "pomodoroEnded": self = .pomodoroEnded(try c.decode(Date.self, forKey: .at))
         default: self = .unknown
         }
     }
@@ -140,6 +169,20 @@ extension HistoryEntry: Codable {
             try c.encode(date, forKey: .at)
         case .quit(let date):
             try c.encode("quit", forKey: .kind)
+            try c.encode(date, forKey: .at)
+        case .paused(let date, let until):
+            try c.encode("paused", forKey: .kind)
+            try c.encode(date, forKey: .at)
+            try c.encode(until, forKey: .until)
+        case .resumed(let date):
+            try c.encode("resumed", forKey: .kind)
+            try c.encode(date, forKey: .at)
+        case .pomodoroStarted(let date, let cover):
+            try c.encode("pomodoroStarted", forKey: .kind)
+            try c.encode(date, forKey: .at)
+            try c.encodeIfPresent(cover, forKey: .cover)
+        case .pomodoroEnded(let date):
+            try c.encode("pomodoroEnded", forKey: .kind)
             try c.encode(date, forKey: .at)
         case .unknown:
             try c.encode("unknown", forKey: .kind)
