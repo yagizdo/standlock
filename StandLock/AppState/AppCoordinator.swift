@@ -258,7 +258,13 @@ final class AppCoordinator: ObservableObject {
             saveHistory()
         }
         historyLog.prune()
-        historyLog.record(.launched(Date()))
+        let launchDate = Date()
+        historyLog.record(.launched(launchDate))
+        // Pause and Pomodoro entries exist only from this build on; the Statistics stretch
+        // figures start here, not at the first (older) log entry.
+        if UserDefaults.standard.object(forKey: HistoryLogWriter.lifecycleSinceKey) == nil {
+            UserDefaults.standard.set(launchDate, forKey: HistoryLogWriter.lifecycleSinceKey)
+        }
 
         // Back-fills today's record for users upgrading from before break history existed. Must
         // stay below the daily reset above, otherwise stale multi-day totals land on today.

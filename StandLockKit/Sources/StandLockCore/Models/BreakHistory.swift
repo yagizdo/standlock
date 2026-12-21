@@ -162,7 +162,7 @@ public struct BreakHistory: Codable, Sendable {
     /// Start of the window a period covers. Week and month are calendar aligned so the totals
     /// match the Monday-Sunday and calendar-month grids the statistics panel draws; year stays
     /// a rolling window because the heatmap is one too.
-    private func windowStart(for period: StatsPeriod, referenceDate: Date, calendar: Calendar) -> Date {
+    public func windowStart(for period: StatsPeriod, referenceDate: Date, calendar: Calendar) -> Date {
         switch period {
         case .today:
             return referenceDate

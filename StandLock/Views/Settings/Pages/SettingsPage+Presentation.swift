@@ -96,6 +96,7 @@ extension SettingsPage {
                 "Statistics", "Period", "Break Activity", "Streak", "Best Streak",
                 "Completed", "Skipped", "Break Time", "Completion",
                 "Pomodoro", "Focus time", "Rounds", "Finished", "Unfinished",
+                "Today's Timeline", "Stretches", "Week Over Week", "Skips by Hour",
             ]
         case .troubleshooting:
             [

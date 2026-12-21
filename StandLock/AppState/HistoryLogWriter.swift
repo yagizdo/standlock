@@ -7,6 +7,9 @@ final class HistoryLogWriter: Sendable {
     let folder: URL
     private let queue = DispatchQueue(label: "com.yagizdokumaci.standlock.history-log", qos: .utility)
 
+    /// UserDefaults date of the first launch of a build that logs pauses and Pomodoro sessions.
+    static let lifecycleSinceKey = "historyLifecycleSince"
+
     init(folder: URL = HistoryLogWriter.defaultFolder()) {
         self.folder = folder
     }
@@ -21,6 +24,19 @@ final class HistoryLogWriter: Sendable {
     func record(_ entry: HistoryEntry) {
         let now = Date()
         queue.async { [folder] in try? HistoryLogFile.append(entry, in: folder, now: now) }
+    }
+
+    /// Reads on the writer's queue, so it sees every entry recorded before the call. Only the file
+    /// reads run here: `flush()` at quit waits for this queue, so no analysis goes on it.
+    func read(around interval: DateInterval) async -> (entries: [HistoryEntry], firstEntry: Date?) {
+        await withCheckedContinuation { continuation in
+            queue.async { [folder] in
+                continuation.resume(returning: (
+                    HistoryLogFile.entries(around: interval, folder: folder),
+                    HistoryLogFile.firstEntryDate(in: folder)
+                ))
+            }
+        }
     }
 
     func prune() {

@@ -7,6 +7,7 @@ struct StatisticsView: View {
     @State private var selectedPeriod: StatsPeriod = .month
     @State private var cachedHeatmap: HeatmapData?
     @State private var cachedStats: AggregateStats = .empty
+    @StateObject private var logModel = StatisticsLogModel()
 
     var body: some View {
         SettingsPageLayout(title: Text("Statistics"), accessory: { periodPicker }) {
@@ -17,24 +18,36 @@ struct StatisticsView: View {
             Group {
                 switch selectedPeriod {
                 case .today:
-                    EmptyView()
+                    if let log = currentLog, let timeline = log.timeline {
+                        DayTimelineCard(timeline: timeline, day: log.day, scheduleHours: log.scheduleHours,
+                                        hasLog: log.dataStart != nil, stretchStart: log.stretchStart)
+                        StretchCard(summary: log.stretch, day: log.day, stretchStart: log.stretchStart)
+                    }
                 case .week:
                     WeekCardsView(history: coordinator.breakHistory,
                                   activeDays: cachedStats.activeDays)
+                    if let log = currentLog {
+                        if let counts = log.weekCounts, let stretch = log.weekStretch {
+                            WeekComparisonCard(counts: counts, stretch: stretch)
+                        }
+                        if let buckets = log.skipsByHour { SkipsByHourCard(buckets: buckets) }
+                    }
                 case .month:
                     MonthCalendarView(history: coordinator.breakHistory,
                                       activeDays: cachedStats.activeDays)
+                    if let buckets = currentLog?.skipsByHour { SkipsByHourCard(buckets: buckets) }
                 case .year:
                     if let heatmap = cachedHeatmap {
                         YearHeatmapView(data: heatmap,
                                         activeDays: cachedStats.activeDays)
                     }
+                    if let buckets = currentLog?.skipsByHour { SkipsByHourCard(buckets: buckets) }
                 }
             }
             .animation(.easeInOut(duration: 0.25), value: selectedPeriod)
         }
         .onAppear { rebuildCache() }
-        .onChange(of: coordinator.breakHistory.revision) { _ in rebuildCache() }
+        .onChange(of: coordinator.breakHistory.revision) { _ in rebuildCache(settle: true) }
         .onChange(of: selectedPeriod) { _ in rebuildCache() }
         .task { await rebuildAtDayBoundary() }
     }
@@ -55,7 +68,7 @@ struct StatisticsView: View {
         }
     }
 
-    private func rebuildCache() {
+    private func rebuildCache(settle: Bool = false) {
         let now = Date()
         // Only the year tab renders the heatmap and building it walks 365 days. The previous
         // one is left in place rather than cleared so returning to the tab has nothing to
@@ -64,6 +77,14 @@ struct StatisticsView: View {
             cachedHeatmap = HeatmapData(history: coordinator.breakHistory, referenceDate: now, locale: locale)
         }
         cachedStats = coordinator.breakHistory.aggregateStats(for: selectedPeriod, referenceDate: now)
+        // The log is read and analysed off the main actor; the result arrives later.
+        logModel.load(period: selectedPeriod, schedules: coordinator.schedules,
+                      history: coordinator.breakHistory, log: coordinator.historyLog, settle: settle)
+    }
+
+    /// The loaded log result, only while it belongs to the selected period.
+    private var currentLog: StatisticsLogResult? {
+        logModel.result.flatMap { $0.period == selectedPeriod ? $0 : nil }
     }
 
     private var periodPicker: some View {
