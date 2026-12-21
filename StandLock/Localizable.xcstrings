@@ -36,6 +36,22 @@
         }
       }
     },
+    "%@: %lld of %lld skipped" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %3$lld moladan %2$lld tanesi atlandı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%3$lld 次中跳过 %2$lld 次"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "localizations" : {
         "tr" : {
@@ -48,6 +64,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld of %lld skipped" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld moladan %1$lld tanesi atlandı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 次中跳过 %1$lld 次"
           }
         }
       }
@@ -112,6 +144,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点击「推迟」后，等麦克风和摄像头都停止使用才开始计时，达到设定的分钟数后再次提醒休息。"
+          }
+        }
+      }
+    },
+    "A stretch is time at the Mac between two finished breaks. Only your schedule hours and Pomodoro sessions with covered breaks count, and time away or paused does not. Skipping a break does not end a stretch. A break counted because you were already idle does end one, but the idle time before it still counts, so that stretch can look longer than it was." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aralıksız çalışma, biten iki mola arasında Mac başında geçen süredir. Yalnızca program saatlerin ve molaları ekranı kaplayan Pomodoro oturumları sayılır; uzakta ya da duraklatılmış süre sayılmaz. Molayı atlamak aralığı bitirmez. Zaten boşta olduğun için sayılan bir mola aralığı bitirir, ama ondan önceki boşta süre yine sayılır; bu yüzden o aralık gerçekte olduğundan uzun görünebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续工作是指两次完成的休息之间，坐在 Mac 前的时间。只计算日程时段，以及休息会遮盖屏幕的番茄钟；离开或暂停的时间不算。跳过休息不会结束连续工作。因为你本来就空闲而计入的休息会结束它，但之前的空闲时间仍会计入，所以这段连续工作可能看起来比实际更长。"
           }
         }
       }
@@ -196,6 +244,38 @@
         }
       }
     },
+    "At %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@"
+          }
+        }
+      }
+    },
+    "Away" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzakta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开"
+          }
+        }
+      }
+    },
     "Based on the 20-20-20 rule: every 20 minutes, look at something about 6 m (20 ft) away for 20 seconds. Eye breaks don't show up in your stats, and you can always skip one. They don't come in the last 2 minutes of a focus, during a call or screen sharing, or after a minute away from the Mac." : {
       "localizations" : {
         "tr" : {
@@ -240,6 +320,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "面包"
+          }
+        }
+      }
+    },
+    "Break" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息"
           }
         }
       }
@@ -324,6 +420,22 @@
         }
       }
     },
+    "Breaks due" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelen molalar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到点的休息"
+          }
+        }
+      }
+    },
     "Calendar Integration will check all calendars. The file does not carry your calendar choices." : {
       "localizations" : {
         "tr" : {
@@ -404,6 +516,38 @@
         }
       }
     },
+    "Collecting" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplanıyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收集中"
+          }
+        }
+      }
+    },
+    "Collecting data. Stretches appear after your next breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri toplanıyor. Aralıksız çalışma süreleri sonraki molalardan sonra görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在收集数据。下次休息之后会显示连续工作。"
+          }
+        }
+      }
+    },
     "Content" : {
       "localizations" : {
         "tr" : {
@@ -480,6 +624,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法重置 StandLock"
+          }
+        }
+      }
+    },
+    "Count" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次数"
           }
         }
       }
@@ -948,6 +1108,22 @@
         }
       }
     },
+    "From %@ to %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ile %2$@ arası"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 %1$@ 到 %2$@"
+          }
+        }
+      }
+    },
     "Granted" : {
       "localizations" : {
         "tr" : {
@@ -1284,6 +1460,38 @@
         }
       }
     },
+    "Longest" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uzun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长"
+          }
+        }
+      }
+    },
+    "Longest stretch" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uzun aralıksız çalışma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连续工作"
+          }
+        }
+      }
+    },
     "Look" : {
       "localizations" : {
         "tr" : {
@@ -1362,6 +1570,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "菜单栏"
+          }
+        }
+      }
+    },
+    "Missed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaçırılan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已错过"
           }
         }
       }
@@ -1494,6 +1718,134 @@
         }
       }
     },
+    "No breaks yet today." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün henüz mola yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天还没有休息。"
+          }
+        }
+      }
+    },
+    "No data yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz veri yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无数据"
+          }
+        }
+      }
+    },
+    "No data yet. It fills in as breaks come due." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz veri yok. Molalar geldikçe dolar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无数据。随着休息到点会逐渐填满。"
+          }
+        }
+      }
+    },
+    "No data yet. It needs a full week of breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz veri yok. Tam bir haftalık mola verisi gerekir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无数据。需要完整一周的休息记录。"
+          }
+        }
+      }
+    },
+    "No history yet. It fills in as you take breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz geçmiş yok. Mola verdikçe dolar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有历史记录。休息后这里会逐渐填满。"
+          }
+        }
+      }
+    },
+    "No skipped breaks in this period." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dönemde atlanan mola yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这段时间没有跳过的休息。"
+          }
+        }
+      }
+    },
+    "No stretch of a minute or longer yet." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz bir dakika ya da daha uzun aralıksız çalışma yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有达到一分钟的连续工作。"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
+        }
+      }
+    },
     "Open Detection" : {
       "localizations" : {
         "tr" : {
@@ -1602,6 +1954,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "番茄钟，专注 %lld，共 %lld"
+          }
+        }
+      }
+    },
+    "Postponed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ertelenen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已推迟"
           }
         }
       }
@@ -1831,6 +2199,22 @@
         }
       }
     },
+    "Skips by Hour" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saate Göre Atlananlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按小时跳过"
+          }
+        }
+      }
+    },
     "StandLock Cannot Reset Now" : {
       "localizations" : {
         "tr" : {
@@ -1959,6 +2343,38 @@
         }
       }
     },
+    "Stretch figures start at %@ today." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aralıksız çalışma verisi bugün %@ saatinden başlıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续工作数据从今天 %@ 开始统计。"
+          }
+        }
+      }
+    },
+    "Stretches" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aralıksız Çalışma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续工作"
+          }
+        }
+      }
+    },
     "Strict has no Skip button. To end a break early, hold Control, Option and Command together; the break screen shows for how long." : {
       "localizations" : {
         "tr" : {
@@ -2007,6 +2423,22 @@
         }
       }
     },
+    "The hours of the day when you skip breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molaları günün hangi saatlerinde atladığın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在一天中的哪些时段会跳过休息。"
+          }
+        }
+      }
+    },
     "The last break did not finish" : {
       "localizations" : {
         "tr" : {
@@ -2019,6 +2451,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次休息没有正常结束"
+          }
+        }
+      }
+    },
+    "The last two full weeks, Monday to Sunday." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son iki tam hafta, Pazartesi'den Pazar'a."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近两个完整的星期，周一到周日。"
           }
         }
       }
@@ -2084,6 +2532,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这是强制休息，没有跳过按钮。要提前结束，请同时按住 Control、Option 和 Command。"
+          }
+        }
+      }
+    },
+    "Time at the Mac between finished breaks." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biten iki mola arasında Mac başında geçen süre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次完成的休息之间，坐在 Mac 前的时间。"
+          }
+        }
+      }
+    },
+    "Today's Timeline" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün Çizelgesi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日时间线"
           }
         }
       }
@@ -2200,6 +2680,22 @@
         }
       }
     },
+    "Typical" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortanca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中位数"
+          }
+        }
+      }
+    },
     "Unfinished" : {
       "localizations" : {
         "tr" : {
@@ -2260,6 +2756,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等你回来"
+          }
+        }
+      }
+    },
+    "Week of %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ haftası"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 当周"
+          }
+        }
+      }
+    },
+    "Week Over Week" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık Karşılaştırma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周对比"
           }
         }
       }
@@ -3240,6 +3768,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对此日程的更改尚未存储。"
+          }
+        }
+      }
+    },
+    "Your day hour by hour: work, breaks, skips, time away and pauses." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün saat saat: çalışma, mola, atlama, uzakta kalma ve duraklatma."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按小时查看你的一天：工作、休息、跳过、离开和暂停。"
           }
         }
       }
