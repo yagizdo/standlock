@@ -20,19 +20,18 @@ struct PomodoroAutoStartTests {
         #expect(ask(tallies: PomodoroTallies()))
     }
 
-    /// A session stopped earlier today must not come back at the next launch or unlock.
-    @Test
-    func aSessionThatRanTodayBlocksIt() {
-        #expect(!ask(tallies: PomodoroTallies(sessionsAbandoned: 1)))
-    }
-
+    /// The last case: a session stopped earlier today must not come back at the next launch or unlock.
     @Test(arguments: [
-        (false, PomodoroCover.breaks, false, true),
-        (true, PomodoroCover.focus, false, true),
-        (true, PomodoroCover.breaks, true, true),
-        (true, PomodoroCover.breaks, false, false),
-    ])
-    func refusals(startAtFirstInput: Bool, cover: PomodoroCover, running: Bool, onboardingDone: Bool) {
-        #expect(!ask(startAtFirstInput: startAtFirstInput, cover: cover, running: running, onboardingDone: onboardingDone))
+        (false, PomodoroCover.breaks, false, nil, true),
+        (true, PomodoroCover.focus, false, nil, true),
+        (true, PomodoroCover.breaks, true, nil, true),
+        (true, PomodoroCover.breaks, false, nil, false),
+        (true, PomodoroCover.breaks, false, PomodoroTallies(sessionsAbandoned: 1), true),
+    ] as [(Bool, PomodoroCover, Bool, PomodoroTallies?, Bool)])
+    func refusals(
+        startAtFirstInput: Bool, cover: PomodoroCover, running: Bool, tallies: PomodoroTallies?, onboardingDone: Bool
+    ) {
+        #expect(!ask(startAtFirstInput: startAtFirstInput, cover: cover, running: running, tallies: tallies,
+                     onboardingDone: onboardingDone))
     }
 }

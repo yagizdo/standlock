@@ -1445,7 +1445,7 @@ struct BreakCoordinatorTests {
 
         #expect(resumeEvent == nil)
         #expect(await waitUntil { resumeEvent != nil })
-        #expect(scheduledEvents.count > countBeforeWake)
+        #expect(await waitUntil { scheduledEvents.count > countBeforeWake })
 
         coordinator.stop()
         listener.cancel()
@@ -1492,7 +1492,7 @@ struct BreakCoordinatorTests {
         }
 
         #expect(await waitUntil { resumeEvent != nil })
-        #expect(scheduledEvents.count > countBeforeUnlock)
+        #expect(await waitUntil { scheduledEvents.count > countBeforeUnlock })
 
         coordinator.stop()
         listener.cancel()
