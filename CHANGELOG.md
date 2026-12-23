@@ -1,5 +1,14 @@
 # Changelog
 
+## StandLock v0.26.0
+
+**Features**
+- Statistics shows more of your day. Today has a timeline of your work, breaks and time away, and your longest stretch at the Mac between breaks. Week compares your last two full weeks, and a new chart shows the hours when you skip breaks. The cards start out nearly empty and fill in as you use StandLock (f0a4e38)
+- Break sounds can play on your Mac's built-in speakers even when you wear headphones. Turn on "Play sounds on Mac speakers" in Settings › Break Screen (#175, b06f296)
+- When something goes wrong, Settings › Troubleshooting can put together a diagnostic report for you to read, copy or save. It leaves out names, anything you typed and file paths, and StandLock never sends it (096e584)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.25.0...v0.26.0
+
 ## StandLock v0.25.0
 
 **Features**

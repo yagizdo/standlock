@@ -26,6 +26,11 @@ public enum WhatsNew {
         WhatsNewRelease(version: "0.25.0", items: [
             "Breaks can now play a sound when they start. Turn it on in Settings › Break Screen › Sound when a break starts.",
         ]),
+        WhatsNewRelease(version: "0.26.0", items: [
+            "Settings › Statistics now shows a timeline of your day, your longest stretch between breaks, a weekly comparison and the hours when you skip breaks.",
+            "Break sounds can now play on your Mac's speakers even when you wear headphones. Turn it on in Settings › Break Screen › Play sounds on Mac speakers.",
+            "If something goes wrong, you can now view a diagnostic report in Settings › Troubleshooting and add it to a bug report. StandLock never sends it.",
+        ]),
     ]
 
     /// Panel closes with the banner showing, after which it goes away on its own.
