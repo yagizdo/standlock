@@ -103,7 +103,8 @@ extension SettingsPage {
             [
                 "Troubleshooting", "Last launch", "The last break did not finish", "Right now",
                 "Strict is running as Firm", "If a break won't close", "Gentle", "Firm", "Strict",
-                "Daily skip limit reached", "If nothing else works", "Turn Off Strict", "Reset", "Reset StandLock",
+                "Daily skip limit reached", "If nothing else works", "Turn Off Strict", "Report a Problem", "Diagnostic Report",
+                "Reset", "Reset StandLock",
             ]
         case .about:
             [

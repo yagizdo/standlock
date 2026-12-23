@@ -131,7 +131,7 @@ struct BreakCoordinatorTests {
         var uptime: TimeInterval = 1000
         let coordinator = BreakCoordinator(
             scheduler: MockScheduler(), detector: MockDetector(), locker: locker,
-            inputIdleDuration: { idle },
+            idleReadings: { IdleReadings(kernel: idle, combined: nil, hid: nil) },
             uptime: { uptime }
         )
         defer { coordinator.stop() }
@@ -159,7 +159,7 @@ struct BreakCoordinatorTests {
         let coordinator = BreakCoordinator(
             scheduler: scheduler, detector: MockDetector(), locker: locker,
             deferralPollingInterval: 0.05,
-            inputIdleDuration: { idle }, uptime: { uptime }, returnPollingInterval: 0.02
+            idleReadings: { IdleReadings(kernel: idle, combined: nil, hid: nil) }, uptime: { uptime }, returnPollingInterval: 0.02
         )
         defer { coordinator.stop() }
         coordinator.start(with: [makeSchedule()], preferences: AppPreferences(waitForUserAfterBreak: true))

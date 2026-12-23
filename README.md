@@ -87,6 +87,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 - Launch at login, and updates through Sparkle (automatic checks off by default) or Homebrew (hourly check, one click). After an update, the panel tells you what's new
 - Export your settings and schedules to a file and import them on another Mac, or reset StandLock to start over
 - A Troubleshooting page in Settings for when breaks stop coming or a break will not close
+- A diagnostic report you can read, copy or save when something goes wrong. It leaves out names, texts you typed and file paths, and StandLock never sends it
 
 <p align="center">
   <img src="assets/statistics.png" height="330" alt="Statistics page with six metric cards and a year heatmap">

@@ -5,15 +5,7 @@ public struct ScheduleEvaluator: SchedulingEngine, Sendable {
     public init() {}
 
     public func isWithinActiveWindow(_ schedule: Schedule, at date: Date) -> Bool {
-        let calendar = Calendar.current
-        let weekdayComponent = calendar.component(.weekday, from: date)
-        guard let weekday = Weekday(rawValue: weekdayComponent),
-              schedule.days.activeDays.contains(weekday) else {
-            return false
-        }
-        let hour = calendar.component(.hour, from: date)
-        let minute = calendar.component(.minute, from: date)
-        return schedule.windows.contains { $0.contains(hour: hour, minute: minute) }
+        schedule.isWithinActiveWindow(at: date, calendar: .current)
     }
 
     public func nextBreakTime(for schedule: Schedule, after date: Date, cycleIndex: Int) -> Date? {

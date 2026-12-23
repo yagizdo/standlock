@@ -86,7 +86,7 @@ public final class BreakCoordinator {
     private let scheduler: any SchedulingEngine
     private let detector: any ContextDetecting
     private let locker: any LockPresenting
-    private let inputIdleDuration: () -> TimeInterval
+    private let idleReadings: () -> IdleReadings
     private let uptime: () -> TimeInterval
 
     private var activeSchedules: [Schedule] = []
@@ -217,7 +217,7 @@ public final class BreakCoordinator {
     public init(scheduler: any SchedulingEngine, detector: any ContextDetecting,
                 locker: any LockPresenting, deferralPollingInterval: TimeInterval = 10,
                 cueLead: TimeInterval = 60,
-                inputIdleDuration: @escaping () -> TimeInterval = { IdleDetector().inputIdleDuration() },
+                idleReadings: @escaping () -> IdleReadings = { IdleDetector().idleReadings() },
                 uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
                 returnPollingInterval: TimeInterval = 2,
                 eyeBreakInterval: TimeInterval = PomodoroSession.eyeBreakInterval) {
@@ -229,7 +229,7 @@ public final class BreakCoordinator {
         self.locker = locker
         self.deferralPollingInterval = deferralPollingInterval
         self.cueLead = cueLead
-        self.inputIdleDuration = inputIdleDuration
+        self.idleReadings = idleReadings
         self.uptime = uptime
         self.returnPollingInterval = returnPollingInterval
         self.eyeBreakInterval = eyeBreakInterval
@@ -1267,13 +1267,15 @@ public final class BreakCoordinator {
         recordTakenBreak(source)
         // Check the last 30 seconds, or the whole time the overlay was up for a shorter break.
         let elapsed = uptime() - breakStartedAtUptime
-        // False for NaN: a reading that cannot be trusted never locks or waits.
-        let isUnattended = inputIdleDuration() >= min(elapsed, 30)
+        // No valid reading counts as 0: it never locks or waits.
+        let readings = idleReadings()
+        let needed = min(elapsed, 30)
+        let isUnattended = readings.smallest >= needed
         locker.completeOverlay(lockScreen: preferences.lockScreenAfterUnattendedBreak && isUnattended)
         eventContinuation.yield(.breakCompleted(event))
         if preferences.soundAfterBreak { eventContinuation.yield(.breakCue(.ended)) }
         countCompletedBreak()
-        logBreak(.completed, via: .timer, event, shown: true)
+        logBreak(.completed, via: .timer, event, shown: true, idleAtEnd: readings, idleNeeded: needed)
         currentBreak = nil
         currentSource = nil
         armAfterBreak(source, userAway: isUnattended)
@@ -1298,12 +1300,7 @@ public final class BreakCoordinator {
                 try? await Task.sleep(for: .seconds(self.returnPollingInterval),
                                       tolerance: .seconds(self.returnPollingInterval / 4))
                 guard !Task.isCancelled else { return }
-                let idle = self.inputIdleDuration()
-                // A reading that is not a number cannot prove the user away.
-                guard idle.isFinite, idle >= 0 else {
-                    self.userIsPresent()
-                    return
-                }
+                let idle = self.idleReadings().smallest
                 // Input came after the break ended: the interval runs from that input.
                 if idle < self.uptime() - endedAt {
                     self.userIsPresent(at: Date().addingTimeInterval(-idle))
@@ -1342,11 +1339,13 @@ public final class BreakCoordinator {
 
     /// The history log entry of a counted break's end, sent after the counting it records.
     private func logBreak(_ outcome: BreakRecord.Outcome, via: BreakRecord.Via, _ event: BreakEvent,
-                          shown: Bool, at date: Date = Date()) {
+                          shown: Bool, at date: Date = Date(),
+                          idleAtEnd: IdleReadings? = nil, idleNeeded: TimeInterval? = nil) {
         eventContinuation.yield(.historyEntry(.break(BreakRecord(
             id: event.id, slotAt: event.slotAt, shownAt: shown ? event.firstShownAt : nil, endedAt: date,
             outcome: outcome, via: via, source: event.source, scheduleID: event.scheduleId,
-            level: event.level, plannedDuration: event.plannedDuration
+            level: event.level, plannedDuration: event.plannedDuration,
+            idleAtEnd: idleAtEnd, idleNeeded: idleNeeded
         ))))
     }
 

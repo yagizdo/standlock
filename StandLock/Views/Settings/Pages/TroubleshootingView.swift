@@ -62,6 +62,8 @@ struct TroubleshootingView: View {
                 }
             }
 
+            ProblemReportSection()
+
             ResetSection()
         }
         // A sheet on the window, never `runModal`: a break can start under a modal.

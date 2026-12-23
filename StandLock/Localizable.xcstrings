@@ -164,6 +164,22 @@
         }
       }
     },
+    "A text with your versions, settings and breaks from the last 24 hours, to add to a bug report. StandLock never sends it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm bilgilerin, ayarların ve son 24 saatteki molaların tek bir metinde. Hata bildirirken ekleyebilirsin. StandLock bunu kendisi göndermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的版本、设置和最近 24 小时的休息记录，整理成文字，可以附在问题反馈里。StandLock 不会自行发送。"
+          }
+        }
+      }
+    },
     "Add Interval" : {
       "localizations" : {
         "tr" : {
@@ -596,6 +612,22 @@
         }
       }
     },
+    "Copied" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyalandı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        }
+      }
+    },
     "Could Not Export Settings" : {
       "localizations" : {
         "tr" : {
@@ -640,6 +672,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法重置 StandLock"
+          }
+        }
+      }
+    },
+    "Could Not Save the Report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapor Kaydedilemedi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存报告"
           }
         }
       }
@@ -736,6 +784,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拒绝"
+          }
+        }
+      }
+    },
+    "Diagnostic Report" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanı Raporu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断报告"
           }
         }
       }
@@ -1878,6 +1942,38 @@
         }
       }
     },
+    "Open GitHub Issue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub'da Issue Aç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上新建 issue"
+          }
+        }
+      }
+    },
+    "Open GitHub Issue copies the report and opens a new issue in your browser. Paste the report there." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“GitHub'da Issue Aç” raporu kopyalar ve tarayıcında yeni bir issue açar. Raporu oraya yapıştır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“在 GitHub 上新建 issue”会复制报告，并在浏览器中打开新 issue 页面。请把报告粘贴到那里。"
+          }
+        }
+      }
+    },
     "Open Permissions" : {
       "localizations" : {
         "tr" : {
@@ -2038,6 +2134,22 @@
         }
       }
     },
+    "Report a Problem" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorun Bildir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "tr" : {
@@ -2114,6 +2226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前状态"
+          }
+        }
+      }
+    },
+    "Save…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存…"
           }
         }
       }
@@ -2584,6 +2712,22 @@
         }
       }
     },
+    "This is the whole report. Names, anything you typed and file paths are left out. It does show when you took breaks and were away in the last 24 hours. GitHub issues are public, so read it before you post it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporun tamamı bu. Adlar, yazdığın metinler ve dosya yolları raporda yok. Son 24 saatte ne zaman mola verdiğin ve bilgisayardan ne zaman uzak kaldığın ise görünüyor. GitHub'daki issue'lar herkese açık, paylaşmadan önce raporu oku."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这就是报告的全部内容。名称、你输入的文字和文件路径都不在其中，但能看出你最近 24 小时内何时休息、何时离开。GitHub 上的 issue 是公开的，发布前请先读一遍。"
+          }
+        }
+      }
+    },
     "Time at the Mac between finished breaks." : {
       "localizations" : {
         "tr" : {
@@ -2756,6 +2900,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完成"
+          }
+        }
+      }
+    },
+    "View Report…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporu Göster…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看报告…"
           }
         }
       }

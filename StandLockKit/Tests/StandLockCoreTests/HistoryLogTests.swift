@@ -74,6 +74,35 @@ struct HistoryLogTests {
         #expect(HistoryLogFile.load(month: "2026-12.json", in: folder) == [.unknown, .break(record)])
     }
 
+    /// One bad idle reading, or a later change of its shape, must not drop the break: the
+    /// writer ignores the encoding error and the reader skips what it cannot decode.
+    @Test func idleReadingsNeverCostTheBreak() throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder.deletingLastPathComponent()) }
+        let record = BreakRecord(
+            id: UUID(), slotAt: nil, shownAt: now, endedAt: now, outcome: .completed, via: .timer,
+            source: .schedule, scheduleID: nil, level: .gentle, plannedDuration: 300,
+            idleAtEnd: IdleReadings(kernel: .nan, combined: -1, hid: 5), idleNeeded: 30
+        )
+
+        try HistoryLogFile.append(.break(record), in: folder, now: now, timeZone: utc)
+
+        guard case .break(let loaded) = HistoryLogFile.load(month: "2026-12.json", in: folder).first else {
+            Issue.record("the break was lost"); return
+        }
+        #expect(loaded.idleAtEnd == IdleReadings(kernel: nil, combined: nil, hid: 5))
+        #expect(loaded.idleNeeded == 30)
+
+        let json = """
+        {"kind":"break","id":"267A1E26-45E5-4E32-84C0-86B2FADD1212","endedAt":10,"outcome":"completed",
+         "via":"timer","source":"schedule","level":"gentle","plannedDuration":300,"idleAtEnd":"later shape"}
+        """
+        guard case .break(let newer) = try JSONDecoder().decode(HistoryEntry.self, from: Data(json.utf8)) else {
+            Issue.record("not a break"); return
+        }
+        #expect(newer.idleAtEnd == nil)
+    }
+
     /// One damaged file must not stop the log: it moves aside and the month starts again.
     @Test func aFileThatIsNotAnArrayMovesAside() throws {
         let folder = makeFolder()
