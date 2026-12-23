@@ -1346,6 +1346,7 @@ struct BreakCoordinatorTests {
             #expect((locker.lastDuration ?? 9) <= longest)
             #expect(log.completed == 0)
             // Back under the id it first had, so the history log counts one break.
+            _ = await waitUntil { log.events.filter { if case .breakStarted = $0 { true } else { false } }.count == 2 }
             let shown = log.events.compactMap { if case .breakStarted(let e) = $0 { e.id } else { nil } }
             #expect(shown.count == 2 && shown.first == shown.last)
             // The second of a wake and unlock pair arms nothing under the break that is back.
@@ -2302,7 +2303,7 @@ struct BreakCoordinatorPostponeTests {
 
         let tierBefore = coordinator.captureEnforcementState().escalationTiers[schedule.id]
         coordinator.postponeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(50))
+        _ = await waitUntil { postponedEvents >= 1 && lastStats?.breaksDeferred == 1 }
 
         #expect(locker.dismissOverlayCalled)
         #expect(postponedEvents >= 1)
@@ -2443,7 +2444,7 @@ struct BreakCoordinatorPostponeTests {
         detector.contextToReturn = DetectionContext(microphoneActive: true)
         coordinator.postponeActiveBreak()
         coordinator.skipNextBreak()
-        try? await Task.sleep(for: .milliseconds(50))
+        _ = await waitUntil { lastStats?.breaksSkipped == 1 }
 
         #expect(coordinator.captureEnforcementState().cycleIndices[schedule.id] == 1)
         #expect(lastStats?.breaksSkipped == 1)
