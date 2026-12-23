@@ -388,6 +388,22 @@
         }
       }
     },
+    "Break sounds use the Mac's built-in speakers whatever output you pick, at the speakers' own volume. To change that volume, pick the speakers in Sound settings, adjust it, then switch back. If the speakers are muted, you won't hear anything. On older Macs, wired headphones may still get the sound." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola sesleri, hangi çıkışı seçersen seç Mac'in dahili hoparlörlerinden ve hoparlörlerin kendi ses düzeyiyle çalar. Bu düzeyi değiştirmek için Ses ayarlarında hoparlörleri seç, sesi ayarla, sonra eski çıkışa dön. Hoparlörlerin sesi kapalıysa hiçbir şey duymazsın. Eski Mac'lerde kablolu kulaklık sesi yine de alabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无论你选择哪个输出设备，休息提示音都会通过 Mac 的内建扬声器播放，音量为扬声器自身的音量。要更改该音量，请在“声效”设置中选择扬声器，调整音量后再切换回来。如果扬声器已静音，你将听不到任何声音。在较旧的 Mac 上，有线耳机可能仍会收到声音。"
+          }
+        }
+      }
+    },
     "Breaks are on" : {
       "localizations" : {
         "tr" : {
@@ -1922,6 +1938,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在系统设置中授予的权限（辅助功能、输入监控、日历）会保留。如有需要，可在那里移除。"
+          }
+        }
+      }
+    },
+    "Play sounds on Mac speakers" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesleri Mac hoparlörlerinden çal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 Mac 扬声器播放声音"
+          }
+        }
+      }
+    },
+    "Plays break sounds out loud, even with headphones on." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kulaklık takılıyken bile mola seslerini hoparlörden çalar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使戴着耳机，也会外放休息提示音。"
           }
         }
       }

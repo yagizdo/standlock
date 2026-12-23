@@ -739,7 +739,7 @@ final class AppCoordinator: ObservableObject {
             updateMenuBarTimer()
 
         case .breakCue(let cue):
-            breakSoundPlayer.play(cue)
+            breakSoundPlayer.play(cue, onBuiltInSpeakers: preferences.breakSoundsOnBuiltInSpeakers)
 
         case .pomodoroChanged(let status):
             pomodoroStatus = status

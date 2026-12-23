@@ -238,6 +238,7 @@ struct ScheduleModelTests {
         #expect(!decoded.soundBeforeBreak)
         #expect(!decoded.soundAfterBreak)
         #expect(!decoded.soundAtBreakStart)
+        #expect(!decoded.breakSoundsOnBuiltInSpeakers)
     }
 
     @Test func postponedReasonDisplayName() {

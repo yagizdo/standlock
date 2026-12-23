@@ -69,6 +69,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             field("soundBeforeBreak", .breakScreen, \.soundBeforeBreak),
             field("soundAfterBreak", .breakScreen, \.soundAfterBreak),
             field("soundAtBreakStart", .breakScreen, \.soundAtBreakStart),
+            field("breakSoundsOnBuiltInSpeakers", .breakScreen, \.breakSoundsOnBuiltInSpeakers),
             field("lockScreenAfterUnattendedBreak", .breakScreen, \.lockScreenAfterUnattendedBreak),
             field("breakScreen", .breakScreen, \.breakScreen),
             field("gentleDailySkipLimit", .discipline, \.gentleDailySkipLimit),
