@@ -14,7 +14,8 @@ jobs:
   # One job, not two: a run that asked for two macOS runners at once often got
   # one, and the other was cancelled after 15 minutes without starting.
   test:
-    runs-on: macos-26
+    # Intel pool: the arm64 pool often failed to hand out a runner within 15 minutes.
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout
