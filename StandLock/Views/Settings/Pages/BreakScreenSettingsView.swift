@@ -168,6 +168,16 @@ struct BreakScreenSettingsView: View {
                 SettingsRowDivider()
 
                 SettingsToggleRow(
+                    "Play sounds on Mac speakers",
+                    symbol: "speaker.wave.2",
+                    description: "Plays break sounds out loud, even with headphones on.",
+                    detail: "Break sounds use the Mac's built-in speakers whatever output you pick, at the speakers' own volume. To change that volume, pick the speakers in Sound settings, adjust it, then switch back. If the speakers are muted, you won't hear anything. On older Macs, wired headphones may still get the sound.",
+                    isOn: $coordinator.preferences.breakSoundsOnBuiltInSpeakers
+                )
+
+                SettingsRowDivider()
+
+                SettingsToggleRow(
                     "Lock your Mac if you walk away during a break",
                     symbol: "lock",
                     description: "Locks your Mac if you're away when a break ends.",

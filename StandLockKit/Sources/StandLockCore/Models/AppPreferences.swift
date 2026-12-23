@@ -34,6 +34,8 @@ public struct AppPreferences: Codable, Sendable, Equatable {
     public var soundBeforeBreak: Bool
     public var soundAfterBreak: Bool
     public var soundAtBreakStart: Bool
+    /// Break cues play on the built-in speakers whatever output is selected (#175).
+    public var breakSoundsOnBuiltInSpeakers: Bool
     public var lockScreenAfterUnattendedBreak: Bool
 
     public var resetIntervalOnSkip: Bool
@@ -72,6 +74,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         soundBeforeBreak: Bool = false,
         soundAfterBreak: Bool = false,
         soundAtBreakStart: Bool = false,
+        breakSoundsOnBuiltInSpeakers: Bool = false,
         lockScreenAfterUnattendedBreak: Bool = false,
         resetIntervalOnSkip: Bool = true,
         confirmEveryBreakNow: Bool = false,
@@ -102,6 +105,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         self.soundBeforeBreak = soundBeforeBreak
         self.soundAfterBreak = soundAfterBreak
         self.soundAtBreakStart = soundAtBreakStart
+        self.breakSoundsOnBuiltInSpeakers = breakSoundsOnBuiltInSpeakers
         self.lockScreenAfterUnattendedBreak = lockScreenAfterUnattendedBreak
         self.resetIntervalOnSkip = resetIntervalOnSkip
         self.confirmEveryBreakNow = confirmEveryBreakNow
@@ -122,7 +126,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         case screenSharingDetectionEnabled, screenSharingPostDeferral
         case postponeReturnDelay
         case idleDetectionEnabled, waitForUserAfterBreak
-        case pauseMediaDuringBreak, soundBeforeBreak, soundAfterBreak, soundAtBreakStart
+        case pauseMediaDuringBreak, soundBeforeBreak, soundAfterBreak, soundAtBreakStart, breakSoundsOnBuiltInSpeakers
         case lockScreenAfterUnattendedBreak
         case resetIntervalOnSkip, confirmEveryBreakNow
         case showFullWorkTimer, menuBarCountdownMinutes, menuScene
@@ -154,6 +158,7 @@ public struct AppPreferences: Codable, Sendable, Equatable {
         soundBeforeBreak = try c.decodeIfPresent(Bool.self, forKey: .soundBeforeBreak) ?? false
         soundAfterBreak = try c.decodeIfPresent(Bool.self, forKey: .soundAfterBreak) ?? false
         soundAtBreakStart = try c.decodeIfPresent(Bool.self, forKey: .soundAtBreakStart) ?? false
+        breakSoundsOnBuiltInSpeakers = try c.decodeIfPresent(Bool.self, forKey: .breakSoundsOnBuiltInSpeakers) ?? false
         lockScreenAfterUnattendedBreak = try c.decodeIfPresent(Bool.self, forKey: .lockScreenAfterUnattendedBreak) ?? false
         resetIntervalOnSkip = try c.decodeIfPresent(Bool.self, forKey: .resetIntervalOnSkip) ?? true
         confirmEveryBreakNow = try c.decodeIfPresent(Bool.self, forKey: .confirmEveryBreakNow) ?? false
