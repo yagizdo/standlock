@@ -64,6 +64,16 @@ public struct Schedule: Codable, Sendable, Identifiable, Equatable {
         }
     }
 
+    /// Whether `date` falls on one of the days and inside one of the windows. `isEnabled` is the
+    /// caller's question.
+    public func isWithinActiveWindow(at date: Date, calendar: Calendar) -> Bool {
+        let parts = calendar.dateComponents([.weekday, .hour, .minute], from: date)
+        guard let weekday = Weekday(rawValue: parts.weekday ?? 0), days.activeDays.contains(weekday) else {
+            return false
+        }
+        return windows.contains { $0.contains(hour: parts.hour ?? 0, minute: parts.minute ?? 0) }
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let lenient = decoder.readsStoredData

@@ -68,20 +68,26 @@ public struct BreakRecord: Sendable, Equatable {
     /// The level it opened at, after any reduction.
     public var level: DisciplineLevel
     public var plannedDuration: TimeInterval
+    /// The idle counters at the break's end, and how long they had to reach for the break to
+    /// count as unattended. Only a break that ran its time on screen has them.
+    public var idleAtEnd: IdleReadings?
+    public var idleNeeded: TimeInterval?
 
     public init(
         id: UUID, slotAt: Date?, shownAt: Date?, endedAt: Date, outcome: Outcome, via: Via,
-        source: Source, scheduleID: UUID?, level: DisciplineLevel, plannedDuration: TimeInterval
+        source: Source, scheduleID: UUID?, level: DisciplineLevel, plannedDuration: TimeInterval,
+        idleAtEnd: IdleReadings? = nil, idleNeeded: TimeInterval? = nil
     ) {
         self.id = id; self.slotAt = slotAt; self.shownAt = shownAt; self.endedAt = endedAt
         self.outcome = outcome; self.via = via; self.source = source
         self.scheduleID = scheduleID; self.level = level; self.plannedDuration = plannedDuration
+        self.idleAtEnd = idleAtEnd; self.idleNeeded = idleNeeded
     }
 }
 
 extension BreakRecord: Codable {
     private enum CodingKeys: String, CodingKey {
-        case id, slotAt, shownAt, endedAt, outcome, via, source, scheduleID, level, plannedDuration
+        case id, slotAt, shownAt, endedAt, outcome, via, source, scheduleID, level, plannedDuration, idleAtEnd, idleNeeded
     }
 
     public init(from decoder: Decoder) throws {
@@ -97,6 +103,9 @@ extension BreakRecord: Codable {
         // Its own fallback: `DisciplineLevel` falls back only under `StoredData`'s lenient flag.
         level = (try? c.decode(String.self, forKey: .level)).flatMap(DisciplineLevel.init(rawValue:)) ?? .gentle
         plannedDuration = try c.decode(TimeInterval.self, forKey: .plannedDuration)
+        // Diagnostic only: a shape this build cannot read must not drop the break.
+        idleAtEnd = try? c.decodeIfPresent(IdleReadings.self, forKey: .idleAtEnd)
+        idleNeeded = try? c.decodeIfPresent(TimeInterval.self, forKey: .idleNeeded)
     }
 }
 

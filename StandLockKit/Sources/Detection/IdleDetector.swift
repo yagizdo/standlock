@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import IOKit
+import StandLockCore
 
 public struct IdleDetector: Sendable {
     private let kernel: @Sendable () -> TimeInterval?
@@ -21,16 +22,13 @@ public struct IdleDetector: Sendable {
         Self.secondsSinceLastEvent(.combinedSessionState)
     }
 
-    /// The smallest valid reading of three counters. On some macOS 27.2 Macs `.hidSystemState`
-    /// reads hours while the user types; a stuck counter only reads too high, so the smallest
-    /// errs toward "the user is here". `.hidSystemState` and the kernel's count stay upstream of
-    /// Strict's session event tap, which holds `.combinedSessionState` high. With no valid
-    /// reading the user counts as here: 0.
+    public func idleReadings() -> IdleReadings {
+        IdleReadings(kernel: kernel(), combined: combined(), hid: hid())
+    }
+
+    /// `IdleReadings.smallest` of a fresh read.
     public func inputIdleDuration() -> TimeInterval {
-        [kernel(), combined(), hid()]
-            .compactMap { $0 }
-            .filter { $0.isFinite && $0 >= 0 }
-            .min() ?? 0
+        idleReadings().smallest
     }
 
     public static func secondsSinceLastEvent(_ state: CGEventSourceStateID) -> TimeInterval {
