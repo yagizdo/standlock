@@ -404,6 +404,23 @@
         }
       }
     },
+    "Break sounds can now play on your Mac's speakers even when you wear headphones. Turn it on in Settings › Break Screen › Play sounds on Mac speakers." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mola sesleri artık kulaklık takılıyken de Mac'in hoparlörlerinden çalabiliyor. Açmak için: Ayarlar › Mola Ekranı › Sesleri Mac hoparlörlerinden çal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在即使戴着耳机，休息提示音也可以通过 Mac 扬声器播放。在 设置 › 休息屏幕 › 通过 Mac 扬声器播放声音 中开启。"
+          }
+        }
+      }
+    },
     "Break sounds use the Mac's built-in speakers whatever output you pick, at the speakers' own volume. To change that volume, pick the speakers in Sound settings, adjust it, then switch back. If the speakers are muted, you won't hear anything. On older Macs, wired headphones may still get the sound." : {
       "localizations" : {
         "tr" : {
@@ -1348,6 +1365,23 @@
         }
       }
     },
+    "If something goes wrong, you can now view a diagnostic report in Settings › Troubleshooting and add it to a bug report. StandLock never sends it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sorun çıkarsa artık Ayarlar › Sorun Giderme'de tanı raporunu görüp hata bildirimine ekleyebilirsin. StandLock raporu kendisi göndermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遇到问题时，现在可以在 设置 › 故障排除 中查看诊断报告，并附在问题反馈里。StandLock 不会自行发送。"
+          }
+        }
+      }
+    },
     "If you have been away from the keyboard and mouse for at least as long as the break (and at least a minute) when it is due, the break counts as taken and the break screen does not open." : {
       "localizations" : {
         "tr" : {
@@ -2275,6 +2309,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac 上的脚本和工具现在可以知道休息何时开始和结束。在 设置 › 通用 › 与其他应用共享状态 中开启。"
+          }
+        }
+      }
+    },
+    "Settings › Statistics now shows a timeline of your day, your longest stretch between breaks, a weekly comparison and the hours when you skip breaks." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar › İstatistikler artık gününün çizelgesini, molalar arasındaki en uzun çalışma süreni, haftalık karşılaştırmayı ve molaları hangi saatlerde atladığını gösteriyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 › 统计 现在会显示当天的时间线、两次休息之间最长的连续工作时间、周对比，以及你在哪些时段跳过休息。"
           }
         }
       }
