@@ -45,6 +45,7 @@
 		2D5647F67418AF1E3FB5F782 /* BreakImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B277E720C49DC2B4CCC425DF /* BreakImagePicker.swift */; };
 		2FED2DBCC817D32B80CBE7AA /* PomodoroRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25B9FF366AECB943028EDF2 /* PomodoroRow.swift */; };
 		354BBE2CE0040FB1FE1928BA /* RhythmTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A485E937F7D80FA3455BA910 /* RhythmTile.swift */; };
+		3C0926A06DD9EBE941C8F6F5 /* SettingsLinkRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39258657EC8052C9E7627E9B /* SettingsLinkRow.swift */; };
 		3EA2689E42A22B02662039B0 /* SettingsTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2920940F5FB5690FF53B7B /* SettingsTokens.swift */; };
 		3F24521CD8A9CA8C9156A1B9 /* PreferencesSaveOwner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA489010EA8A9B969CE5227 /* PreferencesSaveOwner.swift */; };
 		412AF5FDF3AF23305A2D7B1E /* OnboardingMenuBarStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E7C67E8CB217DF1CA17188 /* OnboardingMenuBarStep.swift */; };
@@ -75,6 +76,7 @@
 		72EF8A3AE6FD2B14FA478D0F /* OpenSettingsCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D5900DFD7FAE70774438F1F /* OpenSettingsCommand.swift */; };
 		73D55EC0B43E3538ED4157C1 /* SettingsRowDivider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F941253F684FB262B426B9 /* SettingsRowDivider.swift */; };
 		74A65286E3635E9A799AB935 /* PomodoroSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A582C0BA5B8B79048543AF05 /* PomodoroSettingsView.swift */; };
+		74AED3F8B100CE5625D8E893 /* SharedStateRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 568B340FFA4C70C608B88CE8 /* SharedStateRows.swift */; };
 		75E31F36751D55F051D6FF34 /* ExerciseBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434445F0717D4FC94E284CB8 /* ExerciseBlock.swift */; };
 		769FC5C08D86A729FB78CAF4 /* FoxScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AFF45DCD02D27949394DEF3 /* FoxScene.swift */; };
 		783CD6FCEAEEF2D3A21BF3C5 /* HistoryLogWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77EF0E0EB8D880E4B78368D7 /* HistoryLogWriter.swift */; };
@@ -141,6 +143,7 @@
 		D6409DD8838F0ED91DC848C5 /* NextIntervalLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33012BFC809E077C2D638165 /* NextIntervalLabel.swift */; };
 		D751E70A3ADA8406061C5A90 /* ManuscriptBreakView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99BB0E055C4BD25865AD3EE1 /* ManuscriptBreakView.swift */; };
 		DD2579C643F0D31CD8B4D420 /* OnboardingScheduleStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0719896A1B5F7C51A2D4225 /* OnboardingScheduleStep.swift */; };
+		DE0B5CB51D0823D667ECDCD4 /* IntegrationsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E16C79ADCD0D2193BEDA86 /* IntegrationsSettingsView.swift */; };
 		E390B98931E7EE42E14FF2BD /* ActionArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A68046037D0CAAE70C0F88 /* ActionArea.swift */; };
 		E53542CFD208972C8A8BD5C7 /* PanelClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74EB53DDDC340414AD64BE2 /* PanelClock.swift */; };
 		E6C55A4F70CDBF7DB5403B1F /* DeleteConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF82AC0C965E52DC46B97A8C /* DeleteConfirmationView.swift */; };
@@ -188,6 +191,8 @@
 		33012BFC809E077C2D638165 /* NextIntervalLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextIntervalLabel.swift; sourceTree = "<group>"; };
 		35EA7054F16243AE0575478E /* LanguageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageStore.swift; sourceTree = "<group>"; };
 		37C6854B70D7BA6C7DDE4D09 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		39258657EC8052C9E7627E9B /* SettingsLinkRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLinkRow.swift; sourceTree = "<group>"; };
+		39E16C79ADCD0D2193BEDA86 /* IntegrationsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntegrationsSettingsView.swift; sourceTree = "<group>"; };
 		39E5EFA4AB6411AD0176ED38 /* HourglassScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HourglassScene.swift; sourceTree = "<group>"; };
 		42215A75B39382916D51D614 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		434445F0717D4FC94E284CB8 /* ExerciseBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseBlock.swift; sourceTree = "<group>"; };
@@ -207,6 +212,7 @@
 		54E17E55C07492A4C3D7C6AD /* SettingsInfoButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsInfoButton.swift; sourceTree = "<group>"; };
 		5586791BF5D81FC7CE5AE185 /* MediaController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaController.swift; sourceTree = "<group>"; };
 		55E666594049BE353F6E6FF6 /* SettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSection.swift; sourceTree = "<group>"; };
+		568B340FFA4C70C608B88CE8 /* SharedStateRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStateRows.swift; sourceTree = "<group>"; };
 		570EE1706B3BD156F7F6FB6A /* BreakSoundPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakSoundPlayer.swift; sourceTree = "<group>"; };
 		58457281AE384701B9A2EFA1 /* SkipsByHourCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkipsByHourCard.swift; sourceTree = "<group>"; };
 		5F3E46265727E4E3D2C1578A /* HexColorField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HexColorField.swift; sourceTree = "<group>"; };
@@ -480,6 +486,7 @@
 				1D816A891C5FD51B89E4D0E2 /* DisciplineSettingsView.swift */,
 				88D72443C7D064247ADFE6D0 /* GeneralSettingsView.swift */,
 				5F3E46265727E4E3D2C1578A /* HexColorField.swift */,
+				39E16C79ADCD0D2193BEDA86 /* IntegrationsSettingsView.swift */,
 				EB686878D805A9466970EFA3 /* MenuBarSettingsView.swift */,
 				C64B592ED400D7D67ABD591A /* MenuScenePicker.swift */,
 				2442916C24424F076D8711A6 /* PermissionCard.swift */,
@@ -493,6 +500,7 @@
 				DF887D81035A1FE4735344F3 /* SettingsDetail.swift */,
 				B434EC205E6881076C098867 /* SettingsFileSection.swift */,
 				045E2DB0FA1DABBAEE991FDC /* SettingsPage+Presentation.swift */,
+				568B340FFA4C70C608B88CE8 /* SharedStateRows.swift */,
 				58457281AE384701B9A2EFA1 /* SkipsByHourCard.swift */,
 				D7D5781371B0F038FFF066F9 /* StatisticsCard.swift */,
 				4A8376F4F2283B9F1E50F710 /* StatisticsFormat.swift */,
@@ -515,6 +523,7 @@
 				7BE7F1FDA447F8791ACCD2BB /* SettingsGroup.swift */,
 				07D76C4C05AEF8916D063F51 /* SettingsIconChip.swift */,
 				54E17E55C07492A4C3D7C6AD /* SettingsInfoButton.swift */,
+				39258657EC8052C9E7627E9B /* SettingsLinkRow.swift */,
 				AA4E43A1C69B7789F4968823 /* SettingsPageLayout.swift */,
 				D5021A1A699359391AD0CEEB /* SettingsRow.swift */,
 				A7F941253F684FB262B426B9 /* SettingsRowDivider.swift */,
@@ -745,6 +754,7 @@
 				783CD6FCEAEEF2D3A21BF3C5 /* HistoryLogWriter.swift in Sources */,
 				CACA2A694D8386E2C52987E7 /* HomebrewUpdater.swift in Sources */,
 				293548DD12593304DAE64D91 /* HourglassScene.swift in Sources */,
+				DE0B5CB51D0823D667ECDCD4 /* IntegrationsSettingsView.swift in Sources */,
 				959469674E2A16E84F15F50B /* LanguageStore.swift in Sources */,
 				C5DEDF986BE39818EC35A762 /* LaunchAtLogin.swift in Sources */,
 				726D144CA2B3B5AF4D4503AE /* LevelPill.swift in Sources */,
@@ -809,6 +819,7 @@
 				0CFCF7C5DD7436BB8418444D /* SettingsGroup.swift in Sources */,
 				91653967871122B28FBC7378 /* SettingsIconChip.swift in Sources */,
 				1233D5B77793229B3BA5C856 /* SettingsInfoButton.swift in Sources */,
+				3C0926A06DD9EBE941C8F6F5 /* SettingsLinkRow.swift in Sources */,
 				B7E27A2CACE2784901CB923C /* SettingsNavigation.swift in Sources */,
 				A90BBE014C28C0EE022F3E96 /* SettingsPage+Presentation.swift in Sources */,
 				F7D293B2C83521B31C5FCF7B /* SettingsPageLayout.swift in Sources */,
@@ -822,6 +833,7 @@
 				525B69F011F29FD72647967A /* SettingsToggleRow.swift in Sources */,
 				3EA2689E42A22B02662039B0 /* SettingsTokens.swift in Sources */,
 				85380886D037B53802511647 /* SettingsView.swift in Sources */,
+				74AED3F8B100CE5625D8E893 /* SharedStateRows.swift in Sources */,
 				12E5EB862AA08D86DF45D9F1 /* SidebarBackground.swift in Sources */,
 				C461A08F82B5C50D29477044 /* SkipsByHourCard.swift in Sources */,
 				009F1339F2742632532208AA /* SoftwareUpdate.swift in Sources */,

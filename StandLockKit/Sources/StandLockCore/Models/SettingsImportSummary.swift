@@ -19,7 +19,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             && addedSchedules.isEmpty && removedSchedules.isEmpty && changedSchedules.isEmpty
     }
 
-    static let pageOrder: [SettingsPage] = [.general, .menuBar, .breakScreen, .discipline, .detection, .pomodoro]
+    static let pageOrder: [SettingsPage] = [.general, .menuBar, .breakScreen, .discipline, .detection, .pomodoro, .integrations]
 
     /// - Parameter imported: a decoded file, already portable.
     public init(current: SettingsExport, imported: SettingsExport) {
@@ -91,7 +91,7 @@ public struct SettingsImportSummary: Equatable, Sendable {
             field("idleDetectionEnabled", .detection, \.idleDetectionEnabled),
             field("waitForUserAfterBreak", .detection, \.waitForUserAfterBreak),
             field("pomodoro", .pomodoro, \.pomodoro),
-            field("sharesLocalState", .general, \.sharesLocalState),
+            field("sharesLocalState", .integrations, \.sharesLocalState),
         ]
     }
 }

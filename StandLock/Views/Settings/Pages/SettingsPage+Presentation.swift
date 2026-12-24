@@ -4,7 +4,7 @@ import StandLockCore
 extension SettingsPage {
     static let sidebarTopPages: [SettingsPage] = [.general, .menuBar]
     static let sidebarBreakPages: [SettingsPage] = [.breakScreen, .discipline, .detection, .pomodoro]
-    static let sidebarBottomPages: [SettingsPage] = [.permissions, .statistics, .troubleshooting, .about]
+    static let sidebarBottomPages: [SettingsPage] = [.permissions, .statistics, .integrations, .troubleshooting, .about]
 
     var title: LocalizedStringKey { LocalizedStringKey(titleResource.key) }
 
@@ -21,6 +21,7 @@ extension SettingsPage {
         case .pomodoro: "Pomodoro"
         case .permissions: "Permissions"
         case .statistics: "Statistics"
+        case .integrations: "Integrations"
         case .troubleshooting: "Troubleshooting"
         case .about: "About"
         }
@@ -38,6 +39,7 @@ extension SettingsPage {
         case .pomodoro: "timer"
         case .permissions: "lock.shield"
         case .statistics: "chart.bar.xaxis"
+        case .integrations: "puzzlepiece.extension"
         case .troubleshooting: "lifepreserver"
         case .about: "info.circle"
         }
@@ -46,7 +48,7 @@ extension SettingsPage {
     /// The palette hue of the sidebar chip. Nil is neutral grey.
     var tone: DisciplineLevel? {
         switch self {
-        case .general, .schedule, .newSchedule, .permissions, .troubleshooting, .about: nil
+        case .general, .schedule, .newSchedule, .permissions, .integrations, .troubleshooting, .about: nil
         case .detection: .strict
         case .menuBar, .breakScreen, .statistics: .gentle
         case .discipline, .pomodoro: .firm
@@ -60,7 +62,7 @@ extension SettingsPage {
         case .general:
             [
                 "General", "Startup", "Launch at Startup", "Language and appearance", "Language", "Appearance",
-                "Integrations", "Share Status with Other Apps", "Settings File", "Export Settings", "Import Settings", "Reset", "Reset StandLock",
+                "Settings File", "Export Settings", "Import Settings", "Reset", "Reset StandLock",
             ]
         case .menuBar:
             ["Menu Bar", "Scene", "Timer", "Show Full Work Timer", "Countdown Start", "Preview"]
@@ -98,6 +100,11 @@ extension SettingsPage {
                 "Completed", "Skipped", "Break Time", "Completion",
                 "Pomodoro", "Focus time", "Rounds", "Finished", "Unfinished",
                 "Today's Timeline", "Stretches", "Week Over Week", "Skips by Hour",
+            ]
+        case .integrations:
+            [
+                "Integrations", "Share Status with Other Apps", "What scripts see", "Current status",
+                "Status file", "Try it in Terminal", "Integration guide",
             ]
         case .troubleshooting:
             [

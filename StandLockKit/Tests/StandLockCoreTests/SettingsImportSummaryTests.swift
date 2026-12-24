@@ -57,6 +57,7 @@ struct SettingsImportSummaryTests {
         #expect(Self.pages { $0.preferences.firmEscapePhrase = "out" } == [.discipline])
         #expect(Self.pages { $0.preferences.resetIntervalOnSkip = false } == [.discipline])
         #expect(Self.pages { $0.preferences.idleDetectionEnabled = false } == [.detection])
+        #expect(Self.pages { $0.preferences.sharesLocalState = true } == [.integrations])
     }
 
     @Test func pagesComeInSidebarOrder() {
