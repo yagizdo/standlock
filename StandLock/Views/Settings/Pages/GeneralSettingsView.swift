@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct GeneralSettingsView: View {
-    @EnvironmentObject private var coordinator: AppCoordinator
     @EnvironmentObject private var languageStore: LanguageStore
     @EnvironmentObject private var themeStore: ThemeStore
     @State private var launchAtStartup = LaunchAtLogin.isEnabled
@@ -63,16 +62,6 @@ struct GeneralSettingsView: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-            }
-
-            SettingsSection("Integrations") {
-                SettingsToggleRow(
-                    "Share Status with Other Apps",
-                    symbol: "dot.radiowaves.left.and.right",
-                    description: "Scripts and tools on this Mac can follow your breaks",
-                    detail: "While this is on, StandLock keeps a small file up to date at ~/Library/Application Support/StandLock/state.json and deletes it when it quits. A script can read it, for example to turn a keyboard light red during a break. The file only reports: nothing can change StandLock through it. The README on GitHub describes the format.",
-                    isOn: $coordinator.preferences.sharesLocalState
-                )
             }
 
             SettingsFileSection()

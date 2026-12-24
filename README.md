@@ -102,7 +102,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 
 ## Local integrations
 
-Scripts and tools on your Mac can follow StandLock, for example to turn a keyboard light red during a break. Turn on **Share Status with Other Apps** in Settings > General. It is off by default.
+Scripts and tools on your Mac can follow StandLock, for example to turn a keyboard light red during a break. Turn on **Share Status with Other Apps** in Settings > Integrations. It is off by default.
 
 While it is on, StandLock writes its state to `~/Library/Application Support/StandLock/state.json` each time the state changes, and never in between. Only your user account can read the file. After each write, and when the file is deleted, StandLock posts the distributed notification `com.yagizdokumaci.standlock.stateChanged` with no payload. Read the file when it arrives, or watch the folder. Every write replaces the whole file at once, so you never read half of it. The file only reports: editing it changes nothing in StandLock.
 

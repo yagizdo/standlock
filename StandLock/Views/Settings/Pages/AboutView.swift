@@ -40,13 +40,13 @@ struct AboutView: View {
             }
 
             SettingsSection("Links") {
-                linkRow("GitHub", url: "https://github.com/yagizdo/StandLock")
+                SettingsLinkRow("GitHub", url: "https://github.com/yagizdo/StandLock")
                 SettingsRowDivider()
-                linkRow("Website", url: "https://standlock.app")
+                SettingsLinkRow("Website", url: "https://standlock.app")
                 SettingsRowDivider()
-                linkRow("Twitter", url: "https://x.com/yagizdo")
+                SettingsLinkRow("Twitter", url: "https://x.com/yagizdo")
                 SettingsRowDivider()
-                linkRow(
+                SettingsLinkRow(
                     "Changelog",
                     url: WhatsNew.changelogURL(languageIdentifier: languageStore.locale.identifier, version: nil).absoluteString
                 )
@@ -78,17 +78,5 @@ struct AboutView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(SettingsTokens.identityInset)
-    }
-
-    private func linkRow(_ title: LocalizedStringKey, url: String) -> some View {
-        Link(destination: URL(string: url)!) {
-            SettingsRow(title, symbol: "link") {
-                Image(systemName: "arrow.up.right")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }

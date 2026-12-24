@@ -1013,6 +1013,22 @@
         }
       }
     },
+    "Examples for Shortcuts and Terminal scripts, in English" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirmeler ve Terminal betikleri için örnekler (İngilizce)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令和终端脚本示例（英文）"
+          }
+        }
+      }
+    },
     "Export Settings" : {
       "localizations" : {
         "tr" : {
@@ -2296,23 +2312,6 @@
         }
       }
     },
-    "Scripts and tools on your Mac can now see when a break starts and ends. Turn it on in Settings › General › Share Status with Other Apps." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac'indeki betikler ve araçlar artık molanın ne zaman başlayıp bittiğini görebiliyor. Açmak için: Ayarlar › Genel › Durumu Diğer Uygulamalarla Paylaş."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mac 上的脚本和工具现在可以知道休息何时开始和结束。在 设置 › 通用 › 与其他应用共享状态 中开启。"
-          }
-        }
-      }
-    },
     "Settings › Statistics now shows a timeline of your day, your longest stretch between breaks, a weekly comparison and the hours when you skip breaks." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2346,18 +2345,51 @@
         }
       }
     },
+    "Sharing is off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşım kapalı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享已关闭"
+          }
+        }
+      }
+    },
     "Scripts and tools on this Mac can follow your breaks" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu Mac'teki betikler ve araçlar molalarınızı takip edebilir"
+            "value" : "Bu Mac'teki betikler ve araçlar molalarını takip edebilir"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 上的脚本和工具可以跟踪你的休息"
+          }
+        }
+      }
+    },
+    "Scripts and tools on your Mac can now see when a break starts and ends. Turn it on in Settings › Integrations › Share Status with Other Apps." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac'indeki betikler ve araçlar artık molanın ne zaman başlayıp bittiğini görebiliyor. Açmak için: Ayarlar › Entegrasyonlar › Durumu Diğer Uygulamalarla Paylaş."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 上的脚本和工具现在可以知道休息何时开始和结束。在 设置 › 集成 › 与其他应用共享状态 中开启。"
           }
         }
       }
@@ -3083,6 +3115,22 @@
         }
       }
     },
+    "What scripts see" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betiklerin gördüğü"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脚本看到的内容"
+          }
+        }
+      }
+    },
     "When on, skipping a break does not move the next one. For example, with a break every 55 minutes, if you skip the 10:00 break, the next one still comes at 10:55. When off, the 55 minutes start again from when you skip: skip at 10:04 and the next break comes at 10:59." : {
       "localizations" : {
         "tr" : {
@@ -3095,22 +3143,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开启时，跳过一次休息不会推迟下一次。例如每 55 分钟休息一次，跳过 10:00 的休息后，下一次仍在 10:55。关闭时，55 分钟从你跳过的那一刻重新计时：10:04 跳过，下一次就在 10:59。"
-          }
-        }
-      }
-    },
-    "While this is on, StandLock keeps a small file up to date at ~/Library/Application Support/StandLock/state.json and deletes it when it quits. A script can read it, for example to turn a keyboard light red during a break. The file only reports: nothing can change StandLock through it. The README on GitHub describes the format." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu ayar açıkken StandLock, ~/Library/Application Support/StandLock/state.json konumundaki küçük bir dosyayı güncel tutar ve kapanırken siler. Bir betik bu dosyayı okuyabilir; örneğin molada klavye ışığını kırmızıya çevirebilir. Dosya yalnızca durumu bildirir, StandLock bu dosya üzerinden değiştirilemez. Dosyanın biçimi GitHub'daki README'de anlatılıyor."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开启后，StandLock 会在 ~/Library/Application Support/StandLock/state.json 保存一个小文件并保持更新，退出时将其删除。脚本可以读取它，例如在休息时把键盘灯变成红色。这个文件只报告状态，无法通过它更改 StandLock。文件格式见 GitHub 上的 README。"
           }
         }
       }
@@ -3423,6 +3455,22 @@
         }
       }
     },
+    "Prints the current status, such as working or break" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O anki durumu yazdırır, örneğin working ya da break"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示当前状态，例如 working 或 break"
+          }
+        }
+      }
+    },
     "Quit StandLock?" : {
       "localizations" : {
         "tr" : {
@@ -3679,6 +3727,22 @@
         }
       }
     },
+    "Show in Finder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder'da Göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在访达中显示"
+          }
+        }
+      }
+    },
     "Skip phase" : {
       "localizations" : {
         "tr" : {
@@ -3883,6 +3947,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未存储的更改"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu zamana kadar: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直到 %@"
           }
         }
       }
@@ -5363,6 +5443,22 @@
         }
       }
     },
+    "Current status" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anki durum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前状态"
+          }
+        }
+      }
+    },
     "Custom Break Colors" : {
       "localizations" : {
         "tr" : {
@@ -6651,6 +6747,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入监控"
+          }
+        }
+      }
+    },
+    "Integration guide" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entegrasyon rehberi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "集成指南"
           }
         }
       }
@@ -8718,6 +8830,22 @@
         }
       }
     },
+    "Status file" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum dosyası"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态文件"
+          }
+        }
+      }
+    },
     "Still feeling lucky?" : {
       "comment" : "Break challenge copy",
       "extractionState" : "manual",
@@ -9130,6 +9258,22 @@
         }
       }
     },
+    "The file is not there yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya henüz yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件尚未生成"
+          }
+        }
+      }
+    },
     "The house always wins" : {
       "comment" : "Break challenge copy",
       "extractionState" : "manual",
@@ -9282,6 +9426,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再试一次 →"
+          }
+        }
+      }
+    },
+    "Try it in Terminal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal'de dene"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在终端中试试"
           }
         }
       }
@@ -11714,6 +11874,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跳过一次休息后，下一次休息时间不变。"
+          }
+        }
+      }
+    },
+    "While this is on, StandLock writes its current state to a small file on your Mac and deletes the file when it quits. A script can read it, for example to turn a keyboard light red during a break. The file only reports: nothing can change StandLock through it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ayar açıkken StandLock o anki durumunu Mac'indeki küçük bir dosyaya yazar, kapanırken de dosyayı siler. Bir betik bu dosyayı okuyabilir, örneğin molada klavye ışığını kırmızıya çevirebilir. Dosya yalnızca durumu bildirir, StandLock bu dosya üzerinden değiştirilemez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，StandLock 会把当前状态写入 Mac 上的一个小文件，退出时将其删除。脚本可以读取它，例如在休息时把键盘灯变成红色。这个文件只报告状态，无法通过它更改 StandLock。"
           }
         }
       }

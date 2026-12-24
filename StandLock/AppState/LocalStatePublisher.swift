@@ -12,13 +12,7 @@ final class LocalStatePublisher {
     private var stateCancellable: AnyCancellable?
 
     init(coordinator: AppCoordinator) {
-        let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let bundleIdentifier = Bundle.main.bundleIdentifier
-        file = LocalStateFile(
-            url: BreakImageLibrary.ownerFolder(applicationSupport: applicationSupport, bundleIdentifier: bundleIdentifier)
-                .appendingPathComponent(LocalStateSnapshot.fileName),
-            notification: Notification.Name("\(bundleIdentifier ?? "StandLock.unbundled").stateChanged")
-        )
+        file = LocalStateFile(url: LocalStateFile.sharedURL, notification: LocalStateFile.changed)
         // Off at launch also removes a file a crashed run left behind.
         enabledCancellable = coordinator.$preferences
             .map(\.sharesLocalState)
@@ -70,6 +64,12 @@ extension AppCoordinator {
 /// The file and its notification, written on one serial queue off the main thread. Every
 /// stored value is read or changed only on `queue`.
 final class LocalStateFile: @unchecked Sendable {
+    static let sharedURL = BreakImageLibrary.ownerFolder(
+        applicationSupport: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+        bundleIdentifier: Bundle.main.bundleIdentifier
+    ).appendingPathComponent(LocalStateSnapshot.fileName)
+    static let changed = Notification.Name("\(Bundle.main.bundleIdentifier ?? "StandLock.unbundled").stateChanged")
+
     private let url: URL
     private let notification: Notification.Name
     private let queue = DispatchQueue(label: "com.yagizdokumaci.standlock.local-state")
