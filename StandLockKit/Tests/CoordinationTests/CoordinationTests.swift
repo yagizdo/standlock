@@ -1254,7 +1254,8 @@ struct BreakCoordinatorTests {
     /// The return settles a break a lock or sleep took off screen: taken when the time away
     /// reached its end, back on screen for what is left otherwise (never longer than the break,
     /// even with the clock set back), and never a skip. A wake behind a locked screen settles
-    /// nothing, and one after the break is back arms nothing.
+    /// nothing, and one after the break is back arms nothing. One right behind the unlock, with the
+    /// break still on its way back, must not log it as dropped: a lock then lost the break.
     @Test(arguments: [(6.0, false, 0.0), (1.0, true, 4.0), (-10.0, true, 5.0)]) @MainActor
     func returnSettlesABreakTakenOffScreen(away: TimeInterval, reopens: Bool, longest: TimeInterval) async {
         let scheduler = MockScheduler()
@@ -1279,6 +1280,7 @@ struct BreakCoordinatorTests {
 
         coordinator.handleScreenUnlock(now: back)
         if reopens {
+            coordinator.handleSystemWake(now: back)
             #expect(await waitUntil { locker.showCount == 2 })
             #expect((locker.lastDuration ?? 0) > longest - 0.5)
             #expect((locker.lastDuration ?? 9) <= longest)
@@ -1298,6 +1300,7 @@ struct BreakCoordinatorTests {
         }
         #expect(log.skipped == 0)
         #expect(!log.events.contains { if case .breakSkipped = $0 { true } else { false } })
+        #expect(!log.events.contains { if case .historyEntry(.break(let r)) = $0 { r.outcome == .dropped } else { false } })
     }
 
     @Test @MainActor
@@ -1699,6 +1702,28 @@ struct BreakCoordinatorTests {
         #expect(scheduler.receivedCycleIndices.count > callsBeforeRollover)
         #expect(lastCycleIndex(scheduler, for: schedule) == 0)
         coordinator.stop()
+    }
+
+    /// A slot armed at midnight under a break longer than the interval opened a second break over it.
+    @Test @MainActor
+    func rolloverDuringABreakArmsNothingUnderIt() async {
+        let scheduler = MockScheduler()
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
+        let locker = MockLocker()
+        let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: locker)
+        defer { coordinator.stop() }
+        let schedule = makeSchedule()
+        coordinator.start(with: [schedule], preferences: AppPreferences())
+        #expect(await waitUntil { locker.isShowing })
+
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        coordinator.refreshDailyRollover(now: Calendar.current.date(byAdding: .day, value: 1, to: Date())!)
+        #expect(coordinator.armedBreakDate == nil)
+
+        // The end of the break arms the new day, from the first step of its cycle.
+        coordinator.completeActiveBreak()
+        #expect(coordinator.armedBreakDate != nil)
+        #expect(lastCycleIndex(scheduler, for: schedule) == 0)
     }
 
     @Test @MainActor
