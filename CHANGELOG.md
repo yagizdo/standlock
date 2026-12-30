@@ -1,5 +1,16 @@
 # Changelog
 
+## StandLock v0.27.0
+
+**Features**
+- Settings has a new Integrations page for scripts and tools that follow StandLock. It shows the status they see right now, a command to try in Terminal and a link to a guide with examples. "Share Status with Other Apps" moved there from General (a87b36e)
+
+**Bug Fixes**
+- If you unlocked your Mac during a break and it locked again right away, the break could get lost. Now it comes back (d15add1)
+- If a break was still on screen at midnight, a second one could open on top of it. That no longer happens (d15add1)
+
+**Full Changelog:** https://github.com/yagizdo/StandLock/compare/v0.26.0...v0.27.0
+
 ## StandLock v0.26.0
 
 **Features**

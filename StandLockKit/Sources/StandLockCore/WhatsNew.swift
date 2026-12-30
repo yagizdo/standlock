@@ -31,6 +31,9 @@ public enum WhatsNew {
             "Break sounds can now play on your Mac's speakers even when you wear headphones. Turn it on in Settings › Break Screen › Play sounds on Mac speakers.",
             "If something goes wrong, you can now view a diagnostic report in Settings › Troubleshooting and add it to a bug report. StandLock never sends it.",
         ]),
+        WhatsNewRelease(version: "0.27.0", items: [
+            "Settings has a new Integrations page. It shows the status your scripts see, a command to try in Terminal and a link to a guide with examples.",
+        ]),
     ]
 
     /// Panel closes with the banner showing, after which it goes away on its own.

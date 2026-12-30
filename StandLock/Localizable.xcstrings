@@ -8174,6 +8174,23 @@
         }
       }
     },
+    "Settings has a new Integrations page. It shows the status your scripts see, a command to try in Terminal and a link to a guide with examples." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar'da yeni bir Entegrasyonlar sayfası var. Betiklerinin gördüğü durum, Terminal'de deneyebileceğin bir komut ve örnekli İngilizce rehberin bağlantısı orada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置中新增了\"集成\"页面，可以查看脚本看到的状态、在终端中试用一条命令，并打开带示例的英文指南。"
+          }
+        }
+      }
+    },
     "Settings..." : {
       "localizations" : {
         "tr" : {

@@ -102,7 +102,7 @@ Or [download the DMG](https://github.com/yagizdo/StandLock/releases/latest) and 
 
 ## Local integrations
 
-Scripts and tools on your Mac can follow StandLock, for example to turn a keyboard light red during a break. Turn on **Share Status with Other Apps** in Settings > Integrations. It is off by default.
+Scripts and tools on your Mac can follow StandLock, for example to turn a keyboard light red during a break. Turn on **Share Status with Other Apps** in Settings > Integrations. It is off by default. The [integration guide](https://standlock.app/integrations) has examples for Shortcuts and Terminal scripts.
 
 While it is on, StandLock writes its state to `~/Library/Application Support/StandLock/state.json` each time the state changes, and never in between. Only your user account can read the file. After each write, and when the file is deleted, StandLock posts the distributed notification `com.yagizdokumaci.standlock.stateChanged` with no payload. Read the file when it arrives, or watch the folder. Every write replaces the whole file at once, so you never read half of it. The file only reports: editing it changes nothing in StandLock.
 
@@ -124,7 +124,7 @@ While it is on, StandLock writes its state to `~/Library/Application Support/Sta
 | `schemaVersion` | `1` |
 | `updatedAt` | When StandLock wrote the file, ISO 8601 in UTC |
 | `pid` | StandLock's process ID |
-| `state` | `working`, `break`, `paused`, `postponed` (you asked for a few more minutes), `deferred` (waiting for a call, a meeting or screen sharing to end), `waiting` (a break ended while you were away; the next interval starts when you are back) or `inactive` (no break left today, or no schedule on) |
+| `state` | `working`, `break` (20-second eye breaks too), `paused`, `postponed` (you asked for a few more minutes), `deferred` (waiting for a call, a meeting or screen sharing to end), `waiting` (a break ended while you were away; the next interval starts when you are back) or `inactive` (no break left today, or no schedule on) |
 | `until` | When the state is due to change: the next break while `working`, the end of the break or the pause, or the next break when it is on a later day. `null` when there is no such time |
 | `source` | `pomodoro` during a Pomodoro session, otherwise `schedule`. A session reports work or rest, so a focus phase reads `working` even when StandLock covers the screen for it |
 | `interval` | The block of a schedule's interval cycle: `label` (your text, or `null`), `index` (from 0) and `count`. During a break it is the block that comes next. `null` when no block is running right now, as while postponed, paused or waiting, during a Pomodoro session, or for a schedule without a cycle |
