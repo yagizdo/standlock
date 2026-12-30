@@ -101,15 +101,15 @@ func makeSchedule(
     )
 }
 
-/// For a positive check. A fixed sleep before one fails when a loaded runner wakes late.
+/// For a positive check: a fixed sleep before one fails when a loaded runner wakes late.
+/// Counts polls, not seconds: a stalled main actor uses up a deadline without checking once.
 @MainActor
 func waitUntil(_ condition: () -> Bool) async -> Bool {
-    let deadline = ContinuousClock.now + .seconds(3)
-    while !condition() {
-        guard ContinuousClock.now < deadline else { return false }
+    for _ in 0..<1000 {
+        if condition() { return true }
         try? await Task.sleep(for: .milliseconds(10))
     }
-    return true
+    return condition()
 }
 
 // MARK: - Tests
@@ -175,9 +175,11 @@ struct BreakCoordinatorTests {
 
         uptime += 10
         idle = 1
+        let backAt = Date()
         #expect(await waitUntil { coordinator.armedBreakDate != nil })
-        let measuredFrom = scheduler.receivedAfterDates.last ?? .distantPast
-        #expect(abs(measuredFrom.timeIntervalSinceNow + 1) < 0.5)
+        // The input was 1 s old when a poll read it, some time between these two dates.
+        let measuredFrom = (scheduler.receivedAfterDates.last ?? .distantPast).addingTimeInterval(1)
+        #expect(measuredFrom >= backAt && measuredFrom <= Date())
     }
 
     @Test(arguments: [false, true]) @MainActor
@@ -270,9 +272,7 @@ struct BreakCoordinatorTests {
         let prefs = AppPreferences(cameraDetection: .deferBreak)
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastCanPostpone == true)
 
         coordinator.stop()
@@ -291,9 +291,7 @@ struct BreakCoordinatorTests {
         let prefs = AppPreferences(cameraDetection: .reduceToGentle)
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastLevel == .gentle)
         coordinator.stop()
     }
@@ -311,9 +309,7 @@ struct BreakCoordinatorTests {
         let prefs = AppPreferences(cameraDetection: .ignore)
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastLevel == .firm)
         coordinator.stop()
     }
@@ -336,14 +332,10 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(!completedEvents.isEmpty)
+        #expect(await waitUntil { !completedEvents.isEmpty })
         #expect(locker.dismissOverlayCalled)
 
         coordinator.stop()
@@ -368,12 +360,8 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.skipNextBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(!statsEvents.isEmpty)
+        #expect(await waitUntil { !statsEvents.isEmpty })
         if let lastStats = statsEvents.last {
             #expect(lastStats.breaksSkipped == 1)
             #expect(lastStats.currentStreak == 0)
@@ -403,17 +391,11 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.pause(for: 60)
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(pauseEvent != nil)
+        #expect(await waitUntil { pauseEvent != nil })
 
         coordinator.resume()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(resumeEvent != nil)
+        #expect(await waitUntil { resumeEvent != nil })
 
         coordinator.stop()
         listener.cancel()
@@ -441,13 +423,10 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [makeSchedule()], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
         coordinator.pause(for: 3600)
         scheduler.isWithinWindow = stillInHours
         coordinator.resume()
-        try? await Task.sleep(for: .milliseconds(50))
-
-        #expect(scheduled.count == 2)
+        #expect(await waitUntil { scheduled.count == 2 })
         #expect((abs((scheduled.last ?? .distantFuture).timeIntervalSince(slot)) < 1) == stillInHours)
 
         coordinator.stop()
@@ -474,9 +453,7 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(completedEvents.isEmpty)
 
         coordinator.stop()
@@ -503,10 +480,10 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
+        // A past date would credit again and again in a tight loop.
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        #expect(await waitUntil { !completedEvents.isEmpty })
         #expect(!locker.showOverlayCalled)
-        #expect(!completedEvents.isEmpty)
 
         coordinator.stop()
         listener.cancel()
@@ -532,16 +509,12 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
+        #expect(await waitUntil { lastStats?.breaksSkipped == 1 })
         #expect(locker.dismissOverlayCalled)
         #expect(skippedEvents.count == 1)
-        #expect(lastStats?.breaksSkipped == 1)
         #expect(lastStats?.currentStreak == 0)
 
         coordinator.stop()
@@ -571,12 +544,9 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences(), statistics: yesterdayStats)
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { locker.isShowing })
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(lastStats?.breaksSkipped == 1)
+        #expect(await waitUntil { lastStats?.breaksSkipped == 1 })
         #expect(lastStats?.breaksCompleted == 0)
 
         coordinator.stop()
@@ -603,14 +573,17 @@ struct BreakCoordinatorTests {
         yesterdayStats.currentStreak = 4
 
         var statsEvents: [BreakStatistics] = []
+        var isArmed = false
         let listener = Task {
             for await event in coordinator.events {
                 if case .statisticsUpdated(let s) = event { statsEvents.append(s) }
+                if case .nextBreakScheduled = event { isArmed = true }
             }
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences(), statistics: yesterdayStats)
-        try? await Task.sleep(for: .milliseconds(100))
+        // Sent after every statistics event of the rollover, a wrong second one included.
+        #expect(await waitUntil { isArmed })
 
         // Exactly one event, emitted by the rollover itself rather than by a later mutation.
         #expect(statsEvents.count == 1)
@@ -647,12 +620,15 @@ struct BreakCoordinatorTests {
         coordinator.start(with: [schedule], preferences: AppPreferences(), statistics: yesterdayStats)
 
         var statsEvents: [BreakStatistics] = []
+        var isArmed = false
         let listener = Task {
             for await event in coordinator.events {
                 if case .statisticsUpdated(let s) = event { statsEvents.append(s) }
+                if case .nextBreakScheduled = event { isArmed = true }
             }
         }
-        try? await Task.sleep(for: .milliseconds(100))
+        // Sent after every statistics event of the rollover, a wrong second one included.
+        #expect(await waitUntil { isArmed })
 
         #expect(statsEvents.count == 1)
         #expect(statsEvents.last?.breaksSkipped == 0)
@@ -679,22 +655,23 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(breakDuration: 5)
 
         var statsEvents: [BreakStatistics] = []
+        var isArmed = false
         let listener = Task {
             for await event in coordinator.events {
                 if case .statisticsUpdated(let s) = event { statsEvents.append(s) }
+                if case .nextBreakScheduled = event { isArmed = true }
             }
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences(),
                           statistics: BreakStatistics(date: Date()))
-        try? await Task.sleep(for: .milliseconds(100))
-        statsEvents.removeAll()
 
         // The new day frees the schedule, so the rollover re-arms -- exercising the nested call.
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
         coordinator.refreshDailyRollover(now: tomorrow)
-        try? await Task.sleep(for: .milliseconds(100))
+        // Sent after every statistics event of the rollover, a wrong second one included.
+        #expect(await waitUntil { isArmed })
 
         // One logical rollover, one event -- not one forwards and one back.
         #expect(statsEvents.count == 1)
@@ -727,12 +704,9 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences(), statistics: todayStats)
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { locker.isShowing })
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(lastStats?.breaksSkipped == 3)
+        #expect(await waitUntil { lastStats?.breaksSkipped == 3 })
         #expect(lastStats?.breaksCompleted == 3)
 
         coordinator.stop()
@@ -750,26 +724,25 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(dailyBreakCap: 2, progressiveEnforcement: true)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
         #expect(locker.lastEscalationTier == 0)
 
         // Each reassignment has to precede the call that reschedules, or the coordinator reads
         // the previous, already-elapsed date instead.
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastEscalationTier == 1)
 
         // The daily cap of 2 is now used up, so nothing more would fire today.
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.lastEscalationTier == 1)
+        #expect(coordinator.armedBreakDate == nil)
 
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.refreshDailyRollover(now: tomorrow)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 3 })
 
         // New day: the cap allows breaks again and enforcement starts from the base tier.
         #expect(locker.lastEscalationTier == 0)
@@ -801,8 +774,7 @@ struct BreakCoordinatorTests {
 
         // Unlocking is what resumes the schedule.
         coordinator.handleScreenUnlock()
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.stop()
     }
@@ -827,16 +799,12 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.escapeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
+        #expect(await waitUntil { lastStats?.breaksEscaped == 1 })
         #expect(locker.dismissOverlayCalled)
         #expect(escapedEvents.count == 1)
-        #expect(lastStats?.breaksEscaped == 1)
         #expect(lastStats?.weeklyEscapeCount == 1)
 
         coordinator.stop()
@@ -863,16 +831,12 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
-
+        #expect(await waitUntil { lastStats?.breaksCompleted == 1 })
         #expect(locker.dismissOverlayCalled)
         #expect(completedEvents.count == 1)
-        #expect(lastStats?.breaksCompleted == 1)
         #expect(lastStats?.currentStreak == 1)
 
         coordinator.stop()
@@ -899,9 +863,7 @@ struct BreakCoordinatorTests {
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.stop()
         coordinator.start(with: [schedule], preferences: updated)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastPreferences?.firmSkipDelay == 30)
         #expect(locker.lastPreferences?.pauseMediaDuringBreak == false)
         coordinator.stop()
@@ -920,38 +882,38 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(level: .gentle, progressiveEnforcement: true)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
         #expect(locker.lastEscalationTier == 0)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastEscalationTier == 1)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 3 })
         #expect(locker.lastEscalationTier == 2)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 4 })
         #expect(locker.lastEscalationTier == 3)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 5 })
         #expect(locker.lastEscalationTier == 4)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 6 })
         #expect(locker.lastEscalationTier == 5)
 
         // Cap at 5 (gentle has 6 tiers, index 0-5)
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 7 })
         #expect(locker.lastEscalationTier == 5)
 
         coordinator.stop()
@@ -968,20 +930,20 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(level: .gentle, breakDuration: 5, progressiveEnforcement: true)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 3 })
         #expect(locker.lastEscalationTier == 2)
 
         coordinator.completeActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 4 })
         #expect(locker.lastEscalationTier == 0)
 
         coordinator.stop()
@@ -998,16 +960,16 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(level: .gentle, progressiveEnforcement: false)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastEscalationTier == 0)
 
         coordinator.skipActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 3 })
         #expect(locker.lastEscalationTier == 0)
 
         coordinator.stop()
@@ -1024,20 +986,20 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(level: .strict, breakDuration: 5, progressiveEnforcement: true)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
         #expect(locker.lastEscalationTier == 0)
 
         coordinator.escapeActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         // Escape holds the next break a minute away; re-arm so it opens now with the new tier.
         coordinator.resume()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastEscalationTier == 1)
 
         coordinator.escapeActiveBreak()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.resume()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 3 })
         #expect(locker.lastEscalationTier == 2)
 
         coordinator.stop()
@@ -1056,14 +1018,14 @@ struct BreakCoordinatorTests {
         scheduler.nextBreakTimes[scheduleA.id] = Date().addingTimeInterval(0.05)
         scheduler.nextBreakTimes[scheduleB.id] = Date().addingTimeInterval(100)
         coordinator.start(with: [scheduleA, scheduleB], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
 
         #expect(locker.lastEscalationTier == 0)
 
         scheduler.nextBreakTimes[scheduleA.id] = Date().addingTimeInterval(100)
         scheduler.nextBreakTimes[scheduleB.id] = Date().addingTimeInterval(0.05)
         coordinator.skipActiveBreak()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
 
         #expect(locker.lastEscalationTier == 0)
 
@@ -1100,18 +1062,14 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(!deferredEvents.isEmpty)
+        #expect(await waitUntil { !deferredEvents.isEmpty })
         #expect(!locker.showOverlayCalled)
 
         let scheduledBefore = scheduledEvents.count
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { scheduledEvents.count > scheduledBefore })
         #expect(!locker.showOverlayCalled)
-        #expect(scheduledEvents.count > scheduledBefore)
 
         coordinator.stop()
         listener.cancel()
@@ -1143,15 +1101,11 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(!deferredEvents.isEmpty)
+        #expect(await waitUntil { !deferredEvents.isEmpty })
         #expect(!locker.showOverlayCalled)
 
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         coordinator.stop()
         listener.cancel()
@@ -1180,9 +1134,7 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(500))
-
-        #expect(deferredCount >= 2)
+        #expect(await waitUntil { deferredCount >= 2 })
         #expect(!locker.showOverlayCalled)
 
         coordinator.stop()
@@ -1211,8 +1163,7 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.isShowing)
+        #expect(await waitUntil { locker.isShowing })
 
         coordinator.handleSystemSleep()
         try? await Task.sleep(for: .milliseconds(100))
@@ -1257,25 +1208,13 @@ struct BreakCoordinatorTests {
         let coordinator = BreakCoordinator(scheduler: scheduler, detector: detector, locker: locker)
         let schedule = makeSchedule()
 
-        var scheduledEvents: [CoordinatorEvent] = []
-        let listener = Task {
-            for await event in coordinator.events {
-                if case .nextBreakScheduled = event { scheduledEvents.append(event) }
-            }
-        }
-
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-        let countAfterStart = scheduledEvents.count
-
         coordinator.handleSystemSleep()
+        #expect(coordinator.armedBreakDate == nil)
         coordinator.handleSystemWake()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(scheduledEvents.count > countAfterStart)
+        #expect(coordinator.armedBreakDate != nil)
 
         coordinator.stop()
-        listener.cancel()
     }
 
     @Test @MainActor
@@ -1298,8 +1237,7 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.isShowing)
+        #expect(await waitUntil { locker.isShowing })
 
         coordinator.handleScreenLock()
         try? await Task.sleep(for: .milliseconds(100))
@@ -1333,7 +1271,7 @@ struct BreakCoordinatorTests {
 
         coordinator.handleScreenLock()
         coordinator.handleSystemSleep()
-        let back = Date().addingTimeInterval(away)
+        let back = (locker.lastShownAt ?? Date()).addingTimeInterval(away)
         coordinator.handleSystemWake(now: back)
         try? await Task.sleep(for: .milliseconds(100))
         #expect(!locker.isShowing)
@@ -1393,25 +1331,13 @@ struct BreakCoordinatorTests {
         let coordinator = BreakCoordinator(scheduler: scheduler, detector: detector, locker: locker)
         let schedule = makeSchedule()
 
-        var scheduledEvents: [CoordinatorEvent] = []
-        let listener = Task {
-            for await event in coordinator.events {
-                if case .nextBreakScheduled = event { scheduledEvents.append(event) }
-            }
-        }
-
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-        let countAfterStart = scheduledEvents.count
-
         coordinator.handleScreenLock()
+        #expect(coordinator.armedBreakDate == nil)
         coordinator.handleScreenUnlock()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(scheduledEvents.count > countAfterStart)
+        #expect(coordinator.armedBreakDate != nil)
 
         coordinator.stop()
-        listener.cancel()
     }
 
     @Test @MainActor
@@ -1425,28 +1351,20 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule()
 
         var resumeEvent: CoordinatorEvent?
-        var scheduledEvents: [CoordinatorEvent] = []
         let listener = Task {
             for await event in coordinator.events {
                 if case .scheduleResumed = event { resumeEvent = event }
-                if case .nextBreakScheduled = event { scheduledEvents.append(event) }
             }
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.pause(for: 2)
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.handleSystemSleep()
-        let countBeforeWake = scheduledEvents.count
         coordinator.handleSystemWake()
-        try? await Task.sleep(for: .milliseconds(100))
-
-        #expect(resumeEvent == nil)
+        // Still paused: nothing is armed until the pause ends.
+        #expect(coordinator.armedBreakDate == nil)
         #expect(await waitUntil { resumeEvent != nil })
-        #expect(await waitUntil { scheduledEvents.count > countBeforeWake })
+        #expect(await waitUntil { coordinator.armedBreakDate != nil })
 
         coordinator.stop()
         listener.cancel()
@@ -1463,37 +1381,28 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule()
 
         var resumeEvent: CoordinatorEvent?
-        var scheduledEvents: [CoordinatorEvent] = []
         let listener = Task {
             for await event in coordinator.events {
                 if case .scheduleResumed = event { resumeEvent = event }
-                if case .nextBreakScheduled = event { scheduledEvents.append(event) }
             }
         }
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.pause(for: 2)
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.handleScreenLock()
-        let countBeforeUnlock = scheduledEvents.count
         let later = Date().addingTimeInterval(7200)
         if returnAt == "wakeBeforeUnlock" {
             // A wake behind the lock screen, pause end passed: the unlock settles it.
             coordinator.handleSystemWake(now: later)
-            try? await Task.sleep(for: .milliseconds(100))
-            #expect(resumeEvent == nil)
+            #expect(coordinator.armedBreakDate == nil)
         }
         coordinator.handleScreenUnlock(now: returnAt == "beforePauseEnd" ? Date() : later)
         if returnAt == "beforePauseEnd" {
-            try? await Task.sleep(for: .milliseconds(100))
-            #expect(resumeEvent == nil)
+            #expect(coordinator.armedBreakDate == nil)
         }
 
         #expect(await waitUntil { resumeEvent != nil })
-        #expect(await waitUntil { scheduledEvents.count > countBeforeUnlock })
+        #expect(await waitUntil { coordinator.armedBreakDate != nil })
 
         coordinator.stop()
         listener.cancel()
@@ -1516,8 +1425,7 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(breakDuration: 5)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         switch how {
@@ -1525,7 +1433,6 @@ struct BreakCoordinatorTests {
         case "skip": coordinator.skipActiveBreak()
         default: coordinator.escapeActiveBreak()
         }
-        try? await Task.sleep(for: .milliseconds(100))
 
         #expect(lastCycleIndex(scheduler, for: schedule) == 1)
         coordinator.stop()
@@ -1545,12 +1452,10 @@ struct BreakCoordinatorTests {
 
         coordinator.start(with: [schedule], preferences: prefs)
         // The armed timer captured its target at start; pushing the mock far out keeps the
-        // idle-counted break from re-firing in a tight loop during the sleep below.
+        // idle-counted break from re-firing in a tight loop during the wait below.
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { lastCycleIndex(scheduler, for: schedule) == 1 })
         #expect(!locker.showOverlayCalled)
-        #expect(lastCycleIndex(scheduler, for: schedule) == 1)
         coordinator.stop()
     }
 
@@ -1587,8 +1492,6 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule()
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         #expect(coordinator.takeNextBreakNow())
         #expect(await waitUntil { locker.isShowing })
         // Past the slot the old timer was armed for.
@@ -1605,12 +1508,12 @@ struct BreakCoordinatorTests {
 
     /// A schedule eye break (#163, S144) keeps the real slot where it was through Done, Skip and a
     /// lock, counts nothing, and a lock drops it instead of settling it as a taken break. The
-    /// scheduler answers `after + 125 s` like the real one, so a slot re-armed from a fresh
-    /// interval would move; the 125 s leaves the two minutes the eye break needs before the slot.
+    /// scheduler answers `after + 180 s` like the real one, so a slot re-armed from a fresh
+    /// interval would move; the 180 s leaves the two minutes the eye break needs before the slot.
     @Test @MainActor
     func scheduleEyeBreakKeepsTheRealSlotAndCountsNothing() async {
         let scheduler = MockScheduler()
-        scheduler.nextBreakAfter = { $0.addingTimeInterval(125) }
+        scheduler.nextBreakAfter = { $0.addingTimeInterval(180) }
         let locker = MockLocker()
         let coordinator = BreakCoordinator(scheduler: scheduler, detector: MockDetector(), locker: locker,
                                            eyeBreakInterval: 0.1)
@@ -1641,6 +1544,8 @@ struct BreakCoordinatorTests {
         #expect(await waitUntil { locker.showCount == 4 })
         coordinator.skipActiveBreak()
 
+        // Start, Done, Skip, the unlock and this Skip each arm once; the statistics come before.
+        #expect(await waitUntil { log.nextBreaks.count == 5 })
         #expect(log.completed == 0)
         #expect(log.skipped == 0)
         #expect((log.stats?.currentStreak ?? 0) == 0)
@@ -1679,21 +1584,20 @@ struct BreakCoordinatorTests {
             deferralPollingInterval: 0.1
         )
         let schedule = makeSchedule()
+        let log = EventLog(coordinator)
         let prefs = AppPreferences(
             screenSharingDetectionEnabled: true,
             screenSharingPostDeferral: .skipBreak
         )
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { log.isDeferred })
         #expect(!locker.showOverlayCalled)
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { lastCycleIndex(scheduler, for: schedule) == 1 })
         #expect(!locker.showOverlayCalled)
-        #expect(lastCycleIndex(scheduler, for: schedule) == 1)
         coordinator.stop()
     }
 
@@ -1729,15 +1633,13 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(breakDuration: 5)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.isShowing)
+        #expect(await waitUntil { locker.isShowing })
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         coordinator.handleSystemSleep()
         // Sleep alone never reschedules; a wake after the break's end is what lets the mock
         // observe the index. An earlier wake would bring the break back instead.
         coordinator.handleSystemWake(now: Date().addingTimeInterval(60))
-        try? await Task.sleep(for: .milliseconds(100))
 
         #expect(lastCycleIndex(scheduler, for: schedule) == 1)
         coordinator.stop()
@@ -1755,14 +1657,13 @@ struct BreakCoordinatorTests {
         let log = EventLog(coordinator)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.isShowing)
+        #expect(await waitUntil { locker.isShowing })
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         coordinator.skipNextBreak()
         // The ignored skip schedules nothing; the break's own end shows the index.
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
+        #expect(await waitUntil { log.completed == 1 })
 
         // The pending id was consumed when the overlay triggered, so the menu skip
         // must not advance a second time.
@@ -1783,12 +1684,10 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(breakDuration: 5)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
         #expect(lastCycleIndex(scheduler, for: schedule) == 1)
 
         // A timer armed for the 600 s target is still pending; the rollover must reset the
@@ -1796,7 +1695,6 @@ struct BreakCoordinatorTests {
         let callsBeforeRollover = scheduler.receivedCycleIndices.count
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
         coordinator.refreshDailyRollover(now: tomorrow)
-        try? await Task.sleep(for: .milliseconds(100))
 
         #expect(scheduler.receivedCycleIndices.count > callsBeforeRollover)
         #expect(lastCycleIndex(scheduler, for: schedule) == 0)
@@ -1816,10 +1714,11 @@ struct BreakCoordinatorTests {
             deferralPollingInterval: 0.1
         )
         let schedule = makeSchedule(breakDuration: 5)
+        let log = EventLog(coordinator)
         let prefs = AppPreferences(screenSharingDetectionEnabled: true)
 
         coordinator.start(with: [schedule], preferences: prefs)
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { log.isDeferred })
         #expect(!locker.showOverlayCalled)
 
         // The day turns over while the poll is still waiting for the screen share to end.
@@ -1829,9 +1728,7 @@ struct BreakCoordinatorTests {
         coordinator.refreshDailyRollover(now: tomorrow)
 
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(300))
-
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         coordinator.stop()
     }
 
@@ -1848,12 +1745,10 @@ struct BreakCoordinatorTests {
         scheduler.nextBreakTimes[scheduleA.id] = Date().addingTimeInterval(0.05)
         scheduler.nextBreakTimes[scheduleB.id] = Date().addingTimeInterval(100)
         coordinator.start(with: [scheduleA, scheduleB], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
 
         scheduler.nextBreakTimes[scheduleA.id] = Date().addingTimeInterval(600)
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(100))
 
         #expect(lastCycleIndex(scheduler, for: scheduleA) == 1)
         #expect(lastCycleIndex(scheduler, for: scheduleB) == 0)
@@ -1874,13 +1769,13 @@ struct BreakCoordinatorTests {
         ])
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
         // During the first break the upcoming work block is the cycle's second entry.
         #expect(locker.lastNextIntervalLabel == "Standing")
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastNextIntervalLabel == "Sitting")
 
         coordinator.stop()
@@ -1897,8 +1792,7 @@ struct BreakCoordinatorTests {
         let schedule = makeSchedule(breakDuration: 5)
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(locker.showOverlayCalled)
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastNextIntervalLabel == nil)
 
         coordinator.stop()
@@ -1917,12 +1811,12 @@ struct BreakCoordinatorTests {
         )
 
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 1 })
         #expect(locker.lastDuration == 300)
 
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await waitUntil { locker.showCount == 2 })
         #expect(locker.lastDuration == 900)
 
         coordinator.stop()
@@ -1987,11 +1881,8 @@ struct BreakCoordinatorTests {
         }
 
         coordinator.start(with: [makeSchedule()], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(50))
-
         coordinator.skipNextBreak()
-        try? await Task.sleep(for: .milliseconds(50))
-
+        #expect(await waitUntil { scheduled.count >= 2 })
         #expect(scheduled == [slot, following])
 
         coordinator.stop()
@@ -2008,11 +1899,12 @@ struct BreakCoordinatorEnforcementStateTests {
     private func stateAfterOneBreak(_ schedule: Schedule) async -> EnforcementState {
         let scheduler = MockScheduler()
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(0.05)
+        let locker = MockLocker()
         let coordinator = BreakCoordinator(
-            scheduler: scheduler, detector: MockDetector(), locker: MockLocker()
+            scheduler: scheduler, detector: MockDetector(), locker: locker
         )
         coordinator.start(with: [schedule], preferences: AppPreferences())
-        try? await Task.sleep(for: .milliseconds(300))
+        _ = await waitUntil { locker.isShowing }
         coordinator.completeActiveBreak()
         let state = coordinator.captureEnforcementState()
         coordinator.stop()
@@ -2097,8 +1989,7 @@ struct BreakCoordinatorEnforcementStateTests {
             scheduler: scheduler, detector: MockDetector(), locker: locker
         )
         rebuilt.start(with: [schedule], preferences: AppPreferences(), restoring: state)
-        try? await Task.sleep(for: .milliseconds(300))
-
+        #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastDuration == 60)
         rebuilt.stop()
     }
@@ -2276,7 +2167,7 @@ struct BreakCoordinatorPostponeTests {
         let schedule = makeSchedule()
         coordinator.start(with: [schedule], preferences: preferences,
                           statistics: statistics, restoring: state(schedule))
-        try? await Task.sleep(for: .milliseconds(300))
+        _ = await waitUntil { locker.isShowing }
         scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         return (coordinator, scheduler, detector, locker, schedule)
     }
@@ -2328,11 +2219,10 @@ struct BreakCoordinatorPostponeTests {
         try? await Task.sleep(for: .milliseconds(500))
         #expect(!locker.showOverlayCalled)
 
+        let clearedAt = Date()
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(100))
-        #expect(!locker.showOverlayCalled)
-
         #expect(await waitUntil { locker.showOverlayCalled })
+        #expect((locker.lastShownAt ?? .distantPast) >= clearedAt.addingTimeInterval(0.2))
         #expect(locker.lastCanPostpone == false)
         #expect(locker.lastDuration == schedule.breakDuration)
 
@@ -2361,11 +2251,12 @@ struct BreakCoordinatorPostponeTests {
 
         let clearedAt = Date()
         detector.contextToReturn = .clear
+        #expect(await waitUntil { !returnDates.isEmpty })
+        #expect((returnDates.first ?? .distantPast) >= clearedAt.addingTimeInterval(60))
+        #expect((returnDates.first ?? .distantFuture) <= Date().addingTimeInterval(60))
+        // Announced once, not on every poll.
         try? await Task.sleep(for: .milliseconds(300))
         #expect(returnDates.count == 1)
-        if let date = returnDates.first {
-            #expect(abs(date.timeIntervalSince(clearedAt) - 60) < 1)
-        }
 
         coordinator.stop()
         listener.cancel()
@@ -2393,24 +2284,37 @@ struct BreakCoordinatorPostponeTests {
 
     @Test
     func returnCountdownRestartsWhenCallResumes() async {
-        let (coordinator, _, detector, locker, _) = await startWithActiveBreak()
+        let (coordinator, _, detector, locker, _) = await startWithActiveBreak(
+            preferences: AppPreferences(postponeReturnDelay: 60)
+        )
         #expect(locker.isShowing)
 
+        // Earlier events are buffered; only a date near the return delay is the countdown.
+        var countdowns: [Date] = []
+        var waits = 0
+        let listener = Task {
+            for await event in coordinator.events {
+                if case .nextBreakScheduled(let date) = event,
+                   date.timeIntervalSinceNow > 30 { countdowns.append(date) }
+                if case .breakDeferred(.postponed, _) = event { waits += 1 }
+            }
+        }
+
         coordinator.postponeActiveBreak()
-        locker.showOverlayCalled = false
+        #expect(await waitUntil { countdowns.count == 1 })
 
-        try? await Task.sleep(for: .milliseconds(100))
+        // The next wait comes from a poll that saw the call.
+        let waitsBefore = waits
         detector.contextToReturn = DetectionContext(microphoneActive: true)
-        try? await Task.sleep(for: .milliseconds(400))
-        #expect(!locker.showOverlayCalled)
+        #expect(await waitUntil { waits > waitsBefore })
 
+        let clearedAt = Date()
         detector.contextToReturn = .clear
-        try? await Task.sleep(for: .milliseconds(100))
-        #expect(!locker.showOverlayCalled)
-
-        #expect(await waitUntil { locker.showOverlayCalled })
+        #expect(await waitUntil { countdowns.count == 2 })
+        #expect((countdowns.last ?? .distantPast) >= clearedAt.addingTimeInterval(60))
 
         coordinator.stop()
+        listener.cancel()
     }
 
     @Test
@@ -2473,16 +2377,14 @@ struct BreakCoordinatorPostponeTests {
         coordinator.postponeActiveBreak()
         locker.showOverlayCalled = false
         #expect(await waitUntil { locker.showOverlayCalled })
-        let deferredBefore = lastStats?.breaksDeferred
+        #expect(await waitUntil { lastStats?.breaksDeferred == 1 })
 
         coordinator.postponeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(50))
         #expect(locker.isShowing)
-        #expect(lastStats?.breaksDeferred == deferredBefore)
 
         coordinator.completeActiveBreak()
-        try? await Task.sleep(for: .milliseconds(50))
-        #expect(lastStats?.breaksCompleted == 1)
+        #expect(await waitUntil { lastStats?.breaksCompleted == 1 })
+        #expect(lastStats?.breaksDeferred == 1)
 
         coordinator.stop()
         listener.cancel()
@@ -2512,6 +2414,9 @@ struct BreakCoordinatorPostponeTests {
 
         #expect(await waitUntil { locker.showOverlayCalled })
         #expect(locker.lastCanPostpone == false)
+        // The last statistics carry any skip counted on the way.
+        coordinator.completeActiveBreak()
+        #expect(await waitUntil { lastStats?.breaksCompleted == 1 })
         #expect(lastStats?.breaksSkipped == 0)
 
         coordinator.stop()
@@ -2641,13 +2546,21 @@ struct BreakCoordinatorCueTests {
         var entries: [String] = []
     }
 
-    /// Holds the context read long enough for a test to act while the lead stage waits on it.
-    private final class SlowDetector: ContextDetecting, @unchecked Sendable {
-        var entered = false
+    /// Holds the context read until the test opens it, so a test can act while the lead stage waits.
+    @MainActor
+    private final class GatedDetector: ContextDetecting {
+        private(set) var isWaiting = false
+        private var gate: CheckedContinuation<Void, Never>?
         func currentContext() async -> DetectionContext {
-            entered = true
-            try? await Task.sleep(for: .milliseconds(100))
+            await withCheckedContinuation {
+                gate = $0
+                isWaiting = true
+            }
             return .clear
+        }
+        func open() {
+            gate?.resume()
+            gate = nil
         }
     }
 
@@ -2664,6 +2577,10 @@ struct BreakCoordinatorCueTests {
             listener.cancel()
         }
     }
+
+    /// The lead stage is skipped when its task first runs later than `firesIn - cueLead`, as it
+    /// should be. A test about that stage passes `leadMargin`, room for a loaded runner.
+    private static let leadMargin: TimeInterval = 3
 
     private func start(
         preferences: AppPreferences,
@@ -2726,6 +2643,7 @@ struct BreakCoordinatorCueTests {
         await waitForBreak(skipped)
         skipped.coordinator.skipActiveBreak()
         #expect(await waitUntil { skipped.log.entries.contains("skipped") })
+        try? await Task.sleep(for: .milliseconds(50))
         skipped.finish()
         #expect(!skipped.log.entries.contains("ended"))
 
@@ -2733,6 +2651,7 @@ struct BreakCoordinatorCueTests {
         await waitForBreak(escaped)
         escaped.coordinator.escapeActiveBreak()
         #expect(await waitUntil { escaped.log.entries.contains("escaped") })
+        try? await Task.sleep(for: .milliseconds(50))
         escaped.finish()
         #expect(!escaped.log.entries.contains("ended"))
 
@@ -2742,6 +2661,7 @@ struct BreakCoordinatorCueTests {
         )
         #expect(await waitUntil { idle.log.entries.contains("completed") })
         idle.scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        try? await Task.sleep(for: .milliseconds(50))
         idle.finish()
         #expect(!idle.log.entries.contains("ended"))
         #expect(!idle.locker.showOverlayCalled)
@@ -2752,6 +2672,7 @@ struct BreakCoordinatorCueTests {
         await waitForBreak(run)
         run.coordinator.completeActiveBreak()
         #expect(await waitUntil { run.log.entries.contains("completed") })
+        try? await Task.sleep(for: .milliseconds(50))
         run.finish()
         #expect(run.log.entries == ["started", "completed"])
     }
@@ -2765,7 +2686,7 @@ struct BreakCoordinatorCueTests {
     }
 
     @Test func approachingCueBeforeBreak() async {
-        let run = start(preferences: AppPreferences(soundBeforeBreak: true))
+        let run = start(preferences: AppPreferences(soundBeforeBreak: true), firesIn: Self.leadMargin)
         await waitForBreak(run)
         #expect(run.log.entries == ["approaching", "started"])
         run.finish()
@@ -2774,6 +2695,7 @@ struct BreakCoordinatorCueTests {
     @Test func noApproachingCueWhenBreakWillDefer() async {
         let run = start(
             preferences: AppPreferences(cameraDetection: .deferBreak, soundBeforeBreak: true),
+            firesIn: Self.leadMargin,
             detector: clearContext(camera: true)
         )
         #expect(await waitUntil { run.log.entries.contains("deferred") })
@@ -2784,6 +2706,7 @@ struct BreakCoordinatorCueTests {
     @Test func noApproachingCueWhenUserIsAway() async {
         let run = start(
             preferences: AppPreferences(soundBeforeBreak: true),
+            firesIn: Self.leadMargin,
             detector: clearContext(idle: 0.1)
         )
         await waitForBreak(run)
@@ -2799,12 +2722,13 @@ struct BreakCoordinatorCueTests {
     }
 
     @Test func skipDuringLeadCancelsCue() async {
-        let detector = SlowDetector()
-        let run = start(preferences: AppPreferences(soundBeforeBreak: true), detector: detector)
-        #expect(await waitUntil { detector.entered })
+        let detector = GatedDetector()
+        let run = start(preferences: AppPreferences(soundBeforeBreak: true), firesIn: Self.leadMargin, detector: detector)
+        #expect(await waitUntil { detector.isWaiting })
 
         run.scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
         run.coordinator.skipNextBreak()
+        detector.open()
 
         try? await Task.sleep(for: .milliseconds(200))
         run.finish()
@@ -2813,16 +2737,15 @@ struct BreakCoordinatorCueTests {
 
     /// `updatePreferences` does not re-arm the timer, so the armed value must not be the one read.
     @Test func soundPreferenceIsReadAtLeadPoint() async {
-        let turnedOn = start(preferences: AppPreferences(), firesIn: 1.2, cueLead: 0.2)
-        try? await Task.sleep(for: .milliseconds(150))
+        let turnedOn = start(preferences: AppPreferences(), firesIn: Self.leadMargin)
         turnedOn.coordinator.updatePreferences(AppPreferences(soundBeforeBreak: true))
+        let turnedOff = start(preferences: AppPreferences(soundBeforeBreak: true), firesIn: Self.leadMargin)
+        turnedOff.coordinator.updatePreferences(AppPreferences())
+
         await waitForBreak(turnedOn)
         #expect(turnedOn.log.entries == ["approaching", "started"])
         turnedOn.finish()
 
-        let turnedOff = start(preferences: AppPreferences(soundBeforeBreak: true), firesIn: 1.2, cueLead: 0.2)
-        try? await Task.sleep(for: .milliseconds(150))
-        turnedOff.coordinator.updatePreferences(AppPreferences())
         await waitForBreak(turnedOff)
         #expect(turnedOff.log.entries == ["started"])
         turnedOff.finish()
@@ -2871,11 +2794,14 @@ struct HistoryLogCoordinationTests {
             coordinator.skipPomodoroPhase()
         }
         #expect(await waitUntil { log.completed + log.skipped == 1 })
+        func records() -> [BreakRecord] {
+            log.events.compactMap { if case .historyEntry(.break(let r)) = $0 { r } else { nil } }
+        }
+        #expect(await waitUntil { !records().isEmpty })
         try? await Task.sleep(for: .milliseconds(50))
-        let records = log.events.compactMap { if case .historyEntry(.break(let r)) = $0 { r } else { nil } }
-        #expect(records.count == 1)
-        #expect(records.first?.outcome == outcome)
-        #expect(records.first?.via == via)
+        #expect(records().count == 1)
+        #expect(records().first?.outcome == outcome)
+        #expect(records().first?.via == via)
     }
 
     enum Lifecycle { case pauseResume, pauseThenPomodoro, pomodoroStop }
