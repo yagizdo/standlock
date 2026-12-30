@@ -124,6 +124,9 @@ public final class BreakCoordinator {
     /// (`settleInterruptedBreak`); until it is counted, dropped or back on screen it stays here,
     /// so a second return or a lock in between repeats the same decision.
     private var interruptedBreak: InterruptedBreak?
+    /// Counts the returns that settled `interruptedBreak`. A wake right behind the unlock starts a
+    /// second one, and the first, cancelled by it, must leave the break alone.
+    private var returnAttempt = 0
     /// Between the lock and the unlock notification. Sleep does not set it: a Mac that sleeps
     /// without a password wakes to an open screen.
     private var isScreenLocked = false
@@ -377,8 +380,9 @@ public final class BreakCoordinator {
         // cancels any pending timer itself). Nothing may be armed behind a locked or
         // sleeping screen, while paused the timer holds the resume task, and re-arming
         // during a deferral would cancel the poll loop and lose the deferred break. A wait for
-        // the user must not end at midnight: that starts the interval while they are away.
-        if !isPaused && !isSuspended && !isDeferringBreak && !isWaitingForUser {
+        // the user must not end at midnight: that starts the interval while they are away. A break on
+        // screen re-arms at its end; a slot armed under it would open a second break over it.
+        if currentBreak == nil && !isPaused && !isSuspended && !isDeferringBreak && !isWaitingForUser {
             scheduleNextBreak(now: now)
         }
     }
@@ -494,6 +498,8 @@ public final class BreakCoordinator {
     /// return has passed counts once, as taken, with no overlay; one with time left comes back
     /// for the rest. Its end never moves, so locking again only shortens what comes back.
     private func settleInterruptedBreak(_ interrupted: InterruptedBreak, at now: Date) {
+        returnAttempt += 1
+        let attempt = returnAttempt
         let event = interrupted.event
         // A later day has its own counters; the break belongs to neither.
         guard Calendar.current.isDate(event.scheduledAt, inSameDayAs: now) else {
@@ -521,9 +527,9 @@ public final class BreakCoordinator {
         breakTimer = Task {
             let context = await self.detector.currentContext()
             guard !Task.isCancelled else {
-                // A lock or sleep keeps the break for the next return. A skip, a pause or a new
-                // schedule that cancelled this one drops it.
-                if !self.isSuspended {
+                // A lock or sleep keeps the break for the next return, and a later return has it
+                // already. A skip, a pause or a new schedule that cancelled this one drops it.
+                if !self.isSuspended, attempt == self.returnAttempt {
                     self.interruptedBreak = nil
                     self.logBreak(.dropped, via: .settledAfterAway, event, shown: true)
                 }

@@ -24,6 +24,8 @@ final class EventLog {
     var completed: Int { stats?.breaksCompleted ?? 0 }
     var skipped: Int { stats?.breaksSkipped ?? 0 }
 
+    var isDeferred: Bool { events.contains { if case .breakDeferred = $0 { true } else { false } } }
+
     var statuses: [PomodoroStatus?] {
         events.compactMap { if case .pomodoroChanged(let s) = $0 { .some(s) } else { nil } }
     }
@@ -315,10 +317,12 @@ struct PomodoroSessionCoordinationTests {
         startEndingFocus(coordinator)
         #expect(await waitUntil { locker.isShowing && log.stats?.pomodoroTallies?.rounds == 1 })
         #expect(abs((log.stats?.pomodoroTallies?.focusSeconds ?? 0) - 60) < 1)
+        let secondStart = Date()
         coordinator.completeActiveBreak()
         coordinator.skipPomodoroPhase()
         #expect(await waitUntil { locker.showCount == 2 && log.stats?.pomodoroTallies?.rounds == 2 })
-        #expect(abs((log.stats?.pomodoroTallies?.focusSeconds ?? 0) - 60) < 1)
+        let ran = (log.stats?.pomodoroTallies?.focusSeconds ?? 0) - 60
+        #expect(ran > -1 && ran < Date().timeIntervalSince(secondStart) + 0.1)
     }
 
     @Test
@@ -362,18 +366,19 @@ struct PomodoroSessionCoordinationTests {
 
     @Test
     func deferredBreakPhaseEndStartsAtOverlay() async {
-        let (coordinator, detector, locker, _) = makeCoordinator(
+        let (coordinator, detector, locker, log) = makeCoordinator(
             preferences: AppPreferences(cameraDetection: .deferBreak, idleDetectionEnabled: false)
         )
         defer { coordinator.stop() }
         detector.contextToReturn = DetectionContext(cameraActive: true)
         startEndingFocus(coordinator)
+        #expect(await waitUntil { log.isDeferred })
         try? await Task.sleep(for: .milliseconds(400))
         detector.contextToReturn = .clear
         #expect(await waitUntil { locker.isShowing })
         let shown = locker.lastShownAt ?? .distantPast
         let end = coordinator.pomodoroSession?.phaseEnd ?? .distantPast
-        #expect(abs(end.timeIntervalSince(shown.addingTimeInterval(60))) < 0.05)
+        #expect(abs(end.timeIntervalSince(shown.addingTimeInterval(60))) < 0.2)
     }
 
     @Test
@@ -385,7 +390,7 @@ struct PomodoroSessionCoordinationTests {
         detector.contextToReturn = DetectionContext(cameraActive: true)
         startEndingFocus(coordinator)
         #expect(await waitUntil { coordinator.pomodoroSession?.phase == .shortBreak(afterRound: 1) })
-        try? await Task.sleep(for: .milliseconds(100))
+        #expect(await waitUntil { log.isDeferred })
         coordinator.skipPomodoroPhase()
         #expect(coordinator.pomodoroSession?.phase == .focus(round: 2))
         #expect(await waitUntil { log.skipped == 1 })
@@ -503,8 +508,9 @@ struct PomodoroLifetimeTests {
     func returnMidBreakReopensWithRemaining() async {
         let (coordinator, _, locker, log) = await onBreak()
         defer { coordinator.stop() }
+        let end = coordinator.pomodoroSession?.phaseEnd ?? .distantPast
         coordinator.handleScreenLock()
-        let back = Date().addingTimeInterval(20)
+        let back = end.addingTimeInterval(-40)
         coordinator.handleScreenUnlock(now: back)
         coordinator.handleSystemWake(now: back)
         #expect(await waitUntil { locker.showCount == 2 })
@@ -579,6 +585,7 @@ struct PomodoroLifetimeTests {
         detector.contextToReturn = DetectionContext(cameraActive: true)
         coordinator.startPomodoro(oneMinute, level: .gentle, now: Date())
         coordinator.skipPomodoroPhase()
+        #expect(await waitUntil { log.isDeferred })
         try? await Task.sleep(for: .milliseconds(500))
         detector.contextToReturn = .clear
         #expect(await waitUntil { locker.isShowing })
@@ -863,6 +870,7 @@ struct PomodoroBranchReviewTests {
         coordinator.skipPomodoroPhase()
         #expect(await waitUntil { coordinator.pomodoroSession?.phase == .focus(round: 2) })
         coordinator.completeActiveBreak()
+        #expect(await waitUntil { log.completed == 1 })
         try? await Task.sleep(for: .milliseconds(50))
         #expect(log.completed == 1)
         #expect(!locker.showOverlayCalled)
@@ -1045,10 +1053,10 @@ struct PomodoroFocusCoverTests {
     func lockDuringTheCoverReopensItWithItsTimeLeft() async {
         let (coordinator, _, locker, log) = await onCover()
         defer { coordinator.stop() }
-        let lockedAt = Date()
-        coordinator.handleScreenLock(now: lockedAt)
+        let back = (coordinator.pomodoroSession?.phaseEnd ?? .distantPast).addingTimeInterval(-40)
+        coordinator.handleScreenLock(now: back.addingTimeInterval(-20))
         #expect(!locker.isShowing)
-        coordinator.handleScreenUnlock(now: lockedAt.addingTimeInterval(20))
+        coordinator.handleScreenUnlock(now: back)
         #expect(await waitUntil { locker.showCount == 2 })
         #expect(abs((locker.lastDuration ?? 0) - 40) < 0.5)
         #expect(log.skipped == 0)

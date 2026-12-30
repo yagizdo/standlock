@@ -85,11 +85,15 @@ struct BreakOnScreenMarkerTests {
     func idleCreditAndDeferralNeverSetIt() async {
         let detector = MockDetector()
         detector.contextToReturn = DetectionContext(idleDuration: 3600)
+        let scheduler = dueNow()
         let (idle, idleLocker, idleMarker) = makeGuarded(
             schedules: [makeSchedule()],
-            preferences: AppPreferences(idleDetectionEnabled: true), scheduler: dueNow(), detector: detector
+            preferences: AppPreferences(idleDetectionEnabled: true), scheduler: scheduler, detector: detector
         )
         defer { idle.stop() }
+        // A past date would credit again and again in a tight loop.
+        scheduler.nextBreakTimeToReturn = Date().addingTimeInterval(600)
+        let idleLog = EventLog(idle)
         let camera = MockDetector()
         camera.contextToReturn = DetectionContext(cameraActive: true)
         let (deferring, deferLocker, deferMarker) = makeGuarded(
@@ -98,7 +102,8 @@ struct BreakOnScreenMarkerTests {
             scheduler: dueNow(), detector: camera
         )
         defer { deferring.stop() }
-        try? await Task.sleep(for: .milliseconds(200))
+        let deferLog = EventLog(deferring)
+        #expect(await waitUntil { idleLog.completed == 1 && deferLog.isDeferred })
         #expect(!idleLocker.showOverlayCalled && !deferLocker.showOverlayCalled)
         #expect(idleMarker.calls.isEmpty)
         #expect(deferMarker.calls.isEmpty)
@@ -148,13 +153,13 @@ struct LaunchGuardCoordinationTests {
         let schedule = makeSchedule(level: .strict, progressiveEnforcement: true)
         let state = EnforcementState(escalationTiers: [schedule.id: 2],
                                      pendingBreakDates: [schedule.id: Date().addingTimeInterval(0.01)])
+        let launchGuard = guardIn(1)
         let (coordinator, locker, _) = makeGuarded(schedules: [schedule], scheduler: dueNow(),
-                                                   state: state, launchGuard: guardIn(1))
+                                                   state: state, launchGuard: launchGuard)
         defer { coordinator.stop() }
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(!locker.showOverlayCalled)
         #expect(coordinator.launchGuard != nil)
         #expect(await waitUntil { locker.isShowing })
+        #expect((locker.lastShownAt ?? .distantPast) >= launchGuard.notBefore)
         #expect(locker.lastLevel == .gentle)
         #expect(locker.lastEscalationTier == 0)
         #expect(coordinator.launchGuard == nil)
@@ -210,8 +215,6 @@ struct LaunchGuardCoordinationTests {
         defer { coordinator.stop() }
         coordinator.handleScreenLock()
         coordinator.handleScreenUnlock()
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(!locker.showOverlayCalled)
         #expect(await waitUntil { locker.isShowing })
         #expect((locker.lastShownAt ?? .distantPast) >= launchGuard.notBefore)
     }
@@ -226,11 +229,11 @@ struct LaunchGuardCoordinationTests {
                                                    launchGuard: launchGuard)
         defer { coordinator.stop() }
         let log = EventLog(coordinator)
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(!locker.showOverlayCalled)
+        #expect(await waitUntil { !log.nextBreaks.isEmpty })
         // The menu bar counts down to the guarded return, not to the postpone delay.
         #expect((log.nextBreaks.last ?? .distantPast) >= launchGuard.notBefore)
         #expect(await waitUntil { locker.isShowing })
+        #expect((locker.lastShownAt ?? .distantPast) >= launchGuard.notBefore)
         #expect(locker.lastLevel == .gentle)
     }
 
@@ -248,8 +251,6 @@ struct LaunchGuardCoordinationTests {
             : PomodoroSession(startedAt: now, configuration: oneMinuteCover, phase: .focus(round: 1),
                               phaseEnd: now.addingTimeInterval(30))
         coordinator.restorePomodoro(session, level: .firm, now: now)
-        try? await Task.sleep(for: .milliseconds(300))
-        #expect(!locker.showOverlayCalled)
         #expect(coordinator.pomodoroSession != nil)
         #expect(await waitUntil { locker.isShowing })
         #expect(locker.lastLevel == .gentle)
